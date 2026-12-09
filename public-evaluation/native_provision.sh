@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Usage: bash native_provision.sh acquire WORK
-#        bash native_provision.sh run WORK HARNESS
+# Usage: bash native_provision.sh acquire WORK [all|freecad]
+#        bash native_provision.sh run WORK HARNESS [all|freecad]
 # Run mode is network-free; invoke it inside an independent isolated runtime.
 set -euo pipefail
 self="$(readlink -f -- "$0")"
@@ -73,7 +73,8 @@ if [[ "${1:-}" == '--one' ]]; then
         probe_rc=0
         run_isolated 110s env LD_LIBRARY_PATH="$usr/lib" PYTHONPATH="$(dirname -- "$module")" \
             PYTHONNOUSERSITE=1 QT_QPA_PLATFORM=offscreen \
-            "$usr/bin/python" -B "$here/freecad_probe.py" "$data" "$reportdir/freecad.json" || probe_rc="$?"
+            "$usr/bin/python" -B -c 'import FreeCAD, Part; import runpy, sys; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")' \
+            "$here/freecad_probe.py" "$data" "$reportdir/freecad.json" || probe_rc="$?"
     else
         archive="$root/native-inputs/blender.tar.xz"
         verify "$archive" "$blender_digest"
@@ -94,7 +95,9 @@ fi
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || exit 2
 case "${1:-}" in
     acquire)
-        [[ "$#" -eq 2 ]]
+        [[ "$#" -eq 2 || "$#" -eq 3 ]]
+        selector=${3:-all}
+        [[ "$selector" == all || "$selector" == freecad ]]
         mkdir -p -- "$2/native-inputs"
         inputs="$(realpath -e -- "$2/native-inputs")"
         rc=0
@@ -106,23 +109,29 @@ case "${1:-}" in
             echo "NATIVE_ACQUIRE_STATUS tool=freecad status=BLOCKED"
             rc=1
         fi
-        if fetch "$blender_url" "$inputs/blender.tar.xz.partial" "$blender_digest"; then
-            mv -- "$inputs/blender.tar.xz.partial" "$inputs/blender.tar.xz"
-            chmod a+r -- "$inputs/blender.tar.xz"
-        else
-            rm -f -- "$inputs/blender.tar.xz.partial"
-            echo "NATIVE_ACQUIRE_STATUS tool=blender status=BLOCKED"
-            rc=1
+        if [[ "$selector" == all ]]; then
+            if fetch "$blender_url" "$inputs/blender.tar.xz.partial" "$blender_digest"; then
+                mv -- "$inputs/blender.tar.xz.partial" "$inputs/blender.tar.xz"
+                chmod a+r -- "$inputs/blender.tar.xz"
+            else
+                rm -f -- "$inputs/blender.tar.xz.partial"
+                echo "NATIVE_ACQUIRE_STATUS tool=blender status=BLOCKED"
+                rc=1
+            fi
         fi
         exit "$rc"
         ;;
     run)
-        [[ "$#" -eq 3 ]]
+        [[ "$#" -eq 3 || "$#" -eq 4 ]]
+        selector=${4:-all}
+        [[ "$selector" == all || "$selector" == freecad ]]
         root="$(realpath -e -- "$2")"
         harness="$(realpath -e -- "$3")"
         mkdir -p -- "$root/native-results"
         rc=0
-        for tool in freecad blender; do
+        tools=(freecad)
+        if [[ "$selector" == all ]]; then tools+=(blender); fi
+        for tool in "${tools[@]}"; do
             status=0
             bash "$harness/native_provision.sh" --one "$tool" "$root" "$harness" || status="$?"
             printf 'NATIVE_TOOL_EXIT tool=%s code=%s\n' "$tool" "$status"

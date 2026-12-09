@@ -26,4 +26,4 @@ jobs:
           tar -xzf "$src/harness.tar.gz" -C "$src" --strip-components=1 'Evaluation-Sandbox-'"$GITHUB_SHA"'/public-evaluation'
           printf 'HARNESS_COMMIT %s\n' "$GITHUB_SHA"
           (cd "$src/public-evaluation" && find . -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum)
-          bash "$src/public-evaluation/runner.sh"
+          bash "$src/public-evaluation/runner.sh" freecad

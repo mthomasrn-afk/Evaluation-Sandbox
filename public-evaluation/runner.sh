@@ -1,6 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
 set -Eeuo pipefail
+selector=${1:-all}
+[[ "$selector" == all || "$selector" == freecad ]]
 [[ ${RUNNER_OS:-} == Linux && ${RUNNER_ARCH:-} == X64 ]]
 grep -qx 'VERSION_ID="24.04"' /etc/os-release
 p="$(cd "$(dirname "$0")" && pwd)"
@@ -22,7 +24,7 @@ inside() {
 }
 # Acquire outside the jail before any evaluated child can alter the work tree.
 provision_rc=0
-bash "$p/native_provision.sh" acquire "$w" || provision_rc=$?
+bash "$p/native_provision.sh" acquire "$w" "$selector" || provision_rc=$?
 printf 'NATIVE_ACQUIRE_RC %s\n' "$provision_rc"
 inside build-root /usr/bin/python3 -B /harness/deny_sockets.py /bin/bash /harness/build_cli.sh
 # Only export the fixtures the native receivers actually use.
@@ -30,4 +32,4 @@ export_rc=0
 inside export-root /usr/bin/python3 -B /harness/deny_sockets.py \
   /usr/bin/python3 -B /harness/geometry.py /work/target/release/sculta /work/fixtures --fixtures-only || export_rc=$?
 printf 'NATIVE_FIXTURE_EXPORT_RC %s\n' "$export_rc"
-inside native-root /bin/bash /harness/native_provision.sh run /work /harness
+inside native-root /bin/bash /harness/native_provision.sh run /work /harness "$selector"
