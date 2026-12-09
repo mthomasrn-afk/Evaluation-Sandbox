@@ -1,0 +1,25 @@
+{
+  "source": {
+    "commit": "ef4024e5ae314b951fd5aa147f6e85c9084e0f64",
+    "tree": "0249d1215d64356a623e6cfea856c9a9465b4527",
+    "url": "https://codeload.github.com/wrong-nebula/sculta/tar.gz/ef4024e5ae314b951fd5aa147f6e85c9084e0f64",
+    "sha256": "1808f96e112b0ccd4d2a27c6f2a033a6d790b6ca6c11f25b19ba8cae992a485d",
+    "lock_sha256": "63237788b918f9d3f606ea3cc932246505e2294ee55b4271a8b293aecacf4fcc"
+  },
+  "crate_count": 14,
+  "rust_version": "1.91.1",
+  "rust": {
+    "cargo": {
+      "url": "https://static.rust-lang.org/dist/2025-11-10/cargo-1.91.1-x86_64-unknown-linux-gnu.tar.xz",
+      "sha256": "8d17d5a4734e684228adee4ea4a75da94eb7f71993804adf29f344709e65fe09"
+    },
+    "rustc": {
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rustc-1.91.1-x86_64-unknown-linux-gnu.tar.xz",
+      "sha256": "4b4c596fc5268435c310a79c2e231a5a3567572c930ac0740ef9e147e83baf4e"
+    },
+    "rust-std": {
+      "url": "https://static.rust-lang.org/dist/2025-11-10/rust-std-1.91.1-x86_64-unknown-linux-gnu.tar.xz",
+      "sha256": "2023ed689529516d7bd5533738ca6d205b2561f8d51947dabeeb39dd51a024c9"
+    }
+  }
+}

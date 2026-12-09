@@ -1,0 +1,7 @@
+# Sculta native interchange evaluation harness
+
+This standalone harness uses independently authored synthetic dimensions. It does not bundle the evaluated program, Rust crates, native applications, unrelated workflows, or any private tooling. The Sculta source remains under its upstream GPL-3.0-or-later license. Tested formats and outcomes are evaluated separately from adoption.
+
+A locked, data-only public acquisition is verified in prepare.py. Compilation uses the fixed public toolchain and verified local crates under network and filesystem isolation. Native applications are identified by official archive SHA-256, extracted in disposable scratch, and run without inherited credentials. FreeCAD receives STEP; Blender receives GLB and OBJ; raw evidence is bounded stdout, not paid artifacts. The hosted workflow needs a standard Ubuntu 24.04 x64 runner, one job and a 20-minute timeout, with no repository token permissions. On systems without the required isolation, stop rather than running the external source unsandboxed.
+
+Once the isolated build is staged, run geometry.py with the exact Sculta executable and a fresh output directory. Add --fixtures-only to generate only the fixtures needed by the native receivers. Native provisioning is split into acquire WORK and run WORK HARNESS; do not run the acquisition command inside the isolated environment. Exact fixtures, independent expected values and tolerances are in the three probe scripts. Exit codes and individual outcomes must be inspected separately. 

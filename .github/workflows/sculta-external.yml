@@ -1,0 +1,29 @@
+name: External Sculta native interchange
+on:
+  push:
+    branches:
+      - eval/sculta-0.4.6-dot-20261209-001
+    paths:
+      - .github/workflows/sculta-external.yml
+      - public-evaluation/**
+permissions: {}
+jobs:
+  external:
+    if: github.event_name == 'push' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Fetch exact public harness and run bounded native probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_REPOSITORY" =~ ^[a-zA-Z0-9_-]+/Evaluation-Sandbox$ ]]
+          src=$(mktemp -d "$RUNNER_TEMP/public-harness.XXXXXXXX")
+          trap 'rm -rf -- "$src"' EXIT
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+            "https://codeload.github.com/$GITHUB_REPOSITORY/tar.gz/$GITHUB_SHA" -o "$src/harness.tar.gz"
+          tar -xzf "$src/harness.tar.gz" -C "$src" --strip-components=1 'Evaluation-Sandbox-'"$GITHUB_SHA"'/public-evaluation'
+          printf 'HARNESS_COMMIT %s\n' "$GITHUB_SHA"
+          (cd "$src/public-evaluation" && find . -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum)
+          bash "$src/public-evaluation/runner.sh"
