@@ -1,0 +1,106 @@
+name: Inkworks pinned browser evaluation
+on:
+  push:
+    branches: [evaluation/inkworks-1.1.0]
+    paths: [.github/workflows/inkworks-evaluation.yml]
+permissions: {}
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Fetch and verify public upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/inkworks-source"
+          git init -q "$src"
+          git -C "$src" -c credential.helper= fetch --depth=1 https://github.com/Moh4696/inkworks-skill.git 8769b7d4191088a94448294d7bd28ae84d34906c
+          git -C "$src" checkout --detach FETCH_HEAD
+          test "$(git -C "$src" rev-parse HEAD)" = 8769b7d4191088a94448294d7bd28ae84d34906c
+          git -C "$src" rev-parse HEAD
+          test "$(git -C "$src" rev-parse HEAD:LICENSE)" = bb43009054187c306fc88ead35a7621f08c2fecf
+          test "$(git -C "$src" rev-parse HEAD:skills/inkworks/kit/vendor/three/LICENSE)" = d33709fbf00f10b928bae20baf72a5c6da92d03a
+          test "$(git -C "$src" rev-parse HEAD:skills/inkworks/scripts/new_project.py)" = e1258bcd8554f8968b96e42a876adfd1cdad4041
+          test "$(git -C "$src" rev-parse HEAD:skills/inkworks/kit/serve.py)" = 24ffbf6001df99d1edf4a3beda772a1948b23896
+          echo "Pinned source and reviewed script/license blobs verified"
+          git -C "$src" ls-files skills/inkworks/kit/vendor
+      - name: Install pinned public test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -m venv "$RUNNER_TEMP/inkworks-venv"
+          "$RUNNER_TEMP/inkworks-venv/bin/python" -m pip install --no-cache-dir playwright==1.56.0 greenlet==3.2.4 pyee==13.0.0 typing-extensions==4.15.0
+          "$RUNNER_TEMP/inkworks-venv/bin/python" -m pip check
+          "$RUNNER_TEMP/inkworks-venv/bin/python" -m pip freeze
+          "$RUNNER_TEMP/inkworks-venv/bin/python" -m playwright install chromium
+      - name: Scaffold and exercise original browser runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$RUNNER_TEMP/inkworks-source"
+          py="$RUNNER_TEMP/inkworks-venv/bin/python"
+          proj="$RUNNER_TEMP/inkworks-page"
+          "$py" "$src/skills/inkworks/scripts/new_project.py" "$proj" --name synthetic --from starter
+          test -f "$proj/js/mechanisms/synthetic.js"
+          test -f "$proj/js/mechanisms/examples/engine.js"
+          test -f "$proj/js/mechanisms/examples/pump.js"
+          "$py" "$proj/serve.py" 9081 >"$RUNNER_TEMP/inkworks-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          "$py" - <<'PY'
+          import time, urllib.request
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+          base = 'http://127.0.0.1:9081/'
+          for _ in range(40):
+              try:
+                  with urllib.request.urlopen(base, timeout=2) as r:
+                      assert r.status == 200
+                  break
+              except OSError:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('Loopback server unavailable')
+          count = 0
+          attempts = set()
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist'])
+              print('Chromium:', browser.version)
+              for mechanism in ('synthetic','examples/engine','examples/pump'):
+                  for layout in ('sheet','figure'):
+                      for width,height in ((1440,900),(390,844)):
+                          page = browser.new_page(viewport={'width':width,'height':height})
+                          errors = []
+                          page.on('pageerror', lambda e: errors.append(str(e)))
+                          def route_request(route):
+                              url = urlsplit(route.request.url)
+                              if url.scheme in ('data','blob') or (url.scheme == 'http' and url.hostname == '127.0.0.1' and url.port == 9081):
+                                  route.continue_()
+                              else:
+                                  attempts.add(url.hostname or url.scheme)
+                                  route.abort()
+                          page.route('**/*',route_request)
+                          page.goto(base+'?m='+mechanism+'&layout='+layout, wait_until='load', timeout=30000)
+                          page.wait_for_function('window.__sheet !== undefined', timeout=20000)
+                          page.wait_for_timeout(500)
+                          assert page.locator('canvas').count() > 0
+                          start = page.evaluate('window.__sheet.state.theta')
+                          page.wait_for_timeout(500)
+                          assert page.evaluate('window.__sheet.state.theta') != start, 'animation did not advance'
+                          page.locator('#playBtn').click()
+                          assert page.evaluate('window.__sheet.state.playing') is False
+                          page.locator('#playBtn').click()
+                          assert page.evaluate('window.__sheet.state.playing') is True
+                          assert not errors, errors
+                          print('PASS',mechanism,layout,width,height)
+                          count += 1
+                          page.close()
+              browser.close()
+          print('Browser scenarios passed:',count,'/ 12')
+          print('Blocked non-loopback destinations:',sorted(attempts))
+          print('Strict offline zero-attempt criterion:', 'FAIL' if attempts else 'PASS')
+          assert count == 12
+          PY
+          echo "Scope: scaffold, animation, pause/resume and no uncaught page errors with browser egress blocked. Not full engineering or CAD qualification."
