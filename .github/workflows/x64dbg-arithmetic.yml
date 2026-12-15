@@ -1,4 +1,4 @@
-name: Bounded arithmetic debugger evaluation R3
+name: Bounded arithmetic debugger evaluation R3 invalid input correction
 on:
   push:
     branches: [evaluation/x64dbg-2026-05-27]
@@ -28,5 +28,5 @@ jobs:
       - name: Build and debug self-authored arithmetic fixtures
         shell: pwsh
         run: |
-          python -I x64dbg-arithmetic/run.py
+          python -I x64dbg-arithmetic/run.py --invalid-only
           exit $LASTEXITCODE

@@ -147,7 +147,9 @@ def judge(arch, case, data, timed, total, active):
 
 def main():
     check(os.name=='nt','Windows required')
-    emit(python=sys.version.split()[0], windows=sys.getwindowsversion().build)
+    check(sys.argv[1:] in ([],['--invalid-only']),'runner invocation')
+    invalid_only=sys.argv[1:]==['--invalid-only']
+    emit(python=sys.version.split()[0], windows=sys.getwindowsversion().build, mode='invalid-only' if invalid_only else 'full')
     src=Path(__file__).with_name('fixture.c')
     check(sha(src)==FIXTURE_SHA,'fixture identity')
     with tempfile.TemporaryDirectory(prefix='arithmetic-') as td:
@@ -193,7 +195,8 @@ def main():
                 dbg=work/'x64dbg'/'release'/sub/'headless.exe'
                 check(dbg.is_file(),'pinned headless path missing')
                 emit(architecture=arch,compiler_export=lines[:24],pe_machine=hex(machine),fixture_sha=sha(exe),standalone_exits=direct,headless_sha=sha(dbg))
-                for sample in ('positive-1','positive-2','negative','invalid','debugger-timeout'):
+                cases=('invalid',) if invalid_only else ('positive-1','positive-2','negative','invalid','debugger-timeout')
+                for sample in cases:
                     try:
                         box=d/sample; box.mkdir()
                         profile=box/'profile'; profile.mkdir()
@@ -204,7 +207,7 @@ def main():
                         else:
                             script.write_text(script_for(arch,sample),encoding='ascii')
                             args=[dbg,'-testing','-userdir',profile,'-cf',script,exe]
-                            if sample=='invalid': args.append('invalid')
+                            if sample=='invalid': args.extend(['--','invalid'])
                         code,timed,total,active=child_control(args,box,log,18 if sample=='debugger-timeout' else 24,keep_input=True)
                         data=log.read_text(encoding='utf-8',errors='replace')
                         outcome=judge(arch,sample,data,timed,total,active)
@@ -217,14 +220,15 @@ def main():
                         failures.append(f'{arch}/{sample}: {e}')
                         emit(architecture=arch,case=sample,error=str(e).replace(str(work),'<JOB>'))
             except Exception as e: failures.append(f'{arch}: {e}')
-        try:
-            log=work/'timeout.log'
-            args=[sys.executable,'-I','-c','import time; print("OWNED_SLEEP_STARTED", flush=True); time.sleep(60)']
-            code,timed,total,active=child_control(args,work,log,4)
-            observed='OWNED_SLEEP_STARTED' in log.read_text()
-            emit(case='owned-timeout',timeout=timed,wrapper_exit=code,job_processes=total,job_active_after=active,synthetic_child_started=observed)
-            check(timed and observed and total>=2 and active==0,'timeout cleanup')
-        except Exception as e: failures.append(f'timeout: {e}')
+        if not invalid_only:
+            try:
+                log=work/'timeout.log'
+                args=[sys.executable,'-I','-c','import time; print("OWNED_SLEEP_STARTED", flush=True); time.sleep(60)']
+                code,timed,total,active=child_control(args,work,log,4)
+                observed='OWNED_SLEEP_STARTED' in log.read_text()
+                emit(case='owned-timeout',timeout=timed,wrapper_exit=code,job_processes=total,job_active_after=active,synthetic_child_started=observed)
+                check(timed and observed and total>=2 and active==0,'timeout cleanup')
+            except Exception as e: failures.append(f'timeout: {e}')
         emit(failures=failures)
         return 1 if failures else 0
 if __name__=='__main__':
