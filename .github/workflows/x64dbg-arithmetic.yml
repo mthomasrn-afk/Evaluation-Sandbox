@@ -1,0 +1,29 @@
+name: Bounded arithmetic debugger evaluation
+on:
+  push:
+    branches: [evaluation/x64dbg-2026-05-27]
+    paths: ['.github/workflows/x64dbg-arithmetic.yml']
+permissions: {}
+jobs:
+  arithmetic:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact public branch commit without credentials
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -cne 'mthomasrn-afk/Evaluation-Sandbox' -or $env:GITHUB_REF -cne 'refs/heads/evaluation/x64dbg-2026-05-27' -or $env:GITHUB_SHA -cnotmatch '^[0-9a-f]{40}$') { throw 'unexpected execution identity' }
+          $env:GIT_TERMINAL_PROMPT = '0'
+          git -c credential.helper= init -q .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -c credential.helper= fetch --quiet --no-tags --depth=1 https://github.com/mthomasrn-afk/Evaluation-Sandbox.git $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -c credential.helper= checkout --quiet --detach FETCH_HEAD
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'commit identity mismatch' }
+      - name: Build and debug self-authored arithmetic fixtures
+        shell: pwsh
+        run: |
+          python -I x64dbg-arithmetic/run.py
+          exit $LASTEXITCODE
