@@ -1,4 +1,4 @@
-name: Bounded arithmetic debugger evaluation
+name: Bounded arithmetic debugger evaluation R3
 on:
   push:
     branches: [evaluation/x64dbg-2026-05-27]

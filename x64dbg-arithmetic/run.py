@@ -38,7 +38,7 @@ def subprocess_env(work):
 def shellout(args,**kwargs):
     p=sp.run(args,stdout=sp.PIPE,stderr=sp.STDOUT,text=True,encoding='utf-8',errors='replace',**kwargs)
     return p
-def child_control(argv,wd,log,limit):
+def child_control(argv,wd,log,limit,keep_input=False):
     """Assign a gated worker to a Windows Job before it can start any child."""
     k=c.WinDLL('kernel32',use_last_error=True)
     k.CreateJobObjectW.argtypes=[c.c_void_p,w.LPCWSTR]; k.CreateJobObjectW.restype=w.HANDLE
@@ -67,7 +67,7 @@ def child_control(argv,wd,log,limit):
         limits.basic.flags=0x2000
         check(k.SetInformationJobObject(job,9,c.byref(limits),c.sizeof(limits)),'kill-on-close job setup failed')
         with log.open('wb') as out:
-            p=sp.Popen([sys.executable,'-I',__file__,'--worker',*map(str,argv)],cwd=wd,
+            p=sp.Popen([sys.executable,'-I',__file__,'--worker','keep' if keep_input else 'closed',*map(str,argv)],cwd=wd,
               env=subprocess_env(wd),stdin=sp.PIPE,stdout=out,stderr=sp.STDOUT)
             h=k.OpenProcess(0x100|0x1|0x100000,False,p.pid)
             check(h,'OpenProcess denied')
@@ -96,16 +96,58 @@ def child_control(argv,wd,log,limit):
             p.wait(timeout=8)
         k.CloseHandle(job)
     return code,timed,total,count
-def script_for(arch):
-    stack=['testassert ecx==0xA, "arg one"','testassert edx==5, "arg two"'] if arch=='x64' else [
-      'testassert [esp+4]==0xA, "arg one"','testassert [esp+8]==5, "arg two"']
-    return '\n'.join(['testassert fixture:arithmetic!=0, "export address"',
-      'bp fixture:arithmetic','run','testassert cip==fixture:arithmetic, "entry breakpoint"',
-      *stack,'sti','testassert cip>fixture:arithmetic && cip<=fixture:arithmetic+0xF, "single instruction progress"',
-      'testassert mod.base(cip)==mod.base(fixture:arithmetic), "step module"',
-      'rtr','testassert eax==0x29, "return value"','run',''])
+def script_for(arch, case):
+    if case == 'invalid':
+        return '\n'.join(['run','testassert cip==mod.entry(fixture:arithmetic), "PE entry"',
+                            'log "ARITH_STAGE invalid-entry"','run',''])
+    arg1,arg2=('ecx','edx') if arch=='x64' else ('[esp+4]','[esp+8]')
+    prefix=['testassert fixture:arithmetic!=0, "export address"',
+            'bp fixture:arithmetic','run',
+            'testassert cip==mod.entry(fixture:arithmetic) && cip!=fixture:arithmetic, "PE entry distinct"',
+            'log "ARITH_STAGE pe-entry pc={p:cip}"','run',
+            'testassert cip==fixture:arithmetic, "arithmetic breakpoint"',
+            'log "ARITH_STAGE function pc={p:cip} expected={p:fixture:arithmetic}"']
+    if case=='negative':
+        return '\n'.join(prefix+['testassert 0, "intentional false assertion"',''])
+    return '\n'.join(prefix+[f'testassert {arg1}==0xA, "arg one"',f'testassert {arg2}==5, "arg two"',
+        f'log "ARITH_STAGE args first={{x:{arg1}}} second={{x:{arg2}}}"',
+        'sti','testassert cip>fixture:arithmetic && cip<=fixture:arithmetic+0xF, "single instruction progress"',
+        'log "ARITH_STAGE step pc={p:cip}"','rtr','testassert eax==0x29, "return value"',
+        'log "ARITH_STAGE return eax={x:eax}"','run',''])
+
+def judge(arch, case, data, timed, total, active):
+    final=re.findall(r'\[x64dbg-test\] FINAL status=(pass|fail) asserts=(\d+)(?: reason=(\w+))?',data)
+    exits=[int(t) for t in re.findall(r'Process stopped with exit code 0x[0-9a-fA-F]+ \((\d+)\)',data)]
+    stages=re.findall(r'^ARITH_STAGE ([^\r\n]+)',data,re.M)
+    system='System breakpoint reached!' in data
+    started=bool(re.search(r'^Process Started: .*fixture\.exe',data,re.M|re.I))
+    stage_names=[t.split()[0] for t in stages]
+    def value(stage, field):
+        m=re.search(r'^'+stage+r' .*?\b'+field+r'=(?:0x)?([0-9A-Fa-f]+)(?: |$)', '\n'.join(stages),re.M)
+        return int(m[1],16) if m else -1
+    entry,func,expected,step=(value('pe-entry','pc'),value('function','pc'),
+                              value('function','expected'),value('step','pc'))
+    semantic_break=entry>0 and func>0 and entry!=func and func==expected
+    checks={'owned_clean':total>=3 and active==0, 'native_start':system and started}
+    if case.startswith('positive'):
+        checks.update(no_timeout=not timed, final=final==[('pass','7','')],
+                      stages=stage_names==['pe-entry','function','args','step','return'],
+                      function_break=semantic_break, args=(value('args','first'),value('args','second'))==(10,5),
+                      stepped=0<step-func<=15, return_value=value('return','eax')==41, exit_event=exits==[41])
+    elif case=='negative':
+        checks.update(no_timeout=not timed, final=final==[('fail','4','assert_failed')],
+                      stages=stage_names==['pe-entry','function'], function_break=semantic_break,
+                      intentional_failure='message="intentional false assertion"' in data)
+    elif case=='invalid':
+        checks.update(no_timeout=not timed, final=final==[('pass','1','')],
+                      stages=stage_names==['invalid-entry'], exit_event=exits==[7])
+    else:
+        checks.update(owned_timeout=timed, no_finalize=not final)
+    return dict(checks=checks, final=final, exits=exits, stages=stages)
+
 def main():
     check(os.name=='nt','Windows required')
+    emit(python=sys.version.split()[0], windows=sys.getwindowsversion().build)
     src=Path(__file__).with_name('fixture.c')
     check(sha(src)==FIXTURE_SHA,'fixture identity')
     with tempfile.TemporaryDirectory(prefix='arithmetic-') as td:
@@ -126,12 +168,23 @@ def main():
             try:
                 d=work/arch; d.mkdir()
                 shutil.copyfile(src,d/'fixture.c')
-                (d/'arithmetic.def').write_text('EXPORTS\n'+('arithmetic=_arithmetic' if arch=='x86' else 'arithmetic')+'\n',encoding='ascii')
-                (d/'build.cmd').write_text(f'@echo off\r\ncall "{dev}" -no_logo -host_arch=x64 -arch={arch}\r\nif errorlevel 1 exit /b 1\r\ncl /nologo /Bv /W4 /Od /Zi /MT fixture.c /link /DEF:arithmetic.def /INCREMENTAL:NO /OUT:fixture.exe\r\nif errorlevel 1 exit /b 1\r\ndumpbin /headers /exports fixture.exe\r\n',encoding='utf-8')
+                (d/'build.cmd').write_text(f'@echo off\r\ncall "{dev}" -no_logo -host_arch=x64 -arch={arch}\r\n'
+                    'if errorlevel 1 exit /b 1\r\n'
+                    'cl /nologo /Bv /W4 /Od /Zi /MT /c fixture.c /Fofixture.obj\r\n'
+                    'if errorlevel 1 exit /b 1\r\n'
+                    'dumpbin /symbols /directives fixture.obj\r\n'
+                    'if errorlevel 1 exit /b 1\r\n'
+                    'link /nologo fixture.obj /DEBUG /INCREMENTAL:NO /OUT:fixture.exe\r\n'
+                    'if errorlevel 1 exit /b 1\r\n'
+                    'dumpbin /headers /exports fixture.exe\r\n',encoding='utf-8')
                 build=shellout(['cmd.exe','/d','/c','build.cmd'],cwd=d,timeout=75)
                 lines=[q.strip() for q in build.stdout.splitlines() if re.search(r'machine|arithmetic|Version|fatal error|error [CL][0-9]',q,re.I)]
                 exe=d/'fixture.exe'
-                check(build.returncode==0 and exe.is_file(),f'MSVC build {arch}: '+str(lines[-20:]))
+                emit(architecture=arch,case='build',msvc_exit=build.returncode,compiler_export=lines[:32])
+                check(build.returncode==0 and exe.is_file(),f'MSVC build {arch}')
+                symbol='_arithmetic' if arch=='x86' else 'arithmetic'
+                check(any(re.search(r'External\s+\|\s+'+symbol+r'\s*$',q) for q in lines),'compiler-emitted arithmetic symbol missing')
+                check(any(re.search(r'/EXPORT:["]?_?arithmetic\b',q,re.I) for q in lines),'compiler-emitted export directive missing')
                 b=exe.read_bytes(); off=struct.unpack_from('<I',b,60)[0]
                 check(b[off:off+4]==b'PE\0\0' and struct.unpack_from('<H',b,off+4)[0]==machine,'PE machine mismatch')
                 check(any(re.match(r'^\d+\s+[0-9A-F]+\s+[0-9A-F]+\s+arithmetic(?:\s|$)',q,re.I) for q in lines),'named export not observed')
@@ -140,24 +193,29 @@ def main():
                 dbg=work/'x64dbg'/'release'/sub/'headless.exe'
                 check(dbg.is_file(),'pinned headless path missing')
                 emit(architecture=arch,compiler_export=lines[:24],pe_machine=hex(machine),fixture_sha=sha(exe),standalone_exits=direct,headless_sha=sha(dbg))
-                for sample in ('positive-1','positive-2','negative'):
+                for sample in ('positive-1','positive-2','negative','invalid','debugger-timeout'):
                     try:
                         box=d/sample; box.mkdir()
                         profile=box/'profile'; profile.mkdir()
                         script=box/'case.txt'
-                        script.write_text(script_for(arch) if sample!='negative' else 'testassert 0, "intentional false assertion"\n',encoding='ascii')
                         log=box/'headless.log'
-                        args=[dbg,'-testing','-userdir',profile,'-cf',script]
-                        if sample!='negative': args.append(exe)
-                        code,timed,total,active=child_control(args,box,log,32)
+                        if sample=='debugger-timeout':
+                            args=[dbg,'-userdir',profile,exe]
+                        else:
+                            script.write_text(script_for(arch,sample),encoding='ascii')
+                            args=[dbg,'-testing','-userdir',profile,'-cf',script,exe]
+                            if sample=='invalid': args.append('invalid')
+                        code,timed,total,active=child_control(args,box,log,18 if sample=='debugger-timeout' else 24,keep_input=True)
                         data=log.read_text(encoding='utf-8',errors='replace')
-                        final=re.findall(r'\[x64dbg-test\] FINAL status=(pass|fail) asserts=(\d+)(?: reason=(\w+))?',data)
-                        events=re.findall(r'Process stopped with exit code 0x29 \(41\)',data)
-                        emit(architecture=arch,case=sample,wrapper_exit=code,timeout=timed,job_processes=total,job_active_after=active,final=final,native_target_exit_41=len(events),log_tail=data[-2400:])
-                        if sample=='negative': check(not timed and final==[('fail','1','assert_failed')],'negative assertion control')
-                        else: check(not timed and code==0 and final==[('pass','7','')] and len(events)==1,'positive native assertion or target-exit check')
+                        outcome=judge(arch,sample,data,timed,total,active)
+                        obs=[ln for ln in data.splitlines() if re.search(
+                            r'ARITH_STAGE|breakpoint|ASSERT FAIL|FINAL status|Process Started|Process stopped|shutdown|stdin|Error|^\[STATE\]',ln,re.I)]
+                        emit(architecture=arch,case=sample,wrapper_exit=code,timeout=timed,job_processes=total,
+                             job_active_after=active,**outcome,events=[ln.replace(str(work),'<JOB>') for ln in obs[-60:]])
+                        check(all(outcome['checks'].values()),'semantic/debug event or containment check')
                     except Exception as e:
                         failures.append(f'{arch}/{sample}: {e}')
+                        emit(architecture=arch,case=sample,error=str(e).replace(str(work),'<JOB>'))
             except Exception as e: failures.append(f'{arch}: {e}')
         try:
             log=work/'timeout.log'
@@ -172,5 +230,12 @@ def main():
 if __name__=='__main__':
     if len(sys.argv)>2 and sys.argv[1]=='--worker':
         if sys.stdin.buffer.read(1)!=b'1': sys.exit(88)
-        sys.exit(sp.run(sys.argv[2:],stdin=sp.DEVNULL).returncode)
+        mode=sys.argv[2]
+        check(mode in {'keep','closed'},'worker stdin mode')
+        # Do not inherit the gate pipe or the workflow console's Ctrl+C group.
+        # Keep the dedicated debugger pipe open until it exits/finalizes or the owning Job terminates it.
+        with sp.Popen(sys.argv[3:],stdin=sp.PIPE if mode=='keep' else sp.DEVNULL,
+                      creationflags=sp.CREATE_NEW_PROCESS_GROUP if mode=='keep' else 0) as child:
+            code=child.wait()
+        sys.exit(code)
     sys.exit(main())
