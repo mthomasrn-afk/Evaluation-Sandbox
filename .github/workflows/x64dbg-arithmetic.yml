@@ -19,9 +19,12 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           git -c credential.helper= fetch --quiet --no-tags --depth=1 https://github.com/mthomasrn-afk/Evaluation-Sandbox.git $env:GITHUB_SHA
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          git -c credential.helper= checkout --quiet --detach FETCH_HEAD
+          git -c credential.helper= -c core.autocrlf=false checkout --quiet --detach FETCH_HEAD
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'commit identity mismatch' }
+          $fixtureHash = (Get-FileHash -Algorithm SHA256 x64dbg-arithmetic/fixture.c).Hash.ToLowerInvariant()
+          Write-Output "Fixture SHA-256: $fixtureHash"
+          if ($fixtureHash -cne 'ee18a2d8f22839150d920aa5a83c3cfc0302ce1c63c6d015050824801947daee') { throw 'fixture checkout bytes mismatch' }
       - name: Build and debug self-authored arithmetic fixtures
         shell: pwsh
         run: |
