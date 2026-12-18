@@ -31,6 +31,11 @@ jobs:
           #include <string.h>
           #include <sys/wait.h>
           #include <signal.h>
+          #include <linux/landlock.h>
+          #include <sys/syscall.h>
+          #include <linux/filter.h>
+          #include <linux/seccomp.h>
+          #include <stddef.h>
           static void check(int ok,const char *name) {
             printf("%s %s\n",ok?"PASS":"FAIL",name);
             if(!ok) exit(1);
@@ -45,10 +50,21 @@ jobs:
             check(prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1,"no_new_privileges");
             check(statvfs("/work",&s)==0 && s.f_blocks*s.f_frsize<=33554432ULL,"workspace_capacity");
             check(getrlimit(RLIMIT_FSIZE,&r)==0 && r.rlim_cur==33554432,"file_size_limit");
+            struct statvfs root;
+            check(statvfs("/",&root)==0 && (root.f_flag&ST_RDONLY),"readonly_root");
             int fd=open("/outside",O_CREAT|O_WRONLY,0600);
             check(fd<0,"outside_write_denied");
+            struct sock_filter filter[]={
+              BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,nr)),
+              BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,SYS_socket,0,1),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+              BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,SYS_socketpair,0,1),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW)};
+            struct sock_fprog prog={.len=sizeof(filter)/sizeof(filter[0]),.filter=filter};
+            check(prctl(PR_SET_SECCOMP,SECCOMP_MODE_FILTER,&prog)==0,"socket_filter_installed");
             fd=socket(AF_INET,SOCK_STREAM,0);
-            if(fd>=0) close(fd);
+            check(fd<0 && errno==EPERM,"socket_denied");
             FILE *f=fopen("/proc/net/route","r");
             char line[512]; int routes=0;
             if(f){while(fgets(line,sizeof line,f)) routes++; fclose(f);}
