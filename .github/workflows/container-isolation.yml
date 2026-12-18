@@ -145,3 +145,111 @@ jobs:
             echo 'FAIL unconfined invocation accepted'; exit 1
           fi
           echo 'PASS unconfined invocation denied'
+
+          cat > guard.c <<'GUARD'
+          #define _GNU_SOURCE
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <unistd.h>
+          #include <fcntl.h>
+          #include <errno.h>
+          #include <sys/socket.h>
+          #include <sys/statvfs.h>
+          #include <sys/resource.h>
+          #include <sys/prctl.h>
+          #include <string.h>
+          #include <sys/wait.h>
+          #include <signal.h>
+          #include <linux/landlock.h>
+          #include <sys/syscall.h>
+          #include <linux/filter.h>
+          #include <linux/seccomp.h>
+          #include <stddef.h>
+          static void check(int ok,const char *name) {
+            printf("%s %s\n",ok?"PASS":"FAIL",name);
+            if(!ok) exit(1);
+          }
+          
+          static void enforce(void) {
+            struct statvfs s;
+            struct rlimit r;
+            check(getuid()==65534,"nonroot");
+          
+            errno=0; pid_t p=fork(); if(p==0) _exit(0); if(p>0) waitpid(p,NULL,0);
+            check(p<0 && errno==EAGAIN,"fork_denied");
+            check(prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1,"no_new_privileges");
+            check(statvfs("/work",&s)==0 && s.f_blocks*s.f_frsize<=33554432ULL,"workspace_capacity");
+            check(getrlimit(RLIMIT_FSIZE,&r)==0 && r.rlim_cur==33554432,"file_size_limit");
+            int wfd=open("/work",O_PATH|O_DIRECTORY);
+            check(wfd>=0,"workspace_handle");
+            unsigned long long rights=LANDLOCK_ACCESS_FS_WRITE_FILE|LANDLOCK_ACCESS_FS_REMOVE_DIR|LANDLOCK_ACCESS_FS_REMOVE_FILE|LANDLOCK_ACCESS_FS_MAKE_CHAR|LANDLOCK_ACCESS_FS_MAKE_DIR|LANDLOCK_ACCESS_FS_MAKE_REG|LANDLOCK_ACCESS_FS_MAKE_SOCK|LANDLOCK_ACCESS_FS_MAKE_FIFO|LANDLOCK_ACCESS_FS_MAKE_BLOCK|LANDLOCK_ACCESS_FS_MAKE_SYM|LANDLOCK_ACCESS_FS_REFER|LANDLOCK_ACCESS_FS_TRUNCATE;
+            struct landlock_ruleset_attr rules={.handled_access_fs=rights};
+            int rulesfd=syscall(SYS_landlock_create_ruleset,&rules,sizeof(rules),0);
+            check(rulesfd>=0,"filesystem_ruleset");
+            struct landlock_path_beneath_attr rule={.allowed_access=rights,.parent_fd=wfd};
+            check(syscall(SYS_landlock_add_rule,rulesfd,LANDLOCK_RULE_PATH_BENEATH,&rule,0)==0,"workspace_rule");
+            check(syscall(SYS_landlock_restrict_self,rulesfd,0)==0,"filesystem_filter_installed");
+            close(rulesfd); close(wfd);
+            struct statvfs root;
+            check(statvfs("/",&root)==0 && (root.f_flag&ST_RDONLY),"readonly_root");
+            int fd=open("/outside",O_CREAT|O_WRONLY,0600);
+            check(fd<0,"outside_write_denied");
+            fd=open("/dev/null",O_WRONLY); check(fd<0 && errno==EACCES,"device_write_open_denied");
+            struct sock_filter filter[]={
+              BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,nr)),
+              BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,SYS_socket,0,1),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+              BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,SYS_socketpair,0,1),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ERRNO|EPERM),
+              BPF_STMT(BPF_RET|BPF_K,SECCOMP_RET_ALLOW)};
+            struct sock_fprog prog={.len=sizeof(filter)/sizeof(filter[0]),.filter=filter};
+            check(prctl(PR_SET_SECCOMP,SECCOMP_MODE_FILTER,&prog)==0,"socket_filter_installed");
+            fd=socket(AF_INET,SOCK_STREAM,0);
+            check(fd<0 && errno==EPERM,"socket_denied");
+            FILE *f=fopen("/proc/net/route","r");
+            char line[512]; int routes=0;
+            if(f){while(fgets(line,sizeof line,f)) routes++; fclose(f);}
+            check(routes==1,"no_external_ipv4_routes");
+          }
+          
+          void sandbox_enter(void){ enforce(); }
+          
+          GUARD
+          gcc -shared -fPIC -O2 guard.c -o guard.so
+          mkdir -p runtime
+          cp guard.so runtime/
+          cp /usr/bin/python3.12 runtime/python
+          cat > runtime/test.py <<'PY'
+          import ctypes, sqlite3, sys, os, socket
+          ctypes.CDLL('/runtime/guard.so').sandbox_enter()
+          db=sqlite3.connect('/work/python.db')
+          if sys.argv[1:] == ['verify']:
+              assert db.execute('select value from fixture').fetchone() == (42,)
+          else:
+              db.execute('create table fixture(value integer)')
+              db.execute('insert into fixture values(42)')
+              db.commit()
+          db.close()
+          try:
+              socket.socket()
+          except PermissionError:
+              pass
+          else:
+              raise AssertionError('socket allowed')
+          print('PASS python_guard_sqlite')
+          PY
+          sha256sum guard.c guard.so runtime/test.py
+          mkdir -p rootfs/usr/lib rootfs/lib rootfs/lib64 rootfs/runtime
+          cp -a runtime/. rootfs/runtime/
+          cp -a /usr/lib/python3.12 rootfs/usr/lib/
+          for lib in $(ldd /usr/bin/python3.12 /usr/lib/python3.12/lib-dynload/*.so | awk '/=> \\/|^\\s*\\// {for(i=1;i<=NF;i++) if($i ~ /^\\//) print $i}' | sort -u); do cp -L --parents "$lib" rootfs/; done
+          cp -L /lib64/ld-linux-x86-64.so.2 rootfs/lib64/
+          printf 'FROM scratch\\nCOPY rootfs/ /\\nENTRYPOINT ["/runtime/python","-B","/runtime/test.py"]\\n' > Dockerfile
+          docker build --network=none -t isolation-python:local .
+          python_launch() {
+            docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 1 --memory 128m --ulimit fsize=33554432:33554432 --ipc none --mount "type=bind,src=$PWD/workspace,dst=/work" -e PYTHONHOME=/usr isolation-python:local "$@"
+          }
+          python_launch
+          python_launch verify
+          if docker run --rm -e PYTHONHOME=/usr isolation-python:local; then exit 1; fi
+          echo 'PASS python_unconfined_denied'
