@@ -1,0 +1,78 @@
+name: Container isolation probe
+on:
+  push:
+    branches: [evaluation/container-isolation-v1]
+    paths: ['.github/workflows/container-isolation.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Build and test synthetic isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          d=$(mktemp -d)
+          trap 'docker rm -f isolation-probe >/dev/null 2>&1 || true; rm -rf "$d"' EXIT
+          cd "$d"
+          cat > probe.c <<'EOF'
+          #define _GNU_SOURCE
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <unistd.h>
+          #include <fcntl.h>
+          #include <errno.h>
+          #include <sys/socket.h>
+          #include <sys/statvfs.h>
+          #include <sys/resource.h>
+          #include <sys/prctl.h>
+          #include <string.h>
+          static void check(int ok,const char *name) {
+            printf("%s %s\n",ok?"PASS":"FAIL",name);
+            if(!ok) exit(1);
+          }
+          int main(int argc,char **argv) {
+            struct statvfs s;
+            struct rlimit r;
+            check(getuid()==65534,"nonroot");
+            check(prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1,"no_new_privileges");
+            check(statvfs("/work",&s)==0 && s.f_blocks*s.f_frsize<=33554432ULL,"workspace_capacity");
+            check(getrlimit(RLIMIT_FSIZE,&r)==0 && r.rlim_cur==33554432,"file_size_limit");
+            int fd=open("/outside",O_CREAT|O_WRONLY,0600);
+            check(fd<0,"outside_write_denied");
+            fd=socket(AF_INET,SOCK_STREAM,0);
+            if(fd>=0) close(fd);
+            FILE *f=fopen("/proc/net/route","r");
+            char line[512]; int routes=0;
+            if(f){while(fgets(line,sizeof line,f)) routes++; fclose(f);}
+            check(routes==1,"no_external_ipv4_routes");
+            fd=open("/work/sample",O_CREAT|O_RDWR,0600);
+            check(fd>=0,"workspace_write");
+            if(argc>1 && !strcmp(argv[1],"verify")){
+              char c=0; check(read(fd,&c,1)==1 && c=='X',"restart_persistence"); close(fd); return 0;
+            }
+            check(write(fd,"X",1)==1,"fixture_write"); close(fd);
+            static char buf[65536];
+            unsigned long total=0;
+            for(int i=0;i<2;i++){
+              char path[64]; snprintf(path,sizeof path,"/work/fill%d",i);
+              fd=open(path,O_CREAT|O_WRONLY,0600); check(fd>=0,"pressure_file");
+              while(total<33554432UL){
+                ssize_t n=write(fd,buf,sizeof buf);
+                if(n<0){check(errno==ENOSPC,"aggregate_pressure_denied"); break;}
+                total+=n;
+              }
+              close(fd);
+              if(i==0) unlink(path);
+            }
+            unlink("/work/fill1");
+            return 0;
+          }
+          EOF
+          gcc -static -O2 -Wall -Wextra probe.c -o probe
+          sha256sum probe.c probe
+          printf 'FROM scratch\nCOPY probe /probe\nENTRYPOINT ["/probe"]\n' > Dockerfile
+          docker build --network=none -t isolation-probe:local .
+          docker run --name isolation-probe --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 8 --memory 64m --cpus 1 --ulimit fsize=33554432:33554432 --tmpfs /work:rw,noexec,nosuid,nodev,size=32m,mode=0700,uid=65534,gid=65534 --entrypoint /probe isolation-probe:local
