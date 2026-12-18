@@ -242,7 +242,18 @@ jobs:
           mkdir -p rootfs/usr/lib rootfs/lib rootfs/lib64 rootfs/runtime
           cp -a runtime/. rootfs/runtime/
           cp -a /usr/lib/python3.12 rootfs/usr/lib/
-          for lib in $(ldd /usr/bin/python3.12 /usr/lib/python3.12/lib-dynload/*.so | tr '\t ' '\n' | grep '^/' | sort -u); do cp -L --parents "$lib" rootfs/; done
+          for lib in $(ldd /usr/bin/python3.12 /usr/lib/python3.12/lib-dynload/*.so | tr '\t ' '\n' | grep '^/' | grep -v ':); do cp -L --parents "$lib" rootfs/; done
+          cp -L /lib64/ld-linux-x86-64.so.2 rootfs/lib64/
+          printf 'FROM scratch\nCOPY rootfs/ /\nENTRYPOINT ["/runtime/python","-B","/runtime/test.py"]\n' > Dockerfile
+          docker build --network=none -t isolation-python:local .
+          python_launch() {
+            docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 1 --memory 128m --ulimit fsize=33554432:33554432 --ipc none --mount "type=bind,src=$PWD/workspace,dst=/work" -e PYTHONHOME=/usr isolation-python:local "$@"
+          }
+          python_launch
+          python_launch verify
+          if docker run --rm -e PYTHONHOME=/usr isolation-python:local; then exit 1; fi
+          echo 'PASS python_unconfined_denied'
+ | sort -u); do cp -L --parents "$lib" rootfs/; done
           cp -L /lib64/ld-linux-x86-64.so.2 rootfs/lib64/
           printf 'FROM scratch\nCOPY rootfs/ /\nENTRYPOINT ["/runtime/python","-B","/runtime/test.py"]\n' > Dockerfile
           docker build --network=none -t isolation-python:local .
