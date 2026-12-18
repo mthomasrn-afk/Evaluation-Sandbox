@@ -50,10 +50,21 @@ jobs:
             check(prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1,"no_new_privileges");
             check(statvfs("/work",&s)==0 && s.f_blocks*s.f_frsize<=33554432ULL,"workspace_capacity");
             check(getrlimit(RLIMIT_FSIZE,&r)==0 && r.rlim_cur==33554432,"file_size_limit");
+            int wfd=open("/work",O_PATH|O_DIRECTORY);
+            check(wfd>=0,"workspace_handle");
+            unsigned long long rights=LANDLOCK_ACCESS_FS_WRITE_FILE|LANDLOCK_ACCESS_FS_REMOVE_DIR|LANDLOCK_ACCESS_FS_REMOVE_FILE|LANDLOCK_ACCESS_FS_MAKE_CHAR|LANDLOCK_ACCESS_FS_MAKE_DIR|LANDLOCK_ACCESS_FS_MAKE_REG|LANDLOCK_ACCESS_FS_MAKE_SOCK|LANDLOCK_ACCESS_FS_MAKE_FIFO|LANDLOCK_ACCESS_FS_MAKE_BLOCK|LANDLOCK_ACCESS_FS_MAKE_SYM|LANDLOCK_ACCESS_FS_REFER|LANDLOCK_ACCESS_FS_TRUNCATE;
+            struct landlock_ruleset_attr rules={.handled_access_fs=rights};
+            int rulesfd=syscall(SYS_landlock_create_ruleset,&rules,sizeof(rules),0);
+            check(rulesfd>=0,"filesystem_ruleset");
+            struct landlock_path_beneath_attr rule={.allowed_access=rights,.parent_fd=wfd};
+            check(syscall(SYS_landlock_add_rule,rulesfd,LANDLOCK_RULE_PATH_BENEATH,&rule,0)==0,"workspace_rule");
+            check(syscall(SYS_landlock_restrict_self,rulesfd,0)==0,"filesystem_filter_installed");
+            close(rulesfd); close(wfd);
             struct statvfs root;
             check(statvfs("/",&root)==0 && (root.f_flag&ST_RDONLY),"readonly_root");
             int fd=open("/outside",O_CREAT|O_WRONLY,0600);
             check(fd<0,"outside_write_denied");
+            fd=open("/dev/null",O_WRONLY); check(fd<0 && errno==EACCES,"device_write_open_denied");
             struct sock_filter filter[]={
               BPF_STMT(BPF_LD|BPF_W|BPF_ABS,offsetof(struct seccomp_data,nr)),
               BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,SYS_socket,0,1),
@@ -75,6 +86,14 @@ jobs:
               char c=0; check(read(fd,&c,1)==1 && c=='X',"restart_persistence"); close(fd); return 0;
             }
             check(write(fd,"X",1)==1,"fixture_write"); close(fd);
+            fd=open("/work/sparse",O_CREAT|O_RDWR,0600);
+            check(fd>=0,"sparse_fixture");
+            check(ftruncate(fd,24*1024*1024)==0,"first_logical_allocation");
+            close(fd);
+            fd=open("/work/sparse2",O_CREAT|O_RDWR,0600);
+            check(fd>=0,"second_sparse_fixture");
+            check(ftruncate(fd,24*1024*1024)<0 && errno==ENOSPC,"aggregate_logical_denied");
+            close(fd); unlink("/work/sparse"); unlink("/work/sparse2");
             static char buf[65536];
             unsigned long total=0;
             for(int i=0;i<2;i++){
@@ -98,7 +117,9 @@ jobs:
           docker build --network=none -t isolation-probe:local .
           # Keep a private host tmpfs alive across application invocations.
           mkdir workspace
-          sudo mount -t tmpfs -o size=32m,mode=0700,uid=65534,gid=65534,nodev,nosuid,noexec tmpfs "$PWD/workspace"
+          truncate -s 32M disk.img
+          mkfs.vfat disk.img
+          sudo mount -t vfat -o loop,uid=65534,gid=65534,umask=0077,nodev,nosuid,noexec disk.img "$PWD/workspace"
           trap 'sudo umount "$d/workspace"; rm -rf "$d"' EXIT
           launch() {
             docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 1 --memory 64m --cpus 1 --ulimit fsize=33554432:33554432 --ipc none --mount "type=bind,src=$PWD/workspace,dst=/work" isolation-probe:local "$@"
