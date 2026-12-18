@@ -40,7 +40,8 @@ jobs:
             printf("%s %s\n",ok?"PASS":"FAIL",name);
             if(!ok) exit(1);
           }
-          int main(int argc,char **argv) {
+          #include <sqlite3.h>
+          static void enforce(void) {
             struct statvfs s;
             struct rlimit r;
             check(getuid()==65534,"nonroot");
@@ -80,7 +81,21 @@ jobs:
             char line[512]; int routes=0;
             if(f){while(fgets(line,sizeof line,f)) routes++; fclose(f);}
             check(routes==1,"no_external_ipv4_routes");
-            fd=open("/work/sample",O_CREAT|O_RDWR,0600);
+          }
+          int main(int argc,char **argv) {
+            enforce();
+            sqlite3 *db=NULL;
+            check(sqlite3_open("/work/test.db",&db)==SQLITE_OK,"sqlite_open");
+            if(argc>1 && !strcmp(argv[1],"verify")){
+              sqlite3_stmt *st=NULL;
+              check(sqlite3_prepare_v2(db,"SELECT value FROM fixture",-1,&st,NULL)==SQLITE_OK,"sqlite_query");
+              check(sqlite3_step(st)==SQLITE_ROW && sqlite3_column_int(st,0)==42,"sqlite_restart_persistence");
+              sqlite3_finalize(st);
+            } else {
+              check(sqlite3_exec(db,"PRAGMA max_page_count=4096; CREATE TABLE fixture(value INTEGER); INSERT INTO fixture VALUES(42);",NULL,NULL,NULL)==SQLITE_OK,"sqlite_transaction");
+            }
+            check(sqlite3_close(db)==SQLITE_OK,"sqlite_close");
+            int fd=open("/work/sample",O_CREAT|O_RDWR,0600);
             check(fd>=0,"workspace_write");
             if(argc>1 && !strcmp(argv[1],"verify")){
               char c=0; check(read(fd,&c,1)==1 && c=='X',"restart_persistence"); close(fd); return 0;
@@ -111,7 +126,7 @@ jobs:
             return 0;
           }
           EOF
-          gcc -static -O2 -Wall -Wextra probe.c -o probe
+          gcc -static -O2 -Wall -Wextra probe.c -o probe -lsqlite3 -lm -ldl -lpthread
           sha256sum probe.c probe
           printf 'FROM scratch\nCOPY probe /probe\nENTRYPOINT ["/probe"]\n' > Dockerfile
           docker build --network=none -t isolation-probe:local .
