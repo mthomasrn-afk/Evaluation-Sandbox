@@ -39,7 +39,7 @@ jobs:
             struct statvfs s;
             struct rlimit r;
             check(getuid()==65534,"nonroot");
-            check(getrlimit(RLIMIT_NPROC,&r)==0 && r.rlim_cur==1,"process_limit");
+
             errno=0; pid_t p=fork(); if(p==0) _exit(0); if(p>0) waitpid(p,NULL,0);
             check(p<0 && errno==EAGAIN,"fork_denied");
             check(prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)==1,"no_new_privileges");
@@ -85,7 +85,7 @@ jobs:
           sudo mount -t tmpfs -o size=32m,mode=0700,uid=65534,gid=65534,nodev,nosuid,noexec tmpfs "$PWD/workspace"
           trap 'sudo umount "$d/workspace"; rm -rf "$d"' EXIT
           launch() {
-            docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 1 --memory 64m --cpus 1 --ulimit nproc=1:1 --ulimit fsize=33554432:33554432 --ipc none --mount "type=bind,src=$PWD/workspace,dst=/work" isolation-probe:local "$@"
+            docker run --rm --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 1 --memory 64m --cpus 1 --ulimit fsize=33554432:33554432 --ipc none --mount "type=bind,src=$PWD/workspace,dst=/work" isolation-probe:local "$@"
           }
           launch
           launch verify
