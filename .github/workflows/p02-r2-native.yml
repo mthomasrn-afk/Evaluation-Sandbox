@@ -1,0 +1,89 @@
+name: Published TDIQ native alias witness
+on:
+  push:
+    branches: [evaluation/sf-pub-02-r2-native]
+    paths: [.github/workflows/p02-r2-native.yml]
+permissions:
+  contents: read
+jobs:
+  alias-and-host-capability:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Observe actual Windows Git identity and link capability
+        shell: pwsh
+        run: |
+          @'
+          import ctypes,hashlib,io,json,os,pathlib,stat,subprocess,sys,tempfile,urllib.request,zipfile
+          P=pathlib.Path
+          root=P(tempfile.mkdtemp())
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          def run(*args):
+              return subprocess.check_output(list(map(str,args)),stderr=subprocess.STDOUT,text=True,timeout=20).strip()
+          print('HOST',sys.version.split()[0],run('git','--version'),flush=True)
+          with urllib.request.urlopen('https://raw.githubusercontent.com/mthomasrn-afk/Software-Factory/36cb7a8a80c9882feb1f96c78ef54618a41d9250/Toolchain_Dependency_Identity_Qualification_Profile_v0.1.1.zip', timeout=20) as f:
+              b=f.read(1000000)
+          pin='3d11b4e1aaa3cd311c43b4c25a7714772efdd902a2e3cf8a3affa465211f4fec'
+          assert sha(b)==pin
+          with zipfile.ZipFile(io.BytesIO(b)) as z:
+              info,=[n for n in z.namelist() if n.endswith('/tdiq.py')]
+              raw=z.read(info); assert z.testzip() is None
+          cli=root/'tdiq.py'; cli.write_bytes(raw)
+          print('IDENTITY',pin,sha(raw),flush=True)
+          repo=root/'Windows Git Long Repository Identity';repo.mkdir()
+          run('git','-C',repo,'init','-q')
+          run('git','-C',repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','--allow-empty','-qm','synthetic')
+          commit=run('git','-C',repo,'rev-parse','HEAD')
+          def observe(label,path,expected):
+              p=root/(label+'.json')
+              p.write_text(json.dumps({'schema_version':'proj0072.tdiq.declaration.v1','qualification_id':label,
+                 'project':'synthetic','consumer':'native-witness','requirements':{'python':[],'uv':[],'codex_cli':[],
+                 'file_bindings':[],'git_repositories':[{'id':'native-git','path':str(path),'commit':expected,'require_clean':True}]}}))
+              out=root/label
+              rc=subprocess.run([sys.executable,str(cli),'collect-current','--declaration',str(p),'--output-dir',str(out)],timeout=30).returncode
+              res=json.loads((out/'TDIQ_RESULT.json').read_text())
+              o=json.loads((out/'TDIQ_OBSERVATION.json').read_text())
+              def entry(x):
+                  if isinstance(x,dict):
+                      if 'toplevel' in x:return x
+                      for v in x.values():
+                          y=entry(v)
+                          if y:return y
+                  elif isinstance(x,list):
+                      for v in x:
+                          y=entry(v)
+                          if y:return y
+              obs=entry(o)
+              assert obs and obs['commit']==commit
+              print('TDIQ',json.dumps({'case':label,'exit':rc,'disposition':res['disposition'],
+                'mismatches':[v['code'] for v in res['mismatches']], 'declared_leaf':P(path).name,
+                'observed_leaf':P(obs['toplevel']).name,'samefile':os.path.samefile(path,obs['toplevel']),
+                'string_distinct':os.path.normcase(os.path.normpath(str(path)))!=os.path.normcase(os.path.normpath(obs['toplevel']))}),flush=True)
+              return rc,res,obs
+          buf=ctypes.create_unicode_buffer(32768)
+          n=ctypes.windll.kernel32.GetShortPathNameW(str(repo),buf,len(buf))
+          short=P(buf.value) if 0<n<len(buf) else repo
+          if '~' in short.name and short!=repo and os.path.samefile(short,repo):
+              rc,res,obs=observe('dos-alias',short,commit);assert rc==0
+              print('NATIVE_SHORT_ALIAS_BRANCH',os.path.normcase(os.path.normpath(str(short)))!=os.path.normcase(os.path.normpath(obs['toplevel'])),flush=True)
+          else:
+              print('NOT_RUN 8.3 leaf alias unavailable without changing host configuration',flush=True)
+          rc,res,_=observe('wrong-commit',repo,'0'*40);assert rc!=0 and 'GIT_COMMIT_MISMATCH' in [x['code'] for x in res['mismatches']]
+          # Host capability only; no FSLR production entry point or admission invoked.
+          payload=root/'sentinel.txt';payload.write_bytes(b'synthetic')
+          d=root/'target';d.mkdir()
+          results={}
+          for name,target,isdir in [('file_symlink',payload,False),('directory_symlink',d,True)]:
+              p=root/name
+              try:
+                  p.symlink_to(target,target_is_directory=isdir)
+                  results[name]={'verified':os.path.samefile(p,target) and p.lstat().st_reparse_tag==stat.IO_REPARSE_TAG_SYMLINK,'tag':hex(p.lstat().st_reparse_tag)}
+              except OSError as e:results[name]={'verified':False,'winerror':e.winerror}
+          j=root/'junction'
+          rc=subprocess.run(['cmd','/d','/c','mklink','/J',str(j),str(d)],capture_output=True,timeout=10).returncode
+          results['junction']={'exit':rc,'verified':not rc and j.lstat().st_reparse_tag==stat.IO_REPARSE_TAG_MOUNT_POINT and os.path.samefile(j,d)}
+          assert payload.read_bytes()==b'synthetic'
+          print('LINK_CAPABILITY_ONLY',json.dumps(results,sort_keys=True),flush=True)
+          '@ | Set-Content -Path "$env:RUNNER_TEMP\p02-native.py" -Encoding utf8
+          python "$env:RUNNER_TEMP\p02-native.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
