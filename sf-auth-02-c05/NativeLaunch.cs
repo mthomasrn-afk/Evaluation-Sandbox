@@ -55,6 +55,9 @@ class NativeLaunch {
   try{
    int hr=CreateAppContainerProfile(name,name,"Fixed public template witness",IntPtr.Zero,0,out sid);Marshal.ThrowExceptionForHR(hr);profile=true;
    IntPtr sidText;Check(ConvertSidToStringSid(sid,out sidText),"sid");string s=Marshal.PtrToStringUni(sidText);LocalFree(sidText);
+   // Non-inheriting traversal/read on campaign-owned parents for Win32 normalized paths.
+   Acl(System.IO.Directory.GetParent(runtime).FullName,"/grant *"+s+":(RX)");
+   Acl(System.IO.Directory.GetParent(work).FullName,"/grant *"+s+":(RX)");
    Acl(runtime,"/grant *"+s+":(OI)(CI)(RX)");
    Acl(work,"/grant *"+s+":(OI)(CI)(M)");
    Acl(work,"/setintegritylevel (OI)(CI)L");
