@@ -1,0 +1,80 @@
+name: SF public tool qualification witness
+on:
+  push:
+    branches: [evaluation/sf-public-product-witness]
+    paths: [.github/workflows/sf-public-product-witness.yml]
+permissions:
+  contents: read
+jobs:
+  exact-native-bootstrap:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Acquire verified public archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://raw.githubusercontent.com/mthomasrn-afk/Software-Factory/5d2dc3e940f0a739555ecb1b38b3bebe35347ef4/'
+          $pins = @{
+            'Deterministic_Build_Execution_Profile_v0.1.0.zip' = 'f7ffd4f8d4c2444b50d287c33888b47cc433bfc794af51c9a2c168733d28e222'
+            'GitHub_Tooling_Bootstrap_CI_Adapter_v0.1.0.zip' = '41947dfbf807fe96748131ea94d66d353b9ae36f780e8ff7e6f5ba5acf8c4164'
+            'UV_Python_Build_Substrate_v0.1.2.zip' = '336545e22af589cca1f207298b2c6d396c962b68d38079f424d40bdf89415b27'
+          }
+          foreach ($name in $pins.Keys) {
+            $dst = Join-Path $env:GITHUB_WORKSPACE $name
+            Invoke-WebRequest -Uri ($base + $name) -OutFile $dst
+            if ((Get-FileHash $dst).Hash.ToLowerInvariant() -ne $pins[$name]) { throw "Hash mismatch: $name" }
+          }
+          $dir = Join-Path $env:GITHUB_WORKSPACE 'adapter'
+          Expand-Archive (Join-Path $env:GITHUB_WORKSPACE 'GitHub_Tooling_Bootstrap_CI_Adapter_v0.1.0.zip') $dir
+          Move-Item (Join-Path $dir 'PROJ-0072_GITHUB_TOOLING_BOOTSTRAP_CI_ADAPTER_v0.1.0') (Join-Path $env:GITHUB_WORKSPACE 'gtcia')
+          $rows = @()
+          foreach ($t in @(
+            @{id='DBE'; name='Deterministic_Build_Execution_Profile_v0.1.0.zip'; root='PROJ-0072_DETERMINISTIC_BUILD_EXECUTION_PROFILE_v0.1.0'; version='0.1.0'; file='RUN_BUILD_EXECUTION.cmd'},
+            @{id='UV'; name='UV_Python_Build_Substrate_v0.1.2.zip'; root='PROJ-0072_UV_PYTHON_BUILD_SUBSTRATE_v0.1.2'; version='0.1.2'; file='VERSION'}
+          )) {
+            $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $env:GITHUB_WORKSPACE $t.name))
+            try {
+              $s = $zip.GetEntry($t.root + '/MANIFEST.json').Open()
+              try { $mh = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($s)).ToLowerInvariant() } finally { $s.Dispose() }
+            } finally { $zip.Dispose() }
+            $rows += @{id=$t.id; product=$t.id; version=$t.version; source=@{kind='workspace_file';path=$t.name}; archive_sha256=$pins[$t.name]; extract_directory=$t.id.ToLowerInvariant(); archive_root=$t.root; required_files=@($t.file); embedded_manifest=@{path='MANIFEST.json';sha256=$mh}; expose_as=('PROJ0072_' + $t.id + '_ROOT')}
+          }
+          $spec = @{schema_version='proj0072.github-tooling-bootstrap-spec.v1'; bootstrap_id='PUBLIC-NATIVE'; host=@{required_runner_os='Windows'}; bounds=@{max_archive_files=150;max_archive_uncompressed_bytes=2000000};tools=$rows}
+          $spec | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 good.json
+          $spec.bootstrap_id='PUBLIC-BAD'
+          $spec.tools=@($rows[0]); $spec.tools[0].archive_sha256=('0'*64)
+          $spec | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 bad.json
+      - name: Actual released composite action
+        uses: ./gtcia/github
+        with:
+          spec-path: good.json
+      - name: Validate result and exercise wrong pin
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ev = $env:PROJ0072_GTCIA_EVIDENCE_ROOT
+          $r = Get-Content (Join-Path $ev 'BOOTSTRAP_RESULT.json') -Raw | ConvertFrom-Json
+          $h = Get-Content (Join-Path $ev 'CI_HOST_IDENTITY.json') -Raw | ConvertFrom-Json
+          if ($r.disposition -ne 'PASS_BOOTSTRAP_VERIFIED' -or $r.tools.Count -ne 2 -or $h.runner_os -ne 'Windows' -or -not $h.github_actions) { throw 'Invalid positive witness' }
+          $r | ConvertTo-Json -Depth 10 -Compress
+          $h | ConvertTo-Json -Depth 10 -Compress
+          $envFile = Join-Path $env:RUNNER_TEMP 'bad-env'
+          python gtcia/bootstrap/gtcia_bootstrap.py --spec bad.json --workspace "$env:GITHUB_WORKSPACE" --runner-temp "$env:RUNNER_TEMP" --github-env "$envFile"
+          if ($LASTEXITCODE -ne 20 -or (Test-Path $envFile)) { throw 'Invalid adverse witness' }
+          $b = Get-Content (Join-Path $env:RUNNER_TEMP 'PROJ0072_GTCIA/PUBLIC-BAD/Evidence/BOOTSTRAP_RESULT.json') -Raw | ConvertFrom-Json
+          if ($b.failure_code -ne 'SOURCE_ARCHIVE_HASH_MISMATCH') { throw 'Wrong adverse disposition' }
+          $b | ConvertTo-Json -Depth 10 -Compress
+          $build = Join-Path $env:RUNNER_TEMP 'witness-build'
+          $out = Join-Path $build 'out'
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          "from pathlib import Path`nPath('out/result.txt').write_bytes(b'bounded synthetic result')`n" | Set-Content -Encoding ascii (Join-Path $build 'build.py')
+          $py = (Get-Command python).Source
+          $d = @{schema='proj0072.build-execution-declaration.v1';request_id='PUBLIC-NATIVE-DBE';build_root=$build;observed_roots=@($build);allowed_mutation_roots=@($out);network=@{policy='DENY'};environment=@{allowlist=@('PATH','SYSTEMROOT');inherit=@('PATH','SYSTEMROOT');set=@{}};bounds=@{timeout_seconds=25;max_output_bytes=10000;max_snapshot_files=20;max_snapshot_bytes=100000};result_policy=@{success_exit_codes=@(0);expected_failure_exit_codes=@()};backend=@{kind='DIRECT';steps=@(@{argv=@($py,'build.py');cwd='.';boundary='direct'})}}
+          $decl = Join-Path $env:RUNNER_TEMP 'build.json'
+          $d | ConvertTo-Json -Depth 15 | Set-Content -Encoding utf8 $decl
+          $ev = Join-Path $env:RUNNER_TEMP 'dbe-evidence'
+          & (Join-Path $env:PROJ0072_DBE_ROOT 'RUN_BUILD_EXECUTION.cmd') --declaration $decl --output-dir $ev
+          if ($LASTEXITCODE -ne 0 -or [IO.File]::ReadAllText((Join-Path $out 'result.txt')) -cne 'bounded synthetic result') { throw 'DBE output mismatch' }
+          Get-Content (Join-Path $ev 'BUILD_RESULT.json') -Raw
+          Get-FileHash (Join-Path $out 'result.txt') | Select-Object -ExpandProperty Hash
