@@ -75,6 +75,15 @@ def main():
       'result_policy':{'success_exit_codes':[0],'expected_failure_exit_codes':[]},
       'backend':{'kind':'DIRECT','steps':[{'argv':argv,'cwd':cwd,'boundary':'direct'}]}}
     dp=root/'declaration.json';dp.write_bytes(jbytes(decl))
+    try:
+        dp.resolve(strict=True)
+    except OSError as ex:
+        statuses={}
+        probes={'declaration_read':lambda:dp.read_bytes(),'declaration_lstat':lambda:dp.lstat(),'work_resolve':lambda:root.resolve(strict=True),'runtime_resolve':lambda:APP.resolve(strict=True),'volume_root_resolve':lambda:P(root.anchor).resolve(strict=True)}
+        for n,fn in probes.items():
+            try:fn();statuses[n]='OK'
+            except OSError as e:statuses[n]=type(e).__name__+':'+str(getattr(e,'winerror',None))
+        (root/'error.txt').write_bytes(jbytes({'path_identity_probe':statuses,'winerror':getattr(ex,'winerror',None)}));return 22
     result=dbe.run(dp,root/'evidence')
     if result['disposition']!='BUILD_SUCCEEDED':
         (root/'error.txt').write_bytes(jbytes(result));return 21

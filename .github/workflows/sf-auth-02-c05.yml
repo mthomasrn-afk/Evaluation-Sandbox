@@ -26,7 +26,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          $target = Join-Path ([IO.Path]::GetPathRoot($env:RUNNER_TEMP)) ('factory-c05-' + [guid]::NewGuid().ToString('N'))
+          $target = Join-Path ($env:SystemDrive + [IO.Path]::DirectorySeparatorChar) ('factory-c05-' + [guid]::NewGuid().ToString('N'))
           Push-Location sf-auth-02-c05
           Copy-Item ../sf-auth-02/acquire.py,../sf-auth-02/profiles.json,../sf-auth-02/controller.py,../sf-auth-02/cp11_lock.json,../sf-auth-02/cp11_runner.py .
           # Verify the exact pinned substitution before exposing a new renderer argument.
