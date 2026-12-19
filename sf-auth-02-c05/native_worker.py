@@ -63,7 +63,12 @@ def main():
     extra=plan(profile,req['recipe']) if profile=='cp08' else None
     tpl=D/'templates'/profile
     if hashes(files(tpl))!=row['members']:raise ValueError('template integrity')
-    if importlib.metadata.version('copier')!='9.18.2':raise ValueError('Copier identity')
+    version=importlib.metadata.version('copier')
+    if version!='9.18.2':
+        meta=APP/'packages'/'copier-9.18.2.dist-info'/'METADATA'
+        try: observed=sha(meta.read_bytes())
+        except OSError as e: observed='read denied '+str(getattr(e,'winerror',None))
+        raise ValueError('Copier identity: observed '+repr(version)+' metadata '+observed)
     work=root/'build'; work.mkdir(); out=work/'out';out.mkdir()
     answers=work/'answers.json';answers.write_bytes(jbytes(req['answers']))
     if not qhf.verify_identity({'id':profile,'path':str(answers),'sha256':sha(jbytes(row['answers']))},work)['match']:raise ValueError('answer identity')
