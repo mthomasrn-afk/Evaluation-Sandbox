@@ -1,0 +1,49 @@
+name: SF-AUTH-02 Q01-R2 Linux enforcement correction
+on:
+  push:
+    branches: [evaluation/sf-auth-02-q01]
+    paths: [.github/workflows/sf-auth-02-q01-r2.yml]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch pinned source
+        run: |
+          git init -q
+          git fetch --depth=1 https://github.com/${GITHUB_REPOSITORY}.git 9330502172df79936096860082cb08ae5b1790be
+          git checkout --detach FETCH_HEAD
+      - name: Exercise exact controller containment with synthetic worker
+        working-directory: sf-auth-02
+        run: |
+          python3 -B acquire.py deps
+          docker build -t functional-copier:local .
+          python3 - <<'PY'
+          import controller, subprocess, time
+          from unittest.mock import patch
+          original=subprocess.run
+          def probe(code):
+              def run(argv,*a,**kw):
+                  if argv[:2]==['docker','run']:
+                      argv=argv[:-1]+['--entrypoint','/opt/copier/bin/python',argv[-1],'-c',code]
+                  return original(argv,*a,**kw)
+              with patch.object(controller.subprocess,'run',run):
+                  return controller.call({})
+          r=probe("import pathlib; print(pathlib.Path('/sys/fs/cgroup/memory.max').read_text()); print(pathlib.Path('/sys/fs/cgroup/pids.max').read_text()); print(pathlib.Path('/sys/fs/cgroup/cpu.max').read_text()); import os; f=open('/work/probe','wb'); f.write(b'x'*4194304); f.flush(); f.write(b'x'); f.flush()")
+          print(r.stdout.decode(),r.stderr.decode())
+          assert r.returncode != 0 and b'201326592' in r.stdout and b'24' in r.stdout and b'File too large' in r.stderr
+          r=probe("import time; a=[]; exec('for i in range(256): a.append(bytearray(1048576))')")
+          assert r.returncode==137, r.returncode
+          print('PASS memory saturation')
+          before=original(['docker','ps','-aq','--filter','name=functional-copier-'],capture_output=True,check=True).stdout
+          try:
+              probe("import time; time.sleep(90)")
+              raise AssertionError('timeout missing')
+          except subprocess.TimeoutExpired:
+              pass
+          after=original(['docker','ps','-aq','--filter','name=functional-copier-'],capture_output=True,check=True).stdout
+          assert before==after
+          print('PASS controller timeout and container cleanup')
+          PY
