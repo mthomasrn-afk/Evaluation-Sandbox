@@ -1,0 +1,60 @@
+name: SF-AUTH-02 Q01 functional replay
+on:
+  push:
+    branches: [evaluation/sf-auth-02-q01]
+    paths: [.github/workflows/sf-auth-02-q01.yml]
+permissions:
+  contents: read
+jobs:
+  confined:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [shared, cp11]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Retrieve the exact public evaluation commit
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Execute real pinned Copier in an isolated process
+        working-directory: sf-auth-02
+        run: |
+          set -euo pipefail
+          printf 'runner=%s image=%s\n' "$RUNNER_OS" "${ImageVersion:-unknown}"
+          python3 -B acquire.py deps
+          docker build -t functional-copier:local .
+          docker image inspect -f '{{.Id}} {{.Architecture}}' functional-copier:local
+          python3 -B witness.py "${{ matrix.group }}"
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and verify exact public evaluation source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          git init -q
+          git config core.autocrlf false
+          git fetch --no-tags --depth=1 "https://github.com/$env:GITHUB_REPOSITORY.git" "$env:GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'commit mismatch' }
+          Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version
+      - name: Execute native Windows exact profiles in an AppContainer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $target = Join-Path ($env:SystemDrive + [IO.Path]::DirectorySeparatorChar) ('factory-c05-' + [guid]::NewGuid().ToString('N'))
+          Push-Location sf-auth-02-c05
+          Copy-Item ../sf-auth-02/acquire.py,../sf-auth-02/profiles.json,../sf-auth-02/controller.py,../sf-auth-02/cp11_lock.json,../sf-auth-02/cp11_runner.py .
+          # Verify the exact pinned substitution before exposing a new renderer argument.
+          py -3.12 patch_runner.py
+          py -3.12 -B native_setup.py "$target"
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ "/out:$target\NativeLaunch.exe" NativeLaunch.cs
+          py -3.12 -B native_controller.py "$target"
