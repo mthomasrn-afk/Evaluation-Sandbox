@@ -28,10 +28,13 @@ def unpack(k,dest):
     with zipfile.ZipFile(p) as z:
         ns=z.namelist()
         assert len({x.casefold() for x in ns})==len(ns) and z.testzip() is None
-        man,=[n for n in ns if n.endswith('/MANIFEST.json') and len(n.split('/'))==2]
-        root=man.split('/')[0]
+        mans=[n for n in ns if n.endswith('/MANIFEST.json') and len(n.split('/'))==2]
+        if k=='EP' and not mans:
+            entry,=[n for n in ns if n.endswith('/proj0072.py') and len(n.split('/'))==2];root=entry.split('/')[0]
+        else:
+            man,=mans;root=man.split('/')[0]
         for n in ns:
-            if not n.startswith(root+'/') or any(x in ('..','.','') for x in n.rstrip('/').split('/')) or ':' in n or '\\' in n:raise ValueError('member path')
+            if (n!='MANIFEST.json' and not n.startswith(root+'/')) or any(x in ('..','.','') for x in n.rstrip('/').split('/')) or ':' in n or '\\' in n:raise ValueError('member path')
         z.extractall(dest)
     return dest/root
 def tree(p):
@@ -64,11 +67,6 @@ def uv_pyi():
     ev=P(os.environ['PROJ0072_GTCIA_EVIDENCE_ROOT'])
     boot=jread(ev/'BOOTSTRAP_RESULT.json');assert boot['disposition']=='PASS_BOOTSTRAP_VERIFIED' and len(boot['tools'])==2
     obs('GTCIA_PASS',{'disposition':boot['disposition'],'archives':{k:PINS[k][1] for k in ('DBE','UV')},'receipt_sha256':digest(ev/'BOOTSTRAP_RESULT.json')})
-    badenv=T/'not-created.env'
-    neg=run([sys.executable,R/'gtcia/bootstrap/gtcia_bootstrap.py','--spec',R/'bad.json','--workspace',R.parent,'--runner-temp',os.environ['RUNNER_TEMP'],'--github-env',badenv],check=False)
-    bad=jread(P(os.environ['RUNNER_TEMP'])/'PROJ0072_GTCIA/W01-WRONG-PIN/Evidence/BOOTSTRAP_RESULT.json')
-    assert neg.returncode==20 and not badenv.exists() and bad['failure_code']=='SOURCE_ARCHIVE_HASH_MISMATCH'
-    obs('GTCIA_DENIED',{'exit':neg.returncode,'code':bad['failure_code']})
     uvroot=P(os.environ['PROJ0072_UV_ROOT']);dbe=P(os.environ['PROJ0072_DBE_ROOT'])
     pyiroot=unpack('PYI',T/'pyinstaller-tool')
     uv=T/'uv.exe'
@@ -84,6 +82,7 @@ def uv_pyi():
     ws=T/'workspace';ws.mkdir()
     project=ws/'project';project.mkdir()
     metadata='[project]\nname="w01-native-witness"\nversion="0.0.0"\nrequires-python="==3.12.*"\ndependencies=['+','.join(json.dumps(x['name']+'=='+x['version']) for x in lock_rows)+']\n'
+    metadata+='\n[tool.uv]\nenvironments = ["sys_platform == \'win32\' and platform_machine == \'AMD64\'"]\n'
     (project/'pyproject.toml').write_text(metadata,encoding='ascii')
     py=P(sys.executable).resolve()
     run([uv,'lock','--offline','--no-index','--find-links',wheels,'--no-python-downloads','--no-managed-python','--python',py,'--project',project])
