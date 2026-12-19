@@ -70,7 +70,13 @@ class NativeLaunch {
    string exe=runtime+"\\python.exe", script=runtime+"\\native_worker.py";
    SX si=new SX();si.si.cb=(uint)Marshal.SizeOf(typeof(SX));si.attrs=attrs;
    string win=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-   env=Marshal.StringToHGlobalUni("HOME="+work+"\0PATH="+runtime+";"+Environment.SystemDirectory+"\0SystemRoot="+win+"\0TEMP="+work+"\0TMP="+work+"\0USERPROFILE="+work+"\0WINDIR="+win+"\0\0");
+   // The AppContainer launcher needs the user's real profile roots to construct
+   // its package environment. Do not inherit the runner's other variables.
+   string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+   string roaming=Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+   string userProfile=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+   if(String.IsNullOrEmpty(local)||String.IsNullOrEmpty(userProfile))throw new Exception("Native profile roots unavailable");
+   env=Marshal.StringToHGlobalUni("APPDATA="+roaming+"\0HOME="+work+"\0LOCALAPPDATA="+local+"\0PATH="+runtime+";"+Environment.SystemDirectory+"\0SystemRoot="+win+"\0TEMP="+work+"\0TMP="+work+"\0USERPROFILE="+userProfile+"\0WINDIR="+win+"\0\0");
    Check(CreateProcessW(exe,new StringBuilder(Q(exe)+" -IB "+Q(script)+" "+Q(work)+" "+Q(sentinel)),IntPtr.Zero,IntPtr.Zero,false,0x80000|0x400|0x4|0x8000000,env,work,ref si,out pi),"create suspended AppContainer");
    IntPtr token;Check(OpenProcessToken(pi.process,8,out token),"read process token");
    try {int yes;uint actual;Check(GetTokenInformation(token,29,out yes,4,out actual)&&yes==1,"require AppContainer token");} finally {CloseHandle(token);}
