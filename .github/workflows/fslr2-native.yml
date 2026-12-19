@@ -41,7 +41,7 @@ jobs:
           $aes = [System.Security.Cryptography.AesGcm]::new($key,16)
           try { $aes.Decrypt($nonce,$ct,$tag,$plain) } finally { $aes.Dispose(); [Array]::Clear($key) }
           $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($plain)).ToLowerInvariant()
-          if ($hash -ne '856bbcaf8cd322b603a330505fb105c81a26c66f2bd1c9d7e2f15fe2c75b2e9e') { throw 'WRONG_ARCHIVE_IDENTITY' }
+          if ($hash -ne 'b62d6629f87268e588fa59d8fb2af69143bfc30198938a8aea69d452e8990e31') { throw 'WRONG_ARCHIVE_IDENTITY' }
           $stage = Join-Path $env:RUNNER_TEMP ('fslr2-private-' + [Guid]::NewGuid().ToString('N'))
           $null = New-Item -ItemType Directory -Path $stage
           try {
