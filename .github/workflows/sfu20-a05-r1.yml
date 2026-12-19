@@ -1,0 +1,75 @@
+name: SFU 2.0 A05-R1 gap closure
+on:
+  push:
+    branches: [sfu-04-2.0-a05]
+    paths: ['.github/workflows/sfu20-a05-r1.yml']
+permissions:
+  contents: read
+jobs:
+  gaps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact revision
+        run: |
+          set -eu
+          git init -q
+          git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Build candidate
+        working-directory: sfu20
+        run: |
+          python3 acquire.py deps
+          docker build -t sfu20-rc1:local .
+      - name: Targeted gap tests
+        working-directory: sfu20
+        run: |
+          python3 - <<'PY'
+          import control, subprocess, tempfile, pathlib, sys, json, os
+          cmd=control.command('a05-resource')
+          cmd[2:2]=['--entrypoint','/opt/copier/bin/python']
+          probe="""import pathlib,time
+          p=pathlib.Path('/sys/fs/cgroup')
+          assert int((p/'memory.max').read_text())==192*1024*1024
+          q,t=map(int,(p/'cpu.max').read_text().split())
+          assert q==t
+          before=int(dict(x.split() for x in (p/'cpu.stat').read_text().splitlines())['nr_throttled'])
+          import threading
+          end=time.monotonic()+2
+          def busy():
+              while time.monotonic()<end: pass
+          import multiprocessing
+          a=multiprocessing.Process(target=busy); a.start(); busy(); a.join()
+          after=int(dict(x.split() for x in (p/'cpu.stat').read_text().splitlines())['nr_throttled'])
+          assert after>before
+          print('PASS CPU quota and observed throttling',flush=True)
+          x=bytearray(256*1024*1024)
+          """
+          r=subprocess.run(cmd+['-c',probe],capture_output=True,timeout=25)
+          print(r.stdout.decode(),r.stderr.decode(),r.returncode)
+          assert b'PASS CPU quota' in r.stdout and r.returncode==137
+          print('PASS memory limit enforced by termination')
+          with tempfile.TemporaryDirectory() as d:
+              root=pathlib.Path(d)
+              script="""import control, pathlib, os, sys
+          original=control.os.link
+          def interrupt(src,dst):
+              original(src,dst)
+              control.syncdir(pathlib.Path(dst).parent)
+              os._exit(77)
+          control.os.link=interrupt
+          control.generate(pathlib.Path(sys.argv[1]),'inventory',pathlib.Path('inventory.json').read_bytes())
+          """
+              r=subprocess.run([sys.executable,'-c',script,d],capture_output=True,timeout=50)
+              assert r.returncode==77,(r.returncode,r.stderr)
+              output=root/'inventory.zip'
+              before=output.read_bytes()
+              control.inspect_bytes(before)
+              assert json.loads((root/'inventory.receipt.json').read_text())['stage']=='pending'
+              r=subprocess.run([sys.executable,'control.py','recover','inventory','--state',d],capture_output=True,timeout=50)
+              assert r.returncode==20 and b'output requires review' in r.stderr
+              assert output.read_bytes()==before
+              assert control.absent(control.run_name(root,'inventory'))
+              print('PASS actual publication-edge interruption: valid output retained; manual reconciliation required')
+          PY
