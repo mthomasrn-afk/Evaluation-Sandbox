@@ -1,0 +1,42 @@
+{
+  "AQ": [
+    "Archive_Qualification_Profile_v0.1.1.zip",
+    "111060dacdc580b61d67c35115ec525871fc1cdc13709825348754950bf887ab"
+  ],
+  "BPP": [
+    "Build_Provenance_Profile_v0.1.0.zip",
+    "8c10dff676c8858e2793768b26dbd63e34498456d6ef977c1822d2529dc1a952"
+  ],
+  "DBE": [
+    "Deterministic_Build_Execution_Profile_v0.1.0.zip",
+    "f7ffd4f8d4c2444b50d287c33888b47cc433bfc794af51c9a2c168733d28e222"
+  ],
+  "EP": [
+    "Deterministic_Tooling_Entry_Point_v0.4.3.zip",
+    "b7ca9b55735402671fef2504d16d122c0f6f493e9d5fcd538217201a66f34f5e"
+  ],
+  "FI": [
+    "Factory_Inspect_v0.1.2.zip",
+    "b9117989c392bc23b5b05f200bc24da7dd955f334e5874f739e2470f10921059"
+  ],
+  "GTCIA": [
+    "GitHub_Tooling_Bootstrap_CI_Adapter_v0.1.0.zip",
+    "41947dfbf807fe96748131ea94d66d353b9ae36f780e8ff7e6f5ba5acf8c4164"
+  ],
+  "PPBG": [
+    "PPBG_v0.1.0.zip",
+    "9679fd81104d14cee923931b37ded6596b100f6136d841fa89b2abdace4c76b2"
+  ],
+  "PYI": [
+    "PyInstaller_Windows_Packaging_Profile_v0.1.2.zip",
+    "9e384807f14e4fb58f77da5f5bc6d5fbba5acdd6fa8384a13088a2253432206a"
+  ],
+  "QTD": [
+    "Qualified_Tool_Deployment_Stack_Verification_Profile_v0.1.0.zip",
+    "b4ecd84882249e36a85f273f3698d4bbff1da61c4001f2d46c81824370bfd77e"
+  ],
+  "UV": [
+    "UV_Python_Build_Substrate_v0.1.2.zip",
+    "336545e22af589cca1f207298b2c6d396c962b68d38079f424d40bdf89415b27"
+  ]
+}
