@@ -15,6 +15,7 @@ class NativeLaunch {
  [StructLayout(LayoutKind.Sequential)] struct Basic {
   public long perProcess,perJob; public uint flags; public UIntPtr min,max; public uint count; public UIntPtr affinity; public uint priority,scheduling;
  }
+ [StructLayout(LayoutKind.Sequential)] struct Cpu {public uint flags, rate;}
  [StructLayout(LayoutKind.Sequential)] struct IO {public ulong r,w,o,rb,wb,ob;}
  [StructLayout(LayoutKind.Sequential)] struct Extended {public Basic basic; public IO io; public UIntPtr processMemory,jobMemory,peakProcess,peakJob;}
  [DllImport("userenv.dll",CharSet=CharSet.Unicode)] static extern int CreateAppContainerProfile(string name,string display,string description,IntPtr caps,uint count,out IntPtr sid);
@@ -28,6 +29,7 @@ class NativeLaunch {
  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcessW(string app,StringBuilder line,IntPtr psa,IntPtr tsa,bool inherit,uint flags,IntPtr env,string cwd,ref SX si,out PI pi);
  [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr CreateJobObject(IntPtr security,IntPtr name);
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetInformationJobObject(IntPtr job,int kind,ref Extended info,uint size);
+ [DllImport("kernel32.dll",EntryPoint="SetInformationJobObject",SetLastError=true)] static extern bool SetCpu(IntPtr job,int kind,ref Cpu info,uint size);
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool AssignProcessToJobObject(IntPtr job,IntPtr process);
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool IsProcessInJob(IntPtr process,IntPtr job,out bool value);
  [DllImport("kernel32.dll",SetLastError=true)] static extern uint ResumeThread(IntPtr thread);
@@ -62,6 +64,9 @@ class NativeLaunch {
    job=CreateJobObject(IntPtr.Zero,IntPtr.Zero);Check(job!=IntPtr.Zero,"create job");
    Extended lim=new Extended();lim.basic.flags=0x2000|0x200|0x8;lim.basic.count=24;lim.jobMemory=new UIntPtr(192u*1024*1024);
    Check(SetInformationJobObject(job,9,ref lim,(uint)Marshal.SizeOf(typeof(Extended))),"configure job");
+   Cpu cpu=new Cpu();cpu.flags=5;cpu.rate=(uint)Math.Max(1,10000/Environment.ProcessorCount);
+   Check(SetCpu(job,15,ref cpu,(uint)Marshal.SizeOf(typeof(Cpu))),"configure CPU job");
+   Console.WriteLine("NATIVE_JOB_CONFIG memory=201326592 processes=24 cpu_rate="+cpu.rate);
    string exe=runtime+"\\python.exe", script=runtime+"\\native_worker.py";
    SX si=new SX();si.si.cb=(uint)Marshal.SizeOf(typeof(SX));si.attrs=attrs;
    string win=Environment.GetFolderPath(Environment.SpecialFolder.Windows);

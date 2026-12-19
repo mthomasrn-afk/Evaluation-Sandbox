@@ -16,6 +16,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           git init -q
+          git config core.autocrlf false
           git fetch --no-tags --depth=1 "https://github.com/$env:GITHUB_REPOSITORY.git" "$env:GITHUB_SHA"
           git checkout --detach FETCH_HEAD
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'commit mismatch' }

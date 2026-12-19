@@ -17,6 +17,7 @@ def request(env,req,exercise=False):
         if result.exists() and (result.is_symlink() or result.is_junction() or result.stat().st_size>2<<20):
             raise RuntimeError('unsafe result')
         if cp.returncode and result.exists():raise RuntimeError('failed child left successful result')
+        if cp.stdout: print(cp.stdout.decode(errors='replace').strip(),flush=True)
         o=result.read_bytes() if result.exists() else b''
         e=err.read_bytes()[:65536] if err.is_file() and not err.is_symlink() else b''
         if b'PROFILE_CLEANUP_INCOMPLETE' in cp.stderr:raise RuntimeError('AppContainer cleanup not verified')
@@ -36,7 +37,14 @@ def main(env):
             render(env,profile,root/(profile+'.zip'))
         b=b'Synthetic native release plan input\n'
         render(env,'cp08',root/'cp08.zip',{'mode':'PLAN_ONLY','release_id':'DEMO-1','source_path':'synthetic/source.txt','source_text':b.decode(),'source_sha256':sha(b)})
-        catalog=env/'deps'/'cases.json'
+        import zipfile
+        with zipfile.ZipFile(root/'cp08.zip') as z:
+            sidecar=json.loads(z.read('PLAN_INPUTS.json'))
+            legacy=json.loads(z.read('RELEASE_RECIPE.json'))
+            expected={'mode':'PLAN_ONLY','release_id':'DEMO-1','source':{'path':'synthetic/source.txt','bytes':len(b),'sha256':sha(b)},'required_artifacts':['EVIDENCE_REQUIRED.md','MANIFEST_CLOSEOUT.json','MANIFEST_PRODUCT.json','RELEASE_RECIPE.json'],'released':False}
+            if sidecar!=expected or legacy['operation_mode']!='PLAN_ONLY' or legacy['source'] is not None or len(z.namelist())!=9:raise RuntimeError('plan-only integrity')
+        print('PASS native CP08 eight unchanged plan files and verified sidecar; original placeholder remains unresolved')
+        catalog=env/'deps'/'cases.json' 
         # Select native renderer as the case-local backend; runner's validation and receipts unchanged.
         if cp11_runner.run(root/'cp11',catalog,render_case=lambda p,d:render(env,p,d)):raise RuntimeError('CP11 native batch failed')
         for p in sorted((root/'cp11').glob('*.zip')):
