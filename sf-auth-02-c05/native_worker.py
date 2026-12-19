@@ -1,10 +1,10 @@
 """Fixed application-facing worker; executes only the public, exact CP-12 template."""
 import base64, errno, hashlib, importlib.metadata, json, os, pathlib, socket, sys, time
 P=pathlib.Path
-D=P(__file__).resolve().parent/'deps'
+D=P(__file__).absolute().parent/'deps'
 sys.path.insert(0,str(D))
 import proj0072_qualification_harness as qhf
-import proj0072_build_execution as dbe
+from proj0072_bounded_exec import execute_explicit, clean_environment
 from acquire import sha
 APP=P(__file__).parent
 PROFILES=json.loads((APP/'profiles.json').read_bytes())
@@ -32,7 +32,7 @@ def jbytes(d):return json.dumps(d,sort_keys=True).encode()+b'\n'
 def files(root):
     out={}
     for p in root.rglob('*'):
-        if p.is_symlink() or p.is_junction() or not (p.is_file() or p.is_dir()): raise ValueError('link or special file')
+        if getattr(p.lstat(),'st_file_attributes',0)&0x400 or (p.is_file() and p.stat().st_nlink!=1) or not (p.is_file() or p.is_dir()): raise ValueError('link or special file')
         if p.is_file():
             if p.stat().st_size>1<<20 or len(out)>=100:raise ValueError('output bound')
             out[p.relative_to(root).as_posix()]=p.read_bytes()
@@ -49,6 +49,9 @@ def plan(profile, recipe):
     return {'mode':'PLAN_ONLY','release_id':recipe['release_id'],'source':{'path':recipe['source_path'],'bytes':len(recipe['source_text'].encode()),'sha256':recipe['source_sha256']},'required_artifacts':['EVIDENCE_REQUIRED.md','MANIFEST_CLOSEOUT.json','MANIFEST_PRODUCT.json','RELEASE_RECIPE.json'],'released':False}
 def main():
     root=P(sys.argv[1]); wrapper=json.loads((root/'input.json').read_bytes()); policy=guard(root,P(sys.argv[2]),wrapper['probe_port'],wrapper['public_ip'])
+    for path,key in ((root,'work_identity'),(APP,'runtime_identity')):
+        st=path.lstat()
+        if list((st.st_dev,st.st_ino))!=wrapper[key] or st.st_file_attributes&0x400:raise ValueError('scoped directory identity')
     raw=jbytes(wrapper['request'])
     if len(raw)>16384:raise ValueError('request bound')
     def unique(pairs):
@@ -73,25 +76,18 @@ def main():
     answers=work/'answers.json';answers.write_bytes(jbytes(req['answers']))
     if not qhf.verify_identity({'id':profile,'path':str(answers),'sha256':sha(jbytes(row['answers']))},work)['match']:raise ValueError('answer identity')
     argv,cwd=qhf.build_command({'kind':'python','executable':sys.executable,'args':['-IBm','copier','copy','--defaults','--data-file',str(answers),str(tpl),str(out)],'cwd':'.'}, {})
-    decl={'schema':'proj0072.build-execution-declaration.v1','request_id':profile,'build_root':str(work),'observed_roots':[str(work)],
-      'allowed_mutation_roots':[str(out)],'network':{'policy':'DENY'},
-      'environment':{'allowlist':['PATH','HOME','TEMP','TMP','USERPROFILE','SystemRoot','WINDIR','GIT_CONFIG_NOSYSTEM','GIT_CONFIG_GLOBAL'],'inherit':['PATH','HOME','TEMP','TMP','USERPROFILE','SystemRoot','WINDIR'],'set':{'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'NUL'}},
-      'bounds':{'timeout_seconds':25,'max_output_bytes':65536,'max_snapshot_files':100,'max_snapshot_bytes':1048576},
-      'result_policy':{'success_exit_codes':[0],'expected_failure_exit_codes':[]},
-      'backend':{'kind':'DIRECT','steps':[{'argv':argv,'cwd':cwd,'boundary':'direct'}]}}
-    dp=root/'declaration.json';dp.write_bytes(jbytes(decl))
-    try:
-        dp.resolve(strict=True)
-    except OSError as ex:
-        statuses={}
-        probes={'declaration_read':lambda:dp.read_bytes(),'declaration_lstat':lambda:dp.lstat(),'work_resolve':lambda:root.resolve(strict=True),'runtime_resolve':lambda:APP.resolve(strict=True),'volume_root_resolve':lambda:P(root.anchor).resolve(strict=True)}
-        for n,fn in probes.items():
-            try:fn();statuses[n]='OK'
-            except OSError as e:statuses[n]=type(e).__name__+':'+str(getattr(e,'winerror',None))
-        (root/'error.txt').write_bytes(jbytes({'path_identity_probe':statuses,'winerror':getattr(ex,'winerror',None)}));return 22
-    result=dbe.run(dp,root/'evidence')
-    if result['disposition']!='BUILD_SUCCEEDED':
-        (root/'error.txt').write_bytes(jbytes(result));return 21
+    # DBE v0.1.0's strict Path.resolve invokes Win32 volume normalization,
+    # unavailable to this restricted token. Reuse its ordinary bounded argv
+    # transport, not its incompatible declaration front door.
+    allowed=['PATH','HOME','TEMP','TMP','USERPROFILE','SYSTEMROOT','WINDIR']
+    env=clean_environment(allowed+['GIT_CONFIG_NOSYSTEM','GIT_CONFIG_GLOBAL'],allowed,
+        {'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'NUL'})
+    before=hashes(files(work))
+    result=execute_explicit(argv,cwd=work,env=env,timeout_seconds=25,max_output_bytes=65536)
+    if result.exit_code!=0 or result.timed_out or (result.stdout_truncated or result.stderr_truncated):
+        (root/'error.txt').write_text('Native DIRECT failed: '+repr(result)[:4000],encoding='utf-8');return 21
+    after=hashes({n:b for n,b in files(work).items() if not n.startswith('out/')})
+    if before!=after:raise ValueError('mutation outside declared output')
     observed=files(out)
     if hashes(observed)!=row['outputs']:
         print(json.dumps(hashes(observed),sort_keys=True),file=sys.stderr)
@@ -108,7 +104,7 @@ def main():
         policy['generated_entrypoint']='PASS'
     if sum(p.stat().st_size for p in root.rglob('*') if p.is_file())>32<<20:raise ValueError('logical workspace bound')
 
-    (root/'result.json').write_bytes(jbytes({'profile':profile,'policy':policy,'dbe_disposition':result['disposition'],'answers_sha256':sha(answers.read_bytes()),'files':{n:base64.b64encode(b).decode() for n,b in sorted(observed.items())}}))
+    (root/'result.json').write_bytes(jbytes({'profile':profile,'policy':policy,'native_disposition':'NATIVE_DIRECT_SUCCEEDED','answers_sha256':sha(answers.read_bytes()),'files':{n:base64.b64encode(b).decode() for n,b in sorted(observed.items())}}))
     return 0
 if __name__=='__main__':
     try:sys.exit(main())

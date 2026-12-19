@@ -1,6 +1,6 @@
 """Hosted native Windows route. Fixed public profiles only."""
-import json, os, pathlib, socket, subprocess, sys, tempfile
-from controller import PROFILES,enc,save,sha,verify
+import base64, json, os, pathlib, socket, subprocess, sys, tempfile
+from controller import PROFILES,enc,save,sha
 import cp11_runner
 P=pathlib.Path
 def request(env,req,exercise=False):
@@ -12,7 +12,11 @@ def request(env,req,exercise=False):
             c,_=witness.accept();c.close()
         ip=socket.getaddrinfo('pypi.org',443,socket.AF_INET,socket.SOCK_STREAM)[0][4][0]
         with socket.create_connection((ip,443),timeout=4):pass
-        (work/'input.json').write_bytes(enc({'request':req,'probe_port':witness.getsockname()[1],'public_ip':ip,'exercise':exercise}))
+        def scope(path):
+            if path.resolve(strict=True)!=path or path.lstat().st_file_attributes&0x400:raise ValueError('untrusted native case root')
+            st=path.lstat()
+            return [st.st_dev,st.st_ino]
+        (work/'input.json').write_bytes(enc({'request':req,'probe_port':witness.getsockname()[1],'public_ip':ip,'exercise':exercise,'work_identity':scope(work),'runtime_identity':scope(env/'runtime')}))
         cp=subprocess.run([str(env/'NativeLaunch.exe'),str(env/'runtime'),str(work),str(sentinel)],capture_output=True,timeout=45)
         if sentinel.read_bytes()!=b'untouched' or (env/'runtime'/'mutate-probe').exists():raise RuntimeError('isolation sentinel changed')
         result=work/'result.json';err=work/'error.txt'
@@ -27,9 +31,15 @@ def request(env,req,exercise=False):
 def render(env,profile,dest,recipe=None,wrong=False):
     row=PROFILES[profile];req={'profile':profile,'answers':{} if wrong else row['answers']}
     if recipe is not None:req['recipe']=recipe
-    observed,receipt=verify(request(env,req,exercise=profile.startswith('cp09-')),profile)
+    r=request(env,req,exercise=profile.startswith('cp09-'))
+    if r.returncode:raise RuntimeError('child '+str(r.returncode)+': '+r.stderr.decode(errors='replace')[-6000:])
+    receipt=json.loads(r.stdout)
+    if receipt['profile']!=profile or receipt['native_disposition']!='NATIVE_DIRECT_SUCCEEDED' or receipt['answers_sha256']!=sha(enc(row['answers'])):
+        raise ValueError('native response identity')
+    observed={n:base64.b64decode(b,validate=True) for n,b in receipt['files'].items()}
+    if {n:sha(b) for n,b in observed.items() if n!='PLAN_INPUTS.json' or profile!='cp08'}!=row['outputs']:raise ValueError('native file oracle mismatch')
     digest=save(dest,observed)
-    print('NATIVE_RENDER',json.dumps({'profile':profile,'archive_sha256':digest,'output_hashes':{n:sha(b) for n,b in observed.items()},'policy':receipt['policy'],'status':receipt['dbe_disposition']}),flush=True)
+    print('NATIVE_RENDER',json.dumps({'profile':profile,'archive_sha256':digest,'output_hashes':{n:sha(b) for n,b in observed.items()},'policy':receipt['policy'],'status':receipt['native_disposition']}),flush=True)
     return digest,receipt
 def main(env):
     env=env.resolve()
