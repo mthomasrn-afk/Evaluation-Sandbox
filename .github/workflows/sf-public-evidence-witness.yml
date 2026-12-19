@@ -1,0 +1,87 @@
+name: SF public evidence profiles qualification
+on:
+  push:
+    branches: [evaluation/sf-public-product-witness]
+    paths: [.github/workflows/sf-public-evidence-witness.yml]
+permissions:
+  contents: read
+jobs:
+  exact-linux-profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Bind and exercise exact public profiles
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+          rev='5d2dc3e940f0a739555ecb1b38b3bebe35347ef4'
+          root=pathlib.Path(tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))
+          base=f'https://raw.githubusercontent.com/mthomasrn-afk/Software-Factory/{rev}/'
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          def get(n):
+              with urllib.request.urlopen(base+n,timeout=25) as r: b=r.read(2_000_001)
+              assert len(b)<=2_000_000
+              p=root/n; p.write_bytes(b);return p
+          sums=get('SHA256SUMS')
+          assert sha(sums)=='68f5581695d0ed301b4e51d1e5834bd1a4c1a6d9d0033ffb8b4f5dbc8d6b39be'
+          pins={n:h for h,n in map(str.split,sums.read_text().splitlines())}
+          def acquire(n):
+              p=get(n);assert sha(p)==pins[n];print(n,sha(p),flush=True);return p
+          def extract(n,d):
+              with zipfile.ZipFile(acquire(n)) as z:
+                  assert z.testzip() is None
+                  z.extractall(root/d)
+              return root/d
+          def write(n,obj):
+              p=root/n;p.write_text(json.dumps(obj,sort_keys=True)+'\n');return str(p)
+          def load(p):return json.loads(p.read_text())
+          def show(case,p):
+              d=load(p); print(json.dumps({'case':case,'receipt_sha256':sha(p),'result':d.get('objective_disposition',d.get('results')),'errors':d.get('errors'),'violations':d.get('violations')},sort_keys=True),flush=True)
+              return d
+          ep=next(extract('Deterministic_Tooling_Entry_Point_v0.4.3.zip','ep').rglob('proj0072.py'))
+          shutil.copyfile(acquire('Factory_Inspect_v0.1.2.zip'),ep.parent.parent/'Factory_Inspect_v0.1.2.zip')
+          pp=extract('PPBG_v0.1.0.zip','ppbg')/'PPBG_v0.1.0'
+          shutil.copyfile(root/'PPBG_v0.1.0.zip',ep.parent.parent/'PPBG_v0.1.0.zip')
+          fr=next(extract('Build_Failure_Recon_Profile_v0.1.0.zip','fr').rglob('proj0072_build_failure_recon.py'))
+          pc=next(extract('Parent_Successor_Conformance_Profile_v0.1.0.zip','pc').rglob('proj0072_parent_successor_conformance.py'))
+          repo=root/'sample';repo.mkdir()
+          def git(*args):return subprocess.check_output(['git','-C',str(repo),*args],text=True,stderr=subprocess.STDOUT).strip()
+          def commit():git('add','.');git('-c','user.name=Synthetic Fixture','-c','user.email=fixture@example.invalid','commit','-qm','Synthetic public qualification fixture')
+          def cli(s,*a):
+              rc=subprocess.run([sys.executable,'-B',str(s),*map(str,a),'--entrypoint-root',str(ep.parent)],timeout=30).returncode
+              print('tool_exit',s.name,rc,flush=True);return rc
+          git('init','-qb','main')
+          (repo/'extension.txt').write_text('base\n')
+          (repo/'protected.txt').write_text('protected\n')
+          (repo/'bounded.log').write_text('synthetic prior failure text\n')
+          commit();git('tag','parent')
+          state=sha(repo/'bounded.log')
+          ctx=load(next(fr.parent.rglob('FAILURE_CONTEXT.example.json')))
+          ctx.update(failed_stage='synthetic',log_paths=[str(repo/'bounded.log')],allowed_evidence_roots=[str(repo)])
+          out=root/'failure'
+          rc=cli(fr,'--target-root',repo,'--failure-context',write('context.json',ctx),'--output-root',out,'--request-id','P02-R1-BFR')
+          op=next(out.rglob('OPERATION_RESULTS.json'))
+          status={x['id']:x['status'] for x in load(op)['results']}
+          h=next(x for x in load(op)['results'] if x['id']=='hash-log-01')
+          print(json.dumps({'case':'read-only failure evidence','exit':rc,'statuses':status,'operation_report_sha256':sha(op),'log_sha256':state},sort_keys=True),flush=True)
+          assert rc==0 and all(status[i]=='PASS' for i in ['git-status','check-log-01','hash-log-01']) and state in json.dumps(h) and sha(repo/'bounded.log')==state and not git('status','--porcelain')
+          parent=root/'prior-fixture.bin';parent.write_bytes(b'synthetic parent payload')
+          bind=load(pp/'examples/PARENT_BINDING.example.json')
+          bind['parent_product']['sha256']=sha(parent)
+          d={'schema_version':'proj0072.parent-successor-authorized-delta.v1','request_id':'P02-R1-PSC','project':'SYNTHETIC','repo_root':str(repo),'allowed_roots':[str(root)],'parent':{'ref':'parent','expected_commit_oid':git('rev-parse','parent'),'expected_tree_oid':git('rev-parse','parent^{tree}'),'expected_artifact_sha256':sha(parent)},'ppbg':{'binding':write('binding.json',bind),'proposal':str(pp/'examples/PROPOSAL.pass.json'),'registry':str(pp/'tests/fixtures/registry.json'),'parent_artifact':str(parent)},'authorized_changes':[{'path':'extension.txt','status':'M','required':True}],'protected_paths':[{'path':'protected.txt','match':'exact'}]}
+          decl=write('delta.json',d); pre=root/'pre'
+          pr=cli(pc,'preflight','--declaration',decl,'--output-root',pre)
+          receipt=pre/'PARENT_SUCCESSOR_PREBUILD_RECEIPT.json'
+          if not receipt.is_file(): receipt=pre/'PARENT_SUCCESSOR_PREBUILD_RESULT.json'
+          assert show('parent preflight',receipt)['objective_disposition']=='READY_FOR_GOVERNED_BUILD' and pr==0
+          for mode,expected,expected_rc in [('good','CONFORMANT_AUTHORIZED_DELTA_ONLY',0),('bad','NONCONFORMANT_UNAUTHORIZED_CHANGE',20)]:
+              (repo/'extension.txt').write_text('successor\n')
+              if mode=='bad': (repo/'protected.txt').write_text('changed\n')
+              commit()
+              payload=root/f'{mode}.txt';payload.write_bytes((repo/'extension.txt').read_bytes())
+              ident={'schema_version':'proj0072.parent-successor-identity.v1','ref':'HEAD','expected_commit_oid':git('rev-parse','HEAD'),'expected_tree_oid':git('rev-parse','HEAD^{tree}'),'artifact_path':str(payload),'expected_artifact_sha256':sha(payload)}
+              out=root/mode
+              rc=cli(pc,'conformance','--declaration',decl,'--successor-identity',write(f'{mode}.json',ident),'--prebuild-receipt',receipt,'--output-root',out)
+              assert show(mode,out/'PARENT_SUCCESSOR_CONFORMANCE_RESULT.json')['objective_disposition']==expected and rc==expected_rc
+          PY
