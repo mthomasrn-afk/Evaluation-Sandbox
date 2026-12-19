@@ -31,13 +31,13 @@ try {
     throw 'LOCAL_SERVICE_NO_RESULT'
   }
   $obs = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
-  Write-Output ('FSLR_EVIDENCE '+(@{case='limited_local_service'; observations=$obs} | ConvertTo-Json -Depth 20 -Compress))
+  Write-Output ('FSLR_EVIDENCE '+(@{case='native_privilege_required_control'; observations=$obs} | ConvertTo-Json -Depth 20 -Compress))
   if ($obs.is_admin -or $obs.stderr_present -or -not $obs.scratch_empty) { throw 'LOCAL_SERVICE_BOUNDARY_OR_CLEANUP_FAILED' }
-  if ($obs.exit -eq 20) {
+  if ($obs.exit -eq 20 -and $obs.native_errors.Count -eq 1 -and $obs.native_errors[0] -eq 1314) {
     if ($obs.report.objective_disposition -ne 'BLOCKED_PREREQUISITE' -or $obs.report.fixtures[0].winerror -ne 1314 -or
         $obs.report.fixtures[1].status -ne 'SKIPPED_KNOWN_SYMLINK_PRIVILEGE_BLOCK' -or
         $obs.report.fixtures[2].reparse_tag -ne '0xa0000003' -or -not $obs.report.cleanup.complete) { throw 'INCORRECT_PERMISSION_CLASSIFICATION' }
-  } elseif ($obs.exit -ne 0) { throw 'UNEXPECTED_LOCAL_SERVICE_DISPOSITION' }
+  } else { throw 'EXPECTED_NATIVE_1314_NOT_OBSERVED' }
 } finally {
   if (Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue) {
     Stop-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue

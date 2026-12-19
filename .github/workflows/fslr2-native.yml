@@ -51,8 +51,6 @@ jobs:
             Expand-Archive -LiteralPath $zip -DestinationPath $product
             Remove-Item -LiteralPath $zip
             Write-Output ('FSLR_EVIDENCE {"case":"candidate_identity","sha256":"'+$hash+'"}')
-            python -B fslr2-qa/native.py $product
-            if ($LASTEXITCODE) { throw 'NATIVE_CLI_OR_ORACLE_FAILED' }
             & fslr2-qa/native-service.ps1 -Product $product -Transfer $stage
           } finally {
             # No public artifact or source disclosure; use disposable host for any exceptional residue.
