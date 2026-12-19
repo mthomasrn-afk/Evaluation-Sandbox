@@ -24,7 +24,8 @@ def main(root):
     for n,v,h,url in rows:
         if url is None:shutil.copyfile(originals[h],wheels/originals[h].name)
         else:(wheels/url.rsplit('/',1)[1]).write_bytes(get(url,h,16<<20))
-    subprocess.run([sys.executable,'-m','pip','--isolated','install','--disable-pip-version-check','--no-index','--no-compile','--only-binary=:all:','--find-links',str(wheels),'--require-hashes','--target',str(runtime/'packages'),'-r',str(lock)],check=True)
+    subprocess.run([sys.executable,'-m','pip','--isolated','install','--disable-pip-version-check','--no-index','--no-compile','--only-binary=:all:','--find-links',str(wheels),'--require-hashes','--target',str(root/'installed'),'-r',str(lock)],check=True)
+    shutil.copytree(root/'installed',runtime/'packages',copy_function=shutil.copyfile)
     for n in ['profiles.json','acquire.py','native_worker.py']:shutil.copyfile(n,runtime/n)
     (runtime/'deps').mkdir()
     shutil.copytree(deps/'templates',runtime/'deps'/'templates')

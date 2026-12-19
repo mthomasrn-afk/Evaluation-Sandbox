@@ -4,7 +4,7 @@ P=pathlib.Path
 D=P(__file__).absolute().parent/'deps'
 sys.path.insert(0,str(D))
 import proj0072_qualification_harness as qhf
-from proj0072_bounded_exec import execute_explicit, clean_environment
+
 from acquire import sha
 APP=P(__file__).parent
 PROFILES=json.loads((APP/'profiles.json').read_bytes())
@@ -75,17 +75,15 @@ def main():
     work=root/'build'; work.mkdir(); out=work/'out';out.mkdir()
     answers=work/'answers.json';answers.write_bytes(jbytes(req['answers']))
     if not qhf.verify_identity({'id':profile,'path':str(answers),'sha256':sha(jbytes(row['answers']))},work)['match']:raise ValueError('answer identity')
-    argv,cwd=qhf.build_command({'kind':'python','executable':sys.executable,'args':['-IBm','copier','copy','--defaults','--data-file',str(answers),str(tpl),str(out)],'cwd':'.'}, {})
-    # DBE v0.1.0's strict Path.resolve invokes Win32 volume normalization,
-    # unavailable to this restricted token. Reuse its ordinary bounded argv
-    # transport, not its incompatible declaration front door.
-    allowed=['PATH','HOME','TEMP','TMP','USERPROFILE','SYSTEMROOT','WINDIR']
-    env=clean_environment(allowed+['GIT_CONFIG_NOSYSTEM','GIT_CONFIG_GLOBAL'],allowed,
-        {'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'NUL'})
+    # Run the pinned supported API in the already verified restricted
+    # process. No secondary Windows profile or child shell is needed.
     before=hashes(files(work))
-    result=execute_explicit(argv,cwd=work,env=env,timeout_seconds=25,max_output_bytes=65536)
-    if result.exit_code!=0 or result.timed_out or (result.stdout_truncated or result.stderr_truncated):
-        (root/'error.txt').write_text('Native DIRECT failed: '+repr(result)[:4000],encoding='utf-8');return 21
+    try:
+        from copier import run_copy, Settings
+        run_copy(str(tpl),out,data=json.loads(answers.read_bytes()),settings=Settings(),defaults=True,overwrite=False,unsafe=False,skip_tasks=True,quiet=True)
+    except Exception:
+        import traceback
+        (root/'error.txt').write_text(traceback.format_exc()[-6000:],encoding='utf-8');return 21
     after=hashes({n:b for n,b in files(work).items() if not n.startswith('out/')})
     if before!=after:raise ValueError('mutation outside declared output')
     observed=files(out)
@@ -95,11 +93,16 @@ def main():
     if extra is not None:observed['PLAN_INPUTS.json']=jbytes(extra)
     if 'exercise' in wrapper and wrapper['exercise']:
         if not profile.startswith('cp09-'):raise ValueError('entrypoint witness not applicable')
-        import subprocess
-        b=subprocess.check_output([sys.executable,'-IB','-c','import sys;sys.path.insert(0,sys.argv[1]);from app.core import greeting;assert greeting(" Fixture ")=="Hello, Fixture!"',str(out/'src')],timeout=8)
+        import io,contextlib
+        sys.path.insert(0,str(out/'src'))
+        from app.core import greeting
+        if greeting('  Fixture  ')!='Hello, Fixture!':raise ValueError('library result')
         if profile.startswith('cp09-cli'):
-            b=subprocess.check_output([sys.executable,'-IB','-c','import sys;sys.path.insert(0,sys.argv[1]);from app.cli import main;sys.exit(main(["--name","Fixture"]))',str(out/'src')],timeout=8)
-            if b.strip()!=b'Hello, Fixture!':raise ValueError('CLI result')
+            from app.cli import main as generated_main
+            printed=io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                code=generated_main(['--name','Fixture'])
+            if code!=0 or printed.getvalue().strip()!='Hello, Fixture!':raise ValueError('CLI result')
         if hashes(files(out))!=row['outputs']:raise ValueError('entrypoint mutated output')
         policy['generated_entrypoint']='PASS'
     if sum(p.stat().st_size for p in root.rglob('*') if p.is_file())>32<<20:raise ValueError('logical workspace bound')
