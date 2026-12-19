@@ -24,7 +24,7 @@ class NativeLaunch {
  [DllImport("advapi32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool ConvertSidToStringSid(IntPtr sid,out IntPtr text);
  [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr p);
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool InitializeProcThreadAttributeList(IntPtr p,int count,int flags,ref IntPtr size);
- [DllImport("kernel32.dll",SetLastError=true)] static extern bool UpdateProcThreadAttribute(IntPtr list,uint flags,IntPtr attr,ref Cap value,IntPtr size,IntPtr prev,IntPtr ret);
+ [DllImport("kernel32.dll",SetLastError=true)] static extern bool UpdateProcThreadAttribute(IntPtr list,uint flags,IntPtr attr,IntPtr value,IntPtr size,IntPtr prev,IntPtr ret);
  [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr p);
  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcessW(string app,StringBuilder line,IntPtr psa,IntPtr tsa,bool inherit,uint flags,IntPtr env,string cwd,ref SX si,out PI pi);
  [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr CreateJobObject(IntPtr security,IntPtr name);
@@ -39,7 +39,7 @@ class NativeLaunch {
  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
  [DllImport("advapi32.dll",SetLastError=true)] static extern bool OpenProcessToken(IntPtr h,uint access,out IntPtr token);
  [DllImport("advapi32.dll",SetLastError=true)] static extern bool GetTokenInformation(IntPtr token,int cls,out int data,uint len,out uint actual);
- static void Check(bool ok,string what){if(!ok)throw new Win32Exception(Marshal.GetLastWin32Error(),what);}
+ static void Check(bool ok,string what){if(!ok){int n=Marshal.GetLastWin32Error();throw new Win32Exception(n,what+" win32="+n+" "+new Win32Exception(n).Message);}}
  static string Q(string s){if(s.Contains("\"")||s.EndsWith("\\"))throw new ArgumentException("invalid argument");return "\""+s+"\"";}
  static void Acl(string path,string grant) {
   var si=new System.Diagnostics.ProcessStartInfo(Environment.SystemDirectory+"\\icacls.exe",Q(path)+" "+grant);
@@ -50,7 +50,7 @@ class NativeLaunch {
   if(a.Length!=3)return 2;
   string runtime=System.IO.Path.GetFullPath(a[0]),work=System.IO.Path.GetFullPath(a[1]),sentinel=System.IO.Path.GetFullPath(a[2]);
   string name="FactoryCopier"+Guid.NewGuid().ToString("N");
-  IntPtr sid=IntPtr.Zero,job=IntPtr.Zero,attrs=IntPtr.Zero,env=IntPtr.Zero;PI pi=new PI();bool init=false,started=false,profile=false;
+  IntPtr sid=IntPtr.Zero,job=IntPtr.Zero,attrs=IntPtr.Zero,env=IntPtr.Zero,capData=IntPtr.Zero;PI pi=new PI();bool init=false,started=false,profile=false;
   try{
    int hr=CreateAppContainerProfile(name,name,"Fixed public template witness",IntPtr.Zero,0,out sid);Marshal.ThrowExceptionForHR(hr);profile=true;
    IntPtr sidText;Check(ConvertSidToStringSid(sid,out sidText),"sid");string s=Marshal.PtrToStringUni(sidText);LocalFree(sidText);
@@ -59,8 +59,8 @@ class NativeLaunch {
    Acl(work,"/setintegritylevel (OI)(CI)L");
    IntPtr size=IntPtr.Zero;InitializeProcThreadAttributeList(IntPtr.Zero,1,0,ref size);
    attrs=Marshal.AllocHGlobal(size);Check(InitializeProcThreadAttributeList(attrs,1,0,ref size),"attribute init");init=true;
-   Cap caps=new Cap();caps.Sid=sid;
-   Check(UpdateProcThreadAttribute(attrs,0,new IntPtr(0x20009),ref caps,new IntPtr(Marshal.SizeOf(typeof(Cap))),IntPtr.Zero,IntPtr.Zero),"security capabilities");
+   Cap caps=new Cap();caps.Sid=sid; capData=Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Cap)));Marshal.StructureToPtr(caps,capData,false);
+   Check(UpdateProcThreadAttribute(attrs,0,new IntPtr(0x20009),capData,new IntPtr(Marshal.SizeOf(typeof(Cap))),IntPtr.Zero,IntPtr.Zero),"security capabilities");
    job=CreateJobObject(IntPtr.Zero,IntPtr.Zero);Check(job!=IntPtr.Zero,"create job");
    Extended lim=new Extended();lim.basic.flags=0x2000|0x200|0x8;lim.basic.count=24;lim.jobMemory=new UIntPtr(192u*1024*1024);
    Check(SetInformationJobObject(job,9,ref lim,(uint)Marshal.SizeOf(typeof(Extended))),"configure job");
@@ -87,6 +87,7 @@ class NativeLaunch {
    if(pi.process!=IntPtr.Zero){WaitForSingleObject(pi.process,3000);CloseHandle(pi.process);}
    if(init)DeleteProcThreadAttributeList(attrs);if(attrs!=IntPtr.Zero)Marshal.FreeHGlobal(attrs);
    if(env!=IntPtr.Zero)Marshal.FreeHGlobal(env);
+   if(capData!=IntPtr.Zero)Marshal.FreeHGlobal(capData);
    if(profile&&DeleteAppContainerProfile(name)<0)Console.Error.WriteLine("PROFILE_CLEANUP_INCOMPLETE");
    if(sid!=IntPtr.Zero)FreeSid(sid);
   }
