@@ -121,7 +121,7 @@ def uv_pyi():
         path=T/(k+'.json');jwrite(path,request);o=T/k
         cp=cmd(pyiroot/'RUN_PYINSTALLER_WINDOWS_PACKAGING.cmd','--request',path,'--output-dir',o,'--dbe-root',dbe,timeout=100,check=False)
         pp=o/'PYINSTALLER_PACKAGING_RESULT.json';d=jread(pp)
-        obs(k,{'exit':cp.returncode,'objective_disposition':d['objective_disposition'],'reason':d['reason'],'receipt_sha256':digest(pp),'artifact_sha256':(d.get('artifact') or {}).get('sha256')})
+        obs(k,{'exit':cp.returncode,'objective_disposition':d['disposition'],'reason':d['reason'],'receipt_sha256':digest(pp),'artifact_sha256':(d.get('packaged_artifact') or {}).get('sha256')})
         if cp.returncode and k=='PYI-NATIVE':
             for p in o.rglob('*'):
                 if p.is_file() and ('stderr' in p.name.lower() or p.name=='BUILD_RESULT.json'):print(p.name,p.read_bytes()[-6500:].decode(errors='replace'),flush=True)
@@ -129,12 +129,12 @@ def uv_pyi():
     cp,n=package('PYI-WRONG-OP',pr|{'uv_result':pr['uv_result']|{'expected_operation':'SYNC_LOCKED'}})
     assert cp.returncode!=0 and n['reason']=='uv_result_operation_mismatch' and not list(packaging.iterdir())
     cp,r=package('PYI-NATIVE',pr)
-    assert cp.returncode==0 and r['objective_disposition']=='PASS_PRODUCT_NATIVE'
+    assert cp.returncode==0 and r['disposition']=='PASS_PRODUCT_NATIVE'
     artifact=packaging/'dist/fixture_app.exe'
     expected={'schema':'proj0072.pyinstaller-packaged-front-door-fixture-result.v1','disposition':'PASS_PRODUCT_NATIVE','message':'PROJ0072 PyInstaller fixture PASS','frozen':True}
     receipt=T/'exe-smoke.json'
     run([artifact,'--result',receipt],timeout=35)
-    assert jread(receipt)==expected and artifact.read_bytes()[:2]==b'MZ'
+    assert jread(receipt)==expected and artifact.read_bytes()[:2]==b'MZ' and digest(artifact)==r['packaged_artifact']['sha256']
     assert tree(env)[0]==env_id and tree(source)[0]==source_id
     obs('PYI_SMOKE',{'exit':0,'artifact_sha256':digest(artifact),'fixture_result_sha256':digest(receipt),'observed':jread(receipt),'source_preserved':True,'environment_preserved':True})
 def qtd():

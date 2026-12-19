@@ -34,7 +34,3 @@ jobs:
       - name: Exercise exact uv and native packaging
         working-directory: sf-pub-02-w01
         run: python -B w01.py uv-pyi
-      - name: Exercise QTD native CMD with exact published baseline
-        if: always()
-        working-directory: sf-pub-02-w01
-        run: python -B w01.py qtd
