@@ -1,0 +1,67 @@
+name: A05 memory-only diagnostic
+on:
+  push:
+    branches: [sfu-04-2.0-a05]
+    paths: ['.github/workflows/sfu20-memory-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout and build exact candidate
+        run: |
+          set -eu
+          git init -q
+          git fetch --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cd sfu20
+          python3 acquire.py deps
+          docker build -t sfu20-rc1:local .
+      - name: Memory and swap diagnostic
+        working-directory: sfu20
+        run: |
+          python3 - <<'PY'
+          import control, subprocess, json
+          name='a05-memory-diagnostic'
+          cmd=control.command(name)
+          cmd.remove('--rm')
+          cmd[2:2]=['--entrypoint','/opt/copier/bin/python']
+          probe="""import pathlib,mmap,json,time
+          p=pathlib.Path('/sys/fs/cgroup')
+          def sample():
+              names=['memory.max','memory.current','memory.peak','memory.swap.max','memory.swap.current','memory.events','memory.swap.events']
+              return {n:(p/n).read_text().strip() for n in names if (p/n).exists()}
+          s=sample()
+          print('BASELINE',json.dumps(s),flush=True)
+          assert int(s['memory.max'])==192*1024*1024
+          swap=s.get('memory.swap.max','max')
+          total=int(s['memory.max'])+(int(swap) if swap!='max' else 0)
+          limit=min(total+32*1024*1024,416*1024*1024) if swap!='max' else 256*1024*1024
+          blocks=[]
+          for i in range(limit//(16*1024*1024)):
+              x=mmap.mmap(-1,16*1024*1024,flags=mmap.MAP_PRIVATE|mmap.MAP_ANONYMOUS)
+              for j in range(0,len(x),4096): x[j]=1
+              blocks.append(x)
+              print('SAMPLE',len(blocks)*16,json.dumps(sample()),flush=True)
+          print('COMPLETED',json.dumps(sample()),flush=True)
+          """
+          try:
+              r=subprocess.run(cmd+['-c',probe],capture_output=True,timeout=60)
+              print(r.stdout.decode(),r.stderr.decode(),r.returncode)
+              obj=json.loads(subprocess.check_output(['docker','inspect',name]))[0]
+              h=obj['HostConfig']; s=obj['State']
+              print('HOST_CONFIG',json.dumps({k:h[k] for k in ['Memory','MemorySwap','MemorySwappiness','OomKillDisable']}))
+              print('STATE',json.dumps(s))
+              assert h['Memory']==192*1024*1024
+              assert b'BASELINE' in r.stdout
+              if r.returncode==137 and s['OOMKilled']:
+                  print('PASS bounded memory-plus-swap exhaustion; assess swap policy separately')
+              else:
+                  print('UNRESOLVED exhaustion not demonstrated')
+                  raise SystemExit(1)
+          finally:
+              subprocess.run(['docker','rm','-f',name],capture_output=True,timeout=10)
+          PY
