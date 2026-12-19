@@ -1,0 +1,10 @@
+# Functional Copier 0.1.0-rc.3
+
+Developer candidate for trusted, allowlisted template profiles on standard GitHub-hosted Windows Server 2022 and Ubuntu 24.04. The hosted VM is the execution boundary. No per-process containment or network isolation is provided; do not submit arbitrary templates, hooks, or credentials. This is not the incumbent governed Factory route.
+
+1. Use Python 3.12.10 x64 in a fresh checkout of this directory. Run `python -B setup_native.py` to verify the exact public source archives and get the pinned wheels. It installs only those wheels from the local wheelhouse, into a new venv. Acquisition occurs before execution. The versioned evaluation workflow is supplied in workflow.yml.
+2. With the venv Python, run `python -B controller.py cp07 new-output.zip` (choose a profile in profiles.json). The caller selects a trusted destination parent. It will not overwrite an existing destination or follow a linked parent. Exact frozen answers are the default and can optionally be supplied by file. CP-08 requires the bounded synthetic plan recipe described in witness.py. Copier uses defaults, explicit untrusted settings with no trust rules, unsafe mode disabled and tasks skipped. Outputs are compared byte for byte with frozen references and the ZIP is reopened.
+3. Run `python -B cp11_runner.py new-run-dir deps/cases.json` with the venv Python for the exact four CP-09 cases. Success is a native result for the listed frozen case, not qualification of the original governed runner.
+4. With the same interpreter, run `python -B witness.py` for the native developer regression. No production writes are needed.
+
+CP-04 generates target-profile documents; the LOCAL_WINDOWS11 label is not execution on Windows 11. CP-07 is a reference scaffold with the existing synthetic checkpoint helper. CP-08 is plan-only and leaves the original unresolved placeholders intact. CP-09 outputs starter projects; PY311 is project metadata, not a test under a 3.11 interpreter. CP-11 is bounded to the published four CP-09 fixtures. This package contains no runtime binary or wheel distribution.

@@ -1,0 +1,39 @@
+name: Native Copier C06
+on:
+  push:
+    branches: [evaluation/sf-auth-02-c06]
+    paths: [.github/workflows/sf-auth-02-c06.yml, 'sf-auth-02-c06/**']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch exact public evaluation commit
+        run: |
+          set -euo pipefail
+          git init -q
+          git config core.autocrlf false
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Select Python 3.12.10
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Install hash-locked dependencies and run native fixtures
+        working-directory: sf-auth-02-c06
+        run: |
+          set -euo pipefail
+          python -B setup_native.py
+          if [[ "$RUNNER_OS" == Windows ]]; then py=.venv/Scripts/python.exe; else py=.venv/bin/python; fi
+          "$py" -B witness.py
