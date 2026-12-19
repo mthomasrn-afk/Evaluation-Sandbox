@@ -1,0 +1,74 @@
+name: SFU 2.0 A05 independent qualification
+on:
+  push:
+    branches: [sfu-04-2.0-a05]
+    paths: ['.github/workflows/sfu20-a05.yml']
+permissions:
+  contents: read
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve exact qualification commit
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git ls-tree -r HEAD sfu20
+      - name: Build pinned public dependencies
+        working-directory: sfu20
+        run: |
+          set -euo pipefail
+          python3 acquire.py deps
+          docker build -t sfu20-rc1:local .
+      - name: Independent functional and lifecycle checks
+        working-directory: sfu20
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import tempfile, pathlib, subprocess, sys, json, hashlib, zipfile, fcntl
+          import control
+          with tempfile.TemporaryDirectory() as d:
+              root=pathlib.Path(d)
+              def cli(*args, ok=True):
+                  r=subprocess.run([sys.executable,'control.py',*args,'--state',d],capture_output=True,timeout=50)
+                  assert (r.returncode==0)==ok,(args,r.returncode,r.stderr)
+                  return r
+              for profile in ('inventory','documents'):
+                  cli('plan',profile)
+                  cli('generate',profile)
+                  cli('verify',profile)
+                  p=root/(profile+'.zip')
+                  before=p.read_bytes()
+                  with zipfile.ZipFile(p) as z:
+                      assert z.testzip() is None and len(z.namelist())==11
+                      assert {n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist()}==json.loads(pathlib.Path('oracle.json').read_text())
+                  cli('generate',profile,ok=False)
+                  assert p.read_bytes()==before
+                  print('PASS independent output and duplicate rejection',profile)
+              with (root/'inventory.lock').open('a') as lock:
+                  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                  cli('status','inventory',ok=False)
+              print('PASS concurrent lock contention')
+              cli('plan','inventory','--answers','documents.json',ok=False)
+              print('PASS wrong profile rejection')
+              p=root/'inventory.zip'
+              original=p.read_bytes()
+              p.write_bytes(b'corrupt')
+              cli('verify','inventory',ok=False)
+              p.write_bytes(original)
+              print('PASS corrupt output rejection')
+              receipt=root/'inventory.receipt.json'
+              state=json.loads(receipt.read_text())
+              state['stage']='pending'
+              receipt.write_text(json.dumps(state))
+              r=cli('recover','inventory',ok=False)
+              assert b'output requires review' in r.stderr and p.read_bytes()==original
+              print('OBSERVED commit-edge recovery retains output; manual review required')
+          PY
+      - name: Developer regression replay
+        working-directory: sfu20
+        run: python3 test_hosted.py
