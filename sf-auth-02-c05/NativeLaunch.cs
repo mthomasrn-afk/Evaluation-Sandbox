@@ -38,6 +38,7 @@ class NativeLaunch {
  [DllImport("kernel32.dll",SetLastError=true)] static extern bool TerminateProcess(IntPtr h,uint code);
  [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
  [DllImport("advapi32.dll",SetLastError=true)] static extern bool OpenProcessToken(IntPtr h,uint access,out IntPtr token);
+ [DllImport("advapi32.dll",EntryPoint="GetTokenInformation",SetLastError=true)] static extern bool GetTokenBuffer(IntPtr token,int cls,IntPtr data,uint len,out uint actual);
  [DllImport("advapi32.dll",SetLastError=true)] static extern bool GetTokenInformation(IntPtr token,int cls,out int data,uint len,out uint actual);
  static void Check(bool ok,string what){if(!ok){int n=Marshal.GetLastWin32Error();throw new Win32Exception(n,what+" win32="+n+" "+new Win32Exception(n).Message);}}
  static string Q(string s){if(s.Contains("\"")||s.EndsWith("\\"))throw new ArgumentException("invalid argument");return "\""+s+"\"";}
@@ -79,7 +80,15 @@ class NativeLaunch {
    env=Marshal.StringToHGlobalUni("APPDATA="+roaming+"\0HOME="+work+"\0LOCALAPPDATA="+local+"\0PATH="+runtime+";"+Environment.SystemDirectory+"\0SystemRoot="+win+"\0TEMP="+work+"\0TMP="+work+"\0USERPROFILE="+userProfile+"\0WINDIR="+win+"\0\0");
    Check(CreateProcessW(exe,new StringBuilder(Q(exe)+" -IB "+Q(script)+" "+Q(work)+" "+Q(sentinel)),IntPtr.Zero,IntPtr.Zero,false,0x80000|0x400|0x4|0x8000000,env,work,ref si,out pi),"create suspended AppContainer");
    IntPtr token;Check(OpenProcessToken(pi.process,8,out token),"read process token");
-   try {int yes;uint actual;Check(GetTokenInformation(token,29,out yes,4,out actual)&&yes==1,"require AppContainer token");} finally {CloseHandle(token);}
+   try {int yes;uint actual;Check(GetTokenInformation(token,29,out yes,4,out actual)&&yes==1,"require AppContainer token");
+    GetTokenBuffer(token,30,IntPtr.Zero,0,out actual);
+    if(actual<4||actual>65536)throw new Exception("invalid capability length");
+    IntPtr buf=Marshal.AllocHGlobal((int)actual);
+    try {Check(GetTokenBuffer(token,30,buf,actual,out actual),"read capability SIDs");
+     if(Marshal.ReadInt32(buf)!=0)throw new Exception("unexpected token capabilities");
+    } finally {Marshal.FreeHGlobal(buf);}
+    Console.WriteLine("NATIVE_APP_CONTAINER_TOKEN capabilities=0");
+   } finally {CloseHandle(token);}
    Check(AssignProcessToJobObject(job,pi.process),"attach resource job");bool isIn;Check(IsProcessInJob(pi.process,job,out isIn)&&isIn,"validate resource job");
    Check(ResumeThread(pi.thread)!=0xffffffff,"resume");started=true;
    uint wait=WaitForSingleObject(pi.process,35000);

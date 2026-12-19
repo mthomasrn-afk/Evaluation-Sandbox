@@ -8,7 +8,7 @@ import proj0072_build_execution as dbe
 from acquire import sha
 APP=P(__file__).parent
 PROFILES=json.loads((APP/'profiles.json').read_bytes())
-def guard(work,sentinel,port):
+def guard(work,sentinel,port,public_ip):
     if os.name!='nt' or sys.version_info[:3]!=(3,12,10): raise ValueError('unexpected native runtime')
     for path in (APP/'mutate-probe',sentinel):
         try:path.open('ab').close()
@@ -17,14 +17,17 @@ def guard(work,sentinel,port):
     try:sentinel.read_bytes()
     except PermissionError:pass
     else:raise ValueError('outside read succeeded')
-    for addr in [('127.0.0.1',port),('192.0.2.1',443)]:
+    observed={}
+    for name,addr in [('loopback',('127.0.0.1',port)),('external',(public_ip,443))]:
         try:
             with socket.socket() as conn:
                 conn.settimeout(2);conn.connect(addr)
         except OSError as e:
-            if getattr(e,'winerror',None)!=10013:raise ValueError('network access denial not verified: '+str(e)) from e
+            if isinstance(e,TimeoutError): observed[name]='no connect within bound; host control connected'
+            elif getattr(e,'winerror',None)==10013: observed[name]='WSAEACCES'
+            else: raise ValueError('network probe '+name+' inconclusive: '+str(e)) from e
         else:raise ValueError('network unexpectedly reachable')
-    return {'host':'native Windows','python':sys.version.split()[0],'copier':'9.18.2','outside_read':'denied','outside_write':'denied','runtime_write':'denied','network':'loopback and TEST-NET denied (WSAEACCES)'}
+    return {'host':'native Windows','python':sys.version.split()[0],'copier':'9.18.2','outside_read':'denied','outside_write':'denied','runtime_write':'denied','network':observed}
 def jbytes(d):return json.dumps(d,sort_keys=True).encode()+b'\n'
 def files(root):
     out={}
@@ -45,7 +48,7 @@ def plan(profile, recipe):
     if sha(recipe['source_text'].encode())!=recipe['source_sha256']:raise ValueError('source identity')
     return {'mode':'PLAN_ONLY','release_id':recipe['release_id'],'source':{'path':recipe['source_path'],'bytes':len(recipe['source_text'].encode()),'sha256':recipe['source_sha256']},'required_artifacts':['EVIDENCE_REQUIRED.md','MANIFEST_CLOSEOUT.json','MANIFEST_PRODUCT.json','RELEASE_RECIPE.json'],'released':False}
 def main():
-    root=P(sys.argv[1]); wrapper=json.loads((root/'input.json').read_bytes()); policy=guard(root,P(sys.argv[2]),wrapper['probe_port'])
+    root=P(sys.argv[1]); wrapper=json.loads((root/'input.json').read_bytes()); policy=guard(root,P(sys.argv[2]),wrapper['probe_port'],wrapper['public_ip'])
     raw=jbytes(wrapper['request'])
     if len(raw)>16384:raise ValueError('request bound')
     def unique(pairs):

@@ -10,7 +10,9 @@ def request(env,req,exercise=False):
         witness.bind(('127.0.0.1',0));witness.listen(1)
         with socket.create_connection(witness.getsockname(),timeout=2) as baseline:
             c,_=witness.accept();c.close()
-        (work/'input.json').write_bytes(enc({'request':req,'probe_port':witness.getsockname()[1],'exercise':exercise}))
+        ip=socket.getaddrinfo('pypi.org',443,socket.AF_INET,socket.SOCK_STREAM)[0][4][0]
+        with socket.create_connection((ip,443),timeout=4):pass
+        (work/'input.json').write_bytes(enc({'request':req,'probe_port':witness.getsockname()[1],'public_ip':ip,'exercise':exercise}))
         cp=subprocess.run([str(env/'NativeLaunch.exe'),str(env/'runtime'),str(work),str(sentinel)],capture_output=True,timeout=45)
         if sentinel.read_bytes()!=b'untouched' or (env/'runtime'/'mutate-probe').exists():raise RuntimeError('isolation sentinel changed')
         result=work/'result.json';err=work/'error.txt'
