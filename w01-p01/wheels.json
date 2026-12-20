@@ -1,0 +1,58 @@
+[
+  {
+    "filename": "pyinstaller-6.22.3-py3-none-win_amd64.whl",
+    "name": "pyinstaller",
+    "sha256": "500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b",
+    "size": 1454907,
+    "url": "https://files.pythonhosted.org/packages/24/83/c5422204772a27aef643280fdc887b7ef55679989096b21dceb1b9625fc4/pyinstaller-6.22.3-py3-none-win_amd64.whl",
+    "version": "6.22.3"
+  },
+  {
+    "filename": "altgraph-0.17.5-py2.py3-none-any.whl",
+    "name": "altgraph",
+    "sha256": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+    "size": 21228,
+    "url": "https://files.pythonhosted.org/packages/a9/ba/000a1996d4308bc65120167c21241a3b205464a2e0b58deda26ae8ac21d1/altgraph-0.17.5-py2.py3-none-any.whl",
+    "version": "0.17.5"
+  },
+  {
+    "filename": "packaging-26.4-py3-none-any.whl",
+    "name": "packaging",
+    "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+    "size": 140049,
+    "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+    "version": "26.4"
+  },
+  {
+    "filename": "pefile-2024.8.26-py3-none-any.whl",
+    "name": "pefile",
+    "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+    "size": 74766,
+    "url": "https://files.pythonhosted.org/packages/54/16/12b82f791c7f50ddec566873d5bdd245baa1491bac11d15ffb98aecc8f8b/pefile-2024.8.26-py3-none-any.whl",
+    "version": "2024.8.26"
+  },
+  {
+    "filename": "pyinstaller_hooks_contrib-2026.7-py3-none-any.whl",
+    "name": "pyinstaller-hooks-contrib",
+    "sha256": "24257a04c7a5a7a034cf28e39dcee20fbeeb9f043076729480f2e1b69904408a",
+    "size": 459445,
+    "url": "https://files.pythonhosted.org/packages/0a/67/350377af7b50416344ab8792756d414eef7629c618a73e9a0b13bb1552d9/pyinstaller_hooks_contrib-2026.7-py3-none-any.whl",
+    "version": "2026.7"
+  },
+  {
+    "filename": "pywin32_ctypes-0.2.3-py3-none-any.whl",
+    "name": "pywin32-ctypes",
+    "sha256": "8a1513379d709975552d202d942d9837758905c8d01eb82b8bcc30918929e7b8",
+    "size": 30756,
+    "url": "https://files.pythonhosted.org/packages/de/3d/8161f7711c017e01ac9f008dfddd9410dff3674334c233bde66e7ba65bbf/pywin32_ctypes-0.2.3-py3-none-any.whl",
+    "version": "0.2.3"
+  },
+  {
+    "filename": "setuptools-82.0.1-py3-none-any.whl",
+    "name": "setuptools",
+    "sha256": "a59e362652f08dcd477c78bb6e7bd9d80a7995bc73ce773050228a348ce2e5bb",
+    "size": 1006223,
+    "url": "https://files.pythonhosted.org/packages/9d/76/f789f7a86709c6b087c5a2f52f911838cad707cc613162401badc665acfe/setuptools-82.0.1-py3-none-any.whl",
+    "version": "82.0.1"
+  }
+]
