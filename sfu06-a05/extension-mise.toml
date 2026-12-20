@@ -1,0 +1,5 @@
+
+[tasks.synthetic-extra]
+description = "Independent extension fixture"
+shell = "bash -c"
+run = '"$SFU_PY" -B fixture.py extra'

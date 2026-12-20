@@ -1,0 +1,4 @@
+  synthetic-extra:
+    desc: Independent extension fixture
+    cmds:
+      - '"{{.SFU_PY}}" -B fixture.py extra'

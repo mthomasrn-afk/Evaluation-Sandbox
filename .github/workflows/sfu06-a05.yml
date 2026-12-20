@@ -1,0 +1,38 @@
+name: SFU-06 native comparison
+on:
+  push:
+    branches: [evaluation/sfu06-a05]
+    paths: ['.github/workflows/sfu06-a05.yml', 'sfu06-a05/**']
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Fetch exact public workflow source
+        run: |
+          set -euo pipefail
+          git init -q
+          git config core.autocrlf false
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Select pinned Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Acquire and verify pinned public inputs
+        working-directory: sfu06-a05
+        run: bash setup.sh
+      - name: Run matched CP-07 fixture cases
+        working-directory: sfu06-a05
+        run: bash cases.sh

@@ -1,0 +1,9 @@
+[tasks.cp07]
+description = "Render the pinned CP-07 synthetic scaffold"
+shell = "bash -c"
+run = '"$SFU_PY" -B controller.py cp07 "$SFU_OUT" $SFU_ARG'
+
+[tasks.controlled-failure]
+description = "Witness known nonzero child exit"
+shell = "bash -c"
+run = '"$SFU_PY" -B fixture.py child'
