@@ -1,0 +1,79 @@
+name: Native GNU UCRT Python witness
+on:
+  push:
+    branches: [evaluation/dsg09-windows]
+    paths: ['.github/workflows/dsg09-windows.yml']
+permissions:
+  contents: read
+jobs:
+  native-gnu:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Verify public inputs and exercise isolated native runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $env:RUNNER_TEMP 'native python isolated'
+          $root = Join-Path $stage 'runtime'
+          $local = Join-Path $stage 'inputs'
+          New-Item -ItemType Directory -Force $root,$local | Out-Null
+          $rows = ConvertFrom-Json @'
+          [{"filename":"mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-python-3.14.11-1-any.pkg.tar.zst","sha256":"3c41029e2900ec9336025b83d4fbe6bdddf94e84079edb11bb04d4369711ca43","bytes":35791014},{"filename":"mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-bzip2-1.0.8-4-any.pkg.tar.zst","sha256":"f03a2174034ddd2d96cecd34f617c5f8e2ef86c812b8d2bb3b8875257f2c8bfa","bytes":94396},{"filename":"mingw-w64-ucrt-x86_64-cc-libs-16.2.0-7-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-cc-libs-16.2.0-7-any.pkg.tar.zst","sha256":"bf7dea230d49527d4634cb959a9e500b0f15f44e8ccfc690b99cba2299f17797","bytes":2359},{"filename":"mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-expat-2.11.0-1-any.pkg.tar.zst","sha256":"7bdbb4069fa5540252e03dd91e4914278d1f3735514da7adf45396fba071e7a7","bytes":205658},{"filename":"mingw-w64-ucrt-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-gettext-runtime-1.0-1-any.pkg.tar.zst","sha256":"ba693dda4ac375af76ce481ff3a6e7481286546cc7dc6d56c7021dae34084157","bytes":417977},{"filename":"mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libffi-3.8.3-1-any.pkg.tar.zst","sha256":"b34142533d04a900377450afd19f634a520cb2bd22d44ab42bdd6de4c35191f5","bytes":55126},{"filename":"mingw-w64-ucrt-x86_64-libgcc-16.2.0-7-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libgcc-16.2.0-7-any.pkg.tar.zst","sha256":"bc0ae31c582e0847964b4c8c4b55bb2404a9b7ddce7ebf0b176b6693b76e0c62","bytes":77135},{"filename":"mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst","sha256":"8a45dc317a285a036bddd79e01505d67b79e44ff49fc3f6e7177a5ea98d098cf","bytes":742799},{"filename":"mingw-w64-ucrt-x86_64-libstdc++-16.2.0-7-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libstdc++-16.2.0-7-any.pkg.tar.zst","sha256":"4dd4b216b0e92ffa160127dd50620372609e98cb219ff1c5dcb9b3fbfe153253","bytes":795665},{"filename":"mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst","sha256":"62f564b1395d4862db1599b77f6588c32de5c80936845751cf369b31eee1560b","bytes":8603},{"filename":"mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst","sha256":"d50f22545c50d7c0cd584474bba83f0c7a2cd8aab1aed1ad6c1f9c6452f3c4fc","bytes":82227},{"filename":"mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst","sha256":"521ff237e112e56378d0a29457e88dabdccc1d8d1718d26cd813ab22e25ea875","bytes":39344},{"filename":"mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-mpdecimal-4.0.1-3-any.pkg.tar.zst","sha256":"abf25c3869ba5e5bc3b69fdeb6cd49b060fc1a64d0d2de10918adeae9630a68d","bytes":158639},{"filename":"mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-ncurses-6.6-5-any.pkg.tar.zst","sha256":"1b06207bdd4fb14f9d227775d29527ffc06bb75d7457a4796e00c6480677c432","bytes":1600511},{"filename":"mingw-w64-ucrt-x86_64-openssl-4.1.1-2-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-openssl-4.1.1-2-any.pkg.tar.zst","sha256":"13573870b96706a91d1670f641aaf9828d471105a272f14ef01eba9c9d66dfaf","bytes":12571752},{"filename":"mingw-w64-ucrt-x86_64-pcre2-10.49-2-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-pcre2-10.49-2-any.pkg.tar.zst","sha256":"44ca7a873b71f1e6ce2b7b671d60bc067249009bd6c732733caa822153ebc4f9","bytes":1444896},{"filename":"mingw-w64-ucrt-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sqlite-3.55.0-1-any.pkg.tar.zst","sha256":"ac1a654ae3960c515bde4d9c474422847436dd13f09710e521bffb39bae27423","bytes":6696927},{"filename":"mingw-w64-ucrt-x86_64-tcl-8.6.18-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tcl-8.6.18-1-any.pkg.tar.zst","sha256":"0c3a50ea5be8c5190e58a1fdc46c09f8113ad1b855745875646b7a78a02215df","bytes":2805892},{"filename":"mingw-w64-ucrt-x86_64-tk-8.6.18-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tk-8.6.18-1-any.pkg.tar.zst","sha256":"bfa011886032962833ddc93ae9b508798ec56625b9093cc6d0ff5c95507c79c6","bytes":2122449},{"filename":"mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-tzdata-2026f-1-any.pkg.tar.zst","sha256":"dd8af2f770b3241d8c299343c12cd4d7e3b94c47195608158d28788a01575323","bytes":225917},{"filename":"mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-wineditline-2.208-1-any.pkg.tar.zst","sha256":"b07b34de1669e16cfd6743691914f5a66ad4013500bbf0e4c7a7644046ae7b1c","bytes":61123},{"filename":"mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xz-5.8.5-1-any.pkg.tar.zst","sha256":"7e4c5483916e2e8419c0804a570ddc1cf1e437f4ec88e245d8c4ebad8e30102d","bytes":1136875},{"filename":"mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zlib-1.4-3-any.pkg.tar.zst","sha256":"6fdf77245cf360cb487e5494178092fc6108fdc6271f8c058af84cf679be9356","bytes":924740},{"filename":"mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst","url":"https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zstd-1.6.0-1-any.pkg.tar.zst","sha256":"d3595d9ea9f2f8dc40c497c7386a4a666479833d9b46cc3a4ea8b70cf524e0e5","bytes":564732}]
+          '@
+          foreach ($r in $rows) {
+            $p=Join-Path $local $r.filename
+            & curl.exe -fsSL --retry 2 --max-time 90 -o $p $r.url
+            if ($LASTEXITCODE -ne 0) { throw 'dependency retrieval' }
+            if ((Get-FileHash -Algorithm SHA256 $p).Hash.ToLowerInvariant() -ne $r.sha256 -or ((Get-Item $p).Length -ne $r.bytes)) {throw 'dependency pin mismatch'}
+          }
+          $tar=Join-Path $env:SystemRoot 'System32/tar.exe'
+          & $tar -tf (Join-Path $local $rows[0].filename) *> $null
+          if ($LASTEXITCODE -ne 0) {
+            $tar='C:/msys64/usr/bin/bsdtar.exe'
+            if (!(Test-Path $tar)) {throw 'No Zstandard tar extraction tool'}
+          }
+          foreach ($r in $rows) {
+            $p=Join-Path $local $r.filename
+            & $tar -xf $p -C $root ucrt64/
+            if ($LASTEXITCODE -ne 0) {throw ('tar failure '+$r.filename)}
+          }
+          $ucrt= Join-Path $root 'ucrt64'
+          $bin= Join-Path $ucrt 'bin'
+          foreach ($p in (Get-ChildItem -Path (Join-Path $ucrt 'lib/python3.14/ensurepip/_bundled') -Filter '*.whl' -File)) {
+            Remove-Item -LiteralPath $p.FullName
+          }
+          $env:Path = $bin + ';' + (Join-Path $env:SystemRoot 'System32')
+          Remove-Item Env:PYTHONHOME,Env:PYTHONPATH,Env:VIRTUAL_ENV -ErrorAction SilentlyContinue
+          $env:PYTHONNOUSERSITE='1'
+          $env:PIP_NO_INDEX='1'
+          $env:HTTP_PROXY='http://127.0.0.1:1'
+          $env:HTTPS_PROXY='http://127.0.0.1:1'
+          $env:NO_PROXY=''
+          $env:PYTHONTZPATH= Join-Path $ucrt 'share/zoneinfo'
+          $parts = @(
+                      'aW1wb3J0IGJ6MiwgY3R5cGVzLCBoYXNobGliLCBqc29uLCBsem1hLCBvcywgcGxhdGZvcm0sIHNxbGl0ZTMsIHNzbCwgc3lzLCBzeXNjb25maWcsIHRlbXBmaWxlLCB0aW1lLCB6aXBmaWxlLCB6bGliCmZyb20gY3R5cGVzIGltcG9ydCB3aW50eXBlcyBhcyB3CmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApkZWYgY2hlY2socCxtc2cpOgogaWYgbm90IHA6IHJhaXNlIFJ1bnRpbWVFcnJvcihtc2cpCnJvb3Q9UGF0aChzeXMuYXJndlsxXSkucmVzb2x2ZSgpCmNoZWNrKHN5cy5wbGF0Zm9ybT09J3dpbjMyJyBhbmQgcGxhdGZvcm0ubWFjaGluZSgpIGluICgnQU1ENjQnLCd4ODZfNjQnKSwgJ25vdCBuYXRpdmUgeDY0IFdpbmRvd3MnKQpjaGVjayhzeXMudmVyc2lvbl9pbmZvWzozXT09KDMsMTQsMTEpLCd1bmV4cGVjdGVkIGludGVycHJldGVyJykKY2hlY2socm9vdCBpbiBQYXRoKHN5cy5leGVjdXRhYmxlKS5yZXNvbHZlKCkucGFyZW50cywndW5leHBlY3RlZCBpbnRlcnByZXRlciBwYXRoJykKY2hlY2soJ21pbmd3JyBpbiBzeXNjb25maWcuZ2V0X2NvbmZpZ192YXIoJ0VYVF9TVUZGSVgnKSwnbm90IEdOVSBVQ1JUIGV4dGVuc2lvbiBBQkknKQppbXBvcnQgX2RlY2ltYWwsIF9jdXJzZXMsIHB5ZXhwYXQsIHRraW50ZXIsIHJlYWRsaW5lLCB6b25laW5mbwpmcm9tIGNvbXByZXNzaW9uIGltcG9ydCB6c3RkCng9YidzeW50aGV0aWMgb2ZmbGluZSBuYXRpdmUgd2l0bmVzcycKYXNzZXJ0IGFsbChjKGQoeCkpPT14IGZvciBjLGQgaW4gKChiejIuZGVjb21wcmVzcyxiejIuY29tcHJlc3MpLChsem1hLmRlY29tcHJlc3MsbHptYS5jb21wcmVzcyksKHpsaWIuZGVjb21wcmVzcyx6bGliLmNvbXByZXNzKSwoenN0ZC5kZWNvbXByZXNzLHpzdGQuY29tcHJlc3MpKSkKYXNzZXJ0IHNxbGl0ZTMuY29ubmVjdCgnOm1lbW9yeTonKS5leGVjdXRlKCdzZWxlY3QgNycpLmZldGNob25lKCk9PSg3LCkKYXNzZXJ0IGxlbihzc2wuUkFORF9ieXRlcyg3KSk9PTcKYXNzZXJ0IHB5ZXhwYXQuUGFyc2VyQ3JlYXRlKCkuUGFyc2UoYic8ci8+JyxUcnVlKQphc3NlcnQgX2Rl'
+            'Y2ltYWwuRGVjaW1hbCgnMS4yNScpK19kZWNpbWFsLkRlY2ltYWwoJzAuMjUnKT09X2RlY2ltYWwuRGVjaW1hbCgnMS41JykKYXNzZXJ0IHRraW50ZXIuVGNsKCkuZXZhbCgnZXhwciAxKzInKT09JzMnCmFzc2VydCB6b25laW5mby5ab25lSW5mbygnRXRjL1VUQycpLmtleT09J0V0Yy9VVEMnCmFzc2VydCBjdHlwZXMuc2l6ZW9mKGN0eXBlcy5jX3ZvaWRfcCk9PTgKayxwPWN0eXBlcy5XaW5ETEwoJ2tlcm5lbDMyJyksY3R5cGVzLldpbkRMTCgncHNhcGknKQprLkdldEN1cnJlbnRQcm9jZXNzLnJlc3R5cGU9dy5IQU5ETEUKay5HZXRNb2R1bGVGaWxlTmFtZVcuYXJndHlwZXM9W3cuSE1PRFVMRSx3LkxQV1NUUix3LkRXT1JEXTsgay5HZXRNb2R1bGVGaWxlTmFtZVcucmVzdHlwZT13LkRXT1JECnAuRW51bVByb2Nlc3NNb2R1bGVzLmFyZ3R5cGVzPVt3LkhBTkRMRSxjdHlwZXMuUE9JTlRFUih3LkhNT0RVTEUpLHcuRFdPUkQsY3R5cGVzLlBPSU5URVIody5EV09SRCldO3AuRW51bVByb2Nlc3NNb2R1bGVzLnJlc3R5cGU9dy5CT09MCm1vZHM9KHcuSE1PRFVMRSo1MTIpKCk7IG49dy5EV09SRCgpCmNoZWNrKHAuRW51bVByb2Nlc3NNb2R1bGVzKGsuR2V0Q3VycmVudFByb2Nlc3MoKSxtb2RzLGN0eXBlcy5zaXplb2YobW9kcyksY3R5cGVzLmJ5cmVmKG4pKSE9MCwnRW51bVByb2Nlc3NNb2R1bGVzJykKY2hlY2sobi52YWx1ZTw9Y3R5cGVzLnNpemVvZihtb2RzKSwnbW9kdWxlIGFycmF5IG92ZXJmbG93JykKbT1bXQpmb3IgaCBpbiBtb2RzWzpuLnZhbHVlLy9jdHlwZXMuc2l6ZW9mKHcuSE1PRFVMRSldOgogYnVmPWN0eXBlcy5jcmVhdGVfdW5pY29kZV9idWZmZXIoMzI3NjgpCiBjaGVjayhrLkdldE1vZHVsZUZpbGVOYW1lVyhoLGJ1ZixsZW4oYnVmKSkhPTAsJ0dldE1vZHVsZUZpbGVOYW1lJykKIGE9UGF0aChidWYudmFsdWUpLnJlc29sdmUoKTsgd2luPVBhdGgob3MuZW52aXJvblsnV0lORElSJ10pLnJlc29sdmUoKQogdHlwPSdTVEFHRUQnIGlmIHJvb3QgaW4gYS5wYXJlbnRzIGVsc2UgJ09TJyBpZiB3aW4gaW4gYS5wYXJlbnRzIGVsc2UgJ1VO'
+            'RVhQRUNURUQnCiBpZiBhLm5hbWUubG93ZXIoKS5zdGFydHN3aXRoKCgndmNydW50aW1lJywnbXN2Y3AnLCdtc3lzLTIuMCcpKTogcmFpc2UgUnVudGltZUVycm9yKCdub3QgaW5kZXBlbmRlbnRseSBzdGFnZWQgb3IgcHJvaGliaXRlZCBydW50aW1lOiAnK2EubmFtZSkKIGNoZWNrKHR5cCE9J1VORVhQRUNURUQnLCd1bmV4cGVjdGVkIG1vZHVsZSByb290IGZvciAnK2EubmFtZSkKIG0uYXBwZW5kKHsnbmFtZSc6YS5uYW1lLCdsb2NhdGlvbic6dHlwLCdyZWxhdGl2ZSc6YS5yZWxhdGl2ZV90byhyb290KS5hc19wb3NpeCgpIGlmIHR5cD09J1NUQUdFRCcgZWxzZSBhLnJlbGF0aXZlX3RvKHdpbikuYXNfcG9zaXgoKSwqKih7J3NoYTI1Nic6aGFzaGxpYi5maWxlX2RpZ2VzdChhLm9wZW4oJ3JiJyksJ3NoYTI1NicpLmhleGRpZ2VzdCgpfSBpZiB0eXA9PSdTVEFHRUQnIGVsc2Uge30pfSkKbmFtZXM9e3NbJ25hbWUnXS5sb3dlcigpOnMgZm9yIHMgaW4gbX0KZm9yIGNvbW1vbiBpbiAoJ2xpYnB5dGhvbjMuMTQuZGxsJywnbGliZ2NjX3Nfc2VoLTEuZGxsJywnbGliZmZpLTguZGxsJyk6CiBjaGVjayhjb21tb24gaW4gbmFtZXMgYW5kIG5hbWVzW2NvbW1vbl1bJ2xvY2F0aW9uJ109PSdTVEFHRUQnLCdtaXNzaW5nIHN0YWdlZCAnK2NvbW1vbikKZm9yIHByZWYgaW4gKCdsaWJzc2wnLCdsaWJjcnlwdG8nLCdsaWJzcWxpdGUnLCdsaWJ6c3RkJywnbGliZXhwYXQnLCdsaWJiejInLCdsaWJsem1hJywnbGlibXBkZWMnKToKIGNoZWNrKGFueShzLmxvd2VyKCkuc3RhcnRzd2l0aChwcmVmKSBhbmQgdlsnbG9jYXRpb24nXT09J1NUQUdFRCcgZm9yIHMsdiBpbiBuYW1lcy5pdGVtcygpKSwnbWlzc2luZyBzdGFnZWQgJytwcmVmKQpwcmludCgnVzAyX09CUyAnK2pzb24uZHVtcHMoeydjYXNlJzonbmF0aXZlX3N0ZGxpYl9pc29sYXRlZF9wYXRoJywncHl0aG9uJzpzeXMudmVyc2lvbiwnYWJpJzpzeXNjb25maWcuZ2V0X2NvbmZpZ192YXIoJ0VYVF9TVUZGSVgnKSwnb3BlbnNzbCc6c3NsLk9QRU5TU0xfVkVSU0lPTiwnc3FsaXRlJzpzcWxpdGUzLnNxbGl0ZV92'
+            'ZXJzaW9uLCdtb2R1bGVzJzptLCduZXRfYm91bmRhcnknOidubyBwYWNrYWdlIHdvcmsgaW4gd2l0bmVzczsgUEFUSCBsaW1pdGVkIHRvIHN0YWdlZCBhbmQgT1M7IG5vdCBmaXJld2FsbCBhc3NlcnRpb24nfSxzb3J0X2tleXM9VHJ1ZSkpCg=='
+          )
+          $s = Join-Path $stage 'witness.py'
+          [IO.File]::WriteAllBytes($s,[Convert]::FromBase64String(($parts -join '')))
+          if ((Get-FileHash -Algorithm SHA256 $s).Hash.ToLowerInvariant() -ne '40537f6e2ea930514e6c898c31089674ac4ebe1b8a46521bc7a4178f16990d9a') { throw 'witness digest' }
+          $py = Join-Path $bin 'python.exe'
+          & $py -B -I $s $root
+          if ($LASTEXITCODE -ne 0) { throw 'stdlib and actual DLL probes' }
+          $v=Join-Path $stage 'fresh venv'
+          & $py -B -I -m venv --without-pip $v
+          if ($LASTEXITCODE -ne 0) { throw 'offline venv' }
+          $vp= @((Join-Path $v 'Scripts/python.exe'),(Join-Path $v 'bin/python.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$vp) { throw 'venv executable not found' }
+          & $vp -I -B -c "import sys,sqlite3,ctypes;assert sys.prefix != sys.base_prefix;print('W02_OBS venv PASS',sys.version.split()[0],sqlite3.sqlite_version)"
+          if ($LASTEXITCODE -ne 0) { throw 'venv invocation' }
+          $ffi= Join-Path $bin 'libffi-8.dll'
+          Move-Item -LiteralPath $ffi ($ffi+'.removed')
+          try {
+            & $py -I -B -c "import _ctypes"
+            if ($LASTEXITCODE -eq 0) {throw 'omission fell back to a foreign DLL'}
+            Write-Output 'W02_OBS missing-libffi refusal PASS'
+          } finally { Move-Item -LiteralPath ($ffi+'.removed') $ffi }
