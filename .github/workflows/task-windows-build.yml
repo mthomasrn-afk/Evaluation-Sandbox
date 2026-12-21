@@ -37,8 +37,7 @@ jobs:
           from pathlib import Path
           root=Path('vendor')
           rows=sorted((p.relative_to(root).as_posix(),h.sha256(p.read_bytes()).hexdigest()) for p in root.rglob('*') if p.is_file())
-          value=h.sha256(''.join(f'{d}  {n}
-' for n,d in rows).encode()).hexdigest()
+          value=h.sha256(''.join((f'{d}  {n}'+chr(10)) for n,d in rows).encode()).hexdigest()
           if len(rows)!=4531 or value!='5775140f30fa75d34aac08489dafcac3812aaeaa7d683ed3520bd0ea224764e4': raise SystemExit('vendor content mismatch: '+value)
           print('vendor_count='+str(len(rows)), 'vendor_digest='+value)
           '@
