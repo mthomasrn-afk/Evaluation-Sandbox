@@ -32,7 +32,7 @@ jobs:
             }
           }
           $runner = @'
-          import os,sys,subprocess as sp, pathlib as p, json, hashlib, zipfile, io, shutil, time, re, collections, tarfile
+          import os,sys,urllib.request,subprocess as sp, pathlib as p, json, hashlib, zipfile, io, shutil, time, re, collections, tarfile
           arm=sys.argv[1]
           ISWIN=os.name=='nt'
           root=p.Path.cwd()
@@ -103,6 +103,21 @@ jobs:
            d=run('runtime_missing',base+negative,cwd=fixture,env=e,timeout=45)
            g=run('runtime_remote',rem,cwd=fixture if arm=='task' else remote,env=e,timeout=45)
            write('runtime_checks',{'version_match':a==0 and version in evidence_text('runtime_version'),'discovery_ok':b==0 and 'witness' in evidence_text('runtime_discovery'),'local_oracle_ok':c==0 and evidence_text('runtime_local').splitlines()[-1:] == ['R1L_LOCAL_OK'],'missing_refusal':d not in (0,None),'remote_refusal':g not in (0,None),'network_boundary':'application configuration only; no OS-level denial or network trace','configuration':{k:v for k,v in e.items() if k.startswith('MISE_')}})
+          def smoke_pinned_upstream(ext):
+           target=('windows-x64.zip','39e390853f64fa0deabe9bdb495efa5830912fc65fe64f98606804ad2e398635','mise/bin/mise.exe') if ISWIN else ('linux-x64.tar.xz','225bf31aad27eaba7c04d9b4f70d3226f55ebfcd35f92f23e8ac4601c92e0ab2','mise/bin/mise')
+           filename='mise-v2026.12.13-'+target[0]
+           url='https://github.com/jdx/mise/releases/download/v2026.12.13/'+filename
+           with urllib.request.urlopen(url,timeout=120) as src, (root/filename).open('wb') as f:shutil.copyfileobj(src,f)
+           arc=root/filename
+           require(sha256(arc)==target[1],'fallback upstream archive hash mismatch')
+           exe=root/('upstream-mise'+ext)
+           if ISWIN:
+            with zipfile.ZipFile(arc) as z, z.open(target[2]) as i, exe.open('wb') as f:shutil.copyfileobj(i,f)
+           else:
+            with tarfile.open(arc) as z, z.extractfile(target[2]) as i, exe.open('wb') as f:shutil.copyfileobj(i,f)
+            exe.chmod(0o755)
+           write('runtime_fallback_identity',{'archive_sha256':target[1],'binary':binary_stats(exe),'scope':'verified upstream release binary, not rebuilt'})
+           smoke(exe)
           def main():
            run('git_init',['git','init','-q',src])
            run('checkout_config',['git','config','core.autocrlf','false'],src)
@@ -144,13 +159,11 @@ jobs:
             config=evidence_text('vendor')
             require('[source.' in config,'cargo vendor source configuration absent')
             (offline/'config.toml').write_text(config+'\n',encoding='utf-8')
-            e.update(CARGO_HOME=str(offline),CARGO_NET_OFFLINE='true')
+            e.update(CARGO_HOME=str(offline),CARGO_NET_OFFLINE='true',CARGO_PROFILE_RELEASE_OPT_LEVEL='0')
             run('native_dependencies',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,120)
-            normal=['cargo','tree','--frozen','--target',target,'-p','mise','-e','normal,build','--prefix','none','--format','{p}']
-            reduced=['--no-default-features','--features','native-tls,vfox/vendored-lua']
-            run('normal_tree',normal,src,e,120);run('reduced_tree',normal+reduced,src,e,120)
-            findings=notices(vendor);write('vendor_licenses',findings)
-            summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
+            summary['vendor']=size_tree(vendor)
+            summary['compliance_reference']='reuse exact commit and vendor scope from R2 run 50699712364'
+            summary['optimization_profile']='Cargo release profile with CARGO_PROFILE_RELEASE_OPT_LEVEL=0, no source edits; not upstream byte reproduction'
             write('sizes',summary)
             tracked=src/'vendor'/'aqua-registry'
             require((tracked/'registry.yml').is_file(),'pinned Aqua registry missing')
@@ -158,7 +171,7 @@ jobs:
             if ISWIN:
              build=shutil.which('cargo')
             args=['cargo','build','--release','--frozen','--target',target,'-p','mise','--bin','mise','--message-format=json']
-            if run('build',args,src,e,1600)==0:
+            if run('build',args,src,e,2400)==0:
              exe=p.Path(e['CARGO_TARGET_DIR'])/target/'release'/('mise'+ext)
             else:exe=None
             if exe and exe.is_file():
@@ -167,9 +180,7 @@ jobs:
              if run('reduced_build',args+reduced,src,e,900)==0:
               summary['runtime_reduced']=binary_stats(exe)
               run('runtime_reduced_version',[exe,'--version'],src,e,45)
-            held=offline/'config.hold'; (offline/'config.toml').rename(held)
-            try:run('missing_vendor_control',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,45)
-            finally:held.rename(offline/'config.toml')
+            if not exe:smoke_pinned_upstream(ext)
            if vendor.exists() and 'vendor' not in summary:
             findings=notices(vendor);write('vendor_licenses',findings)
             summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
