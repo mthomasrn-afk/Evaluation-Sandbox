@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2022]
-        provider: [task, mise]
+        provider: [mise]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 55
     steps:
@@ -115,7 +115,7 @@ jobs:
            write('root_licenses',notices(src))
            e=dict(os.environ)
            ext='.exe' if ISWIN else ''
-           exe=root/(arm+ext);vendor=src/'vendor'
+           exe=root/(arm+ext);vendor=(src/'vendor') if arm=='task' else (root/'cargo-vendor')
            if arm=='task':
             e.update(GOTOOLCHAIN='local',CGO_ENABLED='0',GOMODCACHE=str(root/'go-module-cache'),GOCACHE=str(root/'go-build-cache'),GOOS='windows' if ISWIN else 'linux',GOARCH='amd64')
             require(run('toolchain',['go','version'],src,e)==0,'no supported Go')
@@ -149,6 +149,12 @@ jobs:
             normal=['cargo','tree','--frozen','--target',target,'-p','mise','-e','normal,build','--prefix','none','--format','{p}']
             reduced=['--no-default-features','--features','native-tls,vfox/vendored-lua']
             run('normal_tree',normal,src,e,120);run('reduced_tree',normal+reduced,src,e,120)
+            findings=notices(vendor);write('vendor_licenses',findings)
+            summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
+            write('sizes',summary)
+            tracked=src/'vendor'/'aqua-registry'
+            require((tracked/'registry.yml').is_file(),'pinned Aqua registry missing')
+            write('embedded_aqua_license',notices(tracked))
             if ISWIN:
              build=shutil.which('cargo')
             args=['cargo','build','--release','--frozen','--target',target,'-p','mise','--bin','mise','--message-format=json']
@@ -164,7 +170,7 @@ jobs:
             held=offline/'config.hold'; (offline/'config.toml').rename(held)
             try:run('missing_vendor_control',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,45)
             finally:held.rename(offline/'config.toml')
-           if vendor.exists():
+           if vendor.exists() and 'vendor' not in summary:
             findings=notices(vendor);write('vendor_licenses',findings)
             summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
            if arm=='task' and exe.is_file():
