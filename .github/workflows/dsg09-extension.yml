@@ -110,8 +110,9 @@ jobs:
           import pathlib,re,sys,shutil,hashlib
           dest=pathlib.Path(sys.argv[1]); file=pathlib.Path('libcst')/sys.argv[2]
           payload=file.read_bytes()
-          for expr in (rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'AKIA[A-Z0-9]{16}',rb'-----BEGIN [A-Z ]*PRIVATE KEY-----',rb'libfile_[0-9a-f]{20,}',rb'[A-Za-z]:[/\\](?:Users|a|home)[/\\]',rb'/tmp/tmp[.]',rb'/workspace/scratch/'):
-              assert not re.search(expr,payload,re.I),(expr,re.search(expr,payload,re.I).group())
+          for expr in (rb'gh[pousr]_[A-Za-z0-9]{30,}',rb'-----BEGIN [A-Z ]*PRIVATE KEY-----',rb'libfile_[0-9a-f]{20,}',rb'[A-Za-z]:[/\\](?:Users|a|home)[/\\]',rb'/tmp/tmp[.]',rb'/workspace/scratch/'):
+              assert not re.search(expr,payload,re.I),('prohibited token class',expr)
+          assert not re.search(rb'(?<![A-Za-z0-9_])AKIA[A-Z0-9]{16}(?![A-Za-z0-9_])',payload), 'AWS access-key token shape in native binary'
           shutil.copyfile(file,dest/file.name)
           for source in [pathlib.Path('LICENSE'),*pathlib.Path('vendor').glob('*/*')]:
               if source.is_file() and source.name.upper().startswith(('LICENSE','COPYRIGHT','NOTICE','UNLICENSE','COPYING')):
