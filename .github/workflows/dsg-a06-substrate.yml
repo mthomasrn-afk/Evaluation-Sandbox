@@ -1,0 +1,45 @@
+name: Bounded CPython runtime substrate witness
+on:
+  push:
+    branches: [evaluation/dsg-a06-substrate]
+    paths: ['.github/workflows/dsg-a06-substrate.yml']
+permissions:
+  contents: read
+jobs:
+  screen:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Scoped native execution and receipts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'dsg a06 py'
+          New-Item -ItemType Directory $root | Out-Null
+          Set-Location $root
+          $chunks = @(
+            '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'
+          )
+          [IO.File]::WriteAllBytes("$root/test-kit.zip", [Convert]::FromBase64String(($chunks -join '')))
+          if ((Get-FileHash "$root/test-kit.zip").Hash.ToLowerInvariant() -ne 'f65ff5410603b45bb7e6d5562ca9a1766e8abda6164773a03c9fca9ad866b96a') { throw 'Test kit identity mismatch' }
+          Expand-Archive -LiteralPath "$root/test-kit.zip" -DestinationPath $root
+          python -IBS "$root/w04.py"
+          $status = $LASTEXITCODE
+          if (Test-Path "$root/out") {
+            Get-ChildItem "$root/out" -File | Sort-Object Name | ForEach-Object {
+              $v = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+              for ($i = 0; $i -lt $v.Length; $i += 3000) {
+                Write-Output ("DSG6-PY " + $_.Name + " " + $i + " " + $v.Substring($i,[Math]::Min(3000,$v.Length-$i)))
+              }
+            }
+          }
+          if ($status -ne 0) { exit $status }
+          if ((Get-Content "$root/out/results.json" -Raw | ConvertFrom-Json).status -ne "PASS_SUBSTRATE_ONLY") { exit 1 }
