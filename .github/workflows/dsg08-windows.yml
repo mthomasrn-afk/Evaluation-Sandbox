@@ -1,0 +1,81 @@
+name: Windows runtime dependency witness
+on:
+  push:
+    branches: [evaluation/dsg08-windows]
+    paths: ['.github/workflows/dsg08-windows.yml']
+permissions:
+  contents: read
+jobs:
+  crt-resolution:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Verify CPU baseline, stage exact public interpreter and compare DLL resolution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          if (-not [Environment]::Is64BitOperatingSystem) { throw 'x64 Windows required' }
+          $root = Join-Path $env:RUNNER_TEMP 'dsg crt resolution witness'
+          New-Item -ItemType Directory -Path $root -ErrorAction Stop | Out-Null
+          $zip = Join-Path $root 'p.zip'
+          $url = 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.zip'
+          Invoke-WebRequest -Uri $url -OutFile $zip -TimeoutSec 75
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne '8649692de846c56a7189d6dae5c322ab20deb1b5908b6f39426b62a36f39415d') { throw 'CPython checksum mismatch' }
+          $bundled = Join-Path $root 'with supplied dlls'
+          $omitted = Join-Path $root 'omitted dlls in scratch copy'
+          Expand-Archive -LiteralPath $zip -DestinationPath $bundled
+          Expand-Archive -LiteralPath $zip -DestinationPath $omitted
+          foreach ($name in 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            $file = Join-Path $bundled $name
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "bundle missing expected $name" }
+            Write-Output ('BUNDLE_DIGEST ' + $name + ' ' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant())
+            Remove-Item -LiteralPath (Join-Path $omitted $name) -ErrorAction Stop
+            $hostFile = Join-Path (Join-Path $env:WINDIR 'System32') $name
+            if (Test-Path -LiteralPath $hostFile -PathType Leaf) {
+              Write-Output ('RUNNER_SYSTEM_DIGEST ' + $name + ' ' + (Get-FileHash -LiteralPath $hostFile -Algorithm SHA256).Hash.ToLowerInvariant())
+            }
+          }
+          $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
+          $env:PIP_NO_INDEX = '1'
+          $f = Join-Path $root 'probe.py'
+          @'
+          import ctypes as c, hashlib, json, pathlib, platform, sqlite3, ssl, sys
+          from ctypes import wintypes as w
+          k = c.WinDLL("kernel32", use_last_error=True)
+          h = k.GetModuleHandleW
+          h.argtypes = [w.LPCWSTR]
+          h.restype = w.HMODULE
+          name = k.GetModuleFileNameW
+          name.argtypes = [w.HMODULE, w.LPWSTR, w.DWORD]
+          name.restype = w.DWORD
+          def loaded(d):
+              handle = h(d)
+              if not handle:
+                  return None
+              buf = c.create_unicode_buffer(4096)
+              if not name(handle, buf, len(buf)):
+                  raise c.WinError(c.get_last_error())
+              path = pathlib.Path(buf.value).resolve()
+              return {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+          exe = pathlib.Path(sys.executable).resolve()
+          libs = {d: loaded(d) for d in ("python312.dll", "vcruntime140.dll", "vcruntime140_1.dll", "ucrtbase.dll", "sqlite3.dll", "libssl-3.dll", "libcrypto-3.dll")}
+          print(json.dumps({"mode": sys.argv[1], "architecture": platform.machine(), "version": sys.version, "interpreter": str(exe), "modules": libs, "sqlite": sqlite3.sqlite_version, "openssl": ssl.OPENSSL_VERSION}, sort_keys=True))
+          if platform.machine() != "AMD64" or not libs["vcruntime140.dll"]:
+              raise RuntimeError("unexpected runner architecture or missing runtime module trace")
+          if sys.argv[1] == "bundled" and pathlib.Path(libs["vcruntime140.dll"]["path"]).parent != exe.parent:
+              raise RuntimeError("app-local runtime was not used in bundled positive control")
+          if sys.argv[1] == "omitted" and pathlib.Path(libs["vcruntime140.dll"]["path"]).parent == exe.parent:
+              raise RuntimeError("unexpected app-local runtime in omission control")
+          '@ | Set-Content -LiteralPath $f -Encoding utf8
+          & (Join-Path $bundled 'python.exe') -I $f bundled
+          $p = $LASTEXITCODE
+          Write-Output ('BUNDLED_EXIT=' + $p)
+          if ($p -ne 0) { throw 'bundled positive control failed' }
+          & (Join-Path $omitted 'python.exe') -I $f omitted
+          $q = $LASTEXITCODE
+          Write-Output ('OMITTED_EXIT=' + $q)
+          if (($q -ne 0) -and ($q -ne -1073741515)) {
+            throw "unexpected omission control exit $q; do not infer runtime provenance"
+          }
