@@ -1,0 +1,196 @@
+name: Public source offline rebuild witnesses
+on:
+  push:
+    branches: [evaluation/sfu06-b01-r1l]
+    paths: ['.github/workflows/sfu06-b01-r1l.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        provider: [task, mise]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    steps:
+      - name: Check available runner toolchains and execute
+        shell: pwsh
+        env:
+          PROVIDER: ${{ matrix.provider }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($IsWindows) {
+            $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+            if (Test-Path $vswhere) {
+              $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+              if ($vs) {
+                Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+                Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=amd64 -host_arch=amd64'
+              }
+            }
+          }
+          $runner = @'
+          import os,sys,subprocess as sp, pathlib as p, json, hashlib, zipfile, io, shutil, time, re, collections, tarfile
+          arm=sys.argv[1]
+          ISWIN=os.name=='nt'
+          root=p.Path.cwd()
+          out=root/'evidence';out.mkdir()
+          src=root/'src'
+          pins={'task':('https://github.com/go-task/task.git','b5aef1c287a9be8038347a17646bdf4bc7185bce','3.54.0'),'mise':('https://github.com/jdx/mise.git','74b6b5fbcb361acb59705d3468a1f961f3444bac','2026.12.13')}
+          url,sha,version=pins[arm]
+          results=[]
+          def sha256(f):
+           with open(f,'rb') as h:return hashlib.file_digest(h,'sha256').hexdigest()
+          def write(n,obj): (out/(n+'.json')).write_text(json.dumps(obj,indent=2,sort_keys=True),encoding='utf-8')
+          def run(n,args,cwd=root,env=None,timeout=900):
+           start=time.monotonic()
+           with open(out/(n+'.stdout'),'wb') as stdout, open(out/(n+'.stderr'),'wb') as stderr:
+            try: rc=sp.run(list(map(str,args)),cwd=cwd,env=env,stdout=stdout,stderr=stderr,timeout=timeout).returncode
+            except (OSError,sp.TimeoutExpired) as e: stderr.write(str(e).encode());rc=None
+           rec=dict(name=n,args=list(map(str,args)),returncode=rc,seconds=round(time.monotonic()-start,3))
+           results.append(rec);write('receipts',results);print(n,rc,flush=True)
+           return rc
+          def evidence_text(n):return (out/(n+'.stdout')).read_text(encoding='utf-8',errors='replace').strip()
+          def require(ok,msg):
+           if not ok:raise RuntimeError(msg)
+          def size_tree(path, matches=lambda x: True): 
+           f=[x for x in path.rglob('*') if x.is_file() and matches(x)]
+           return {'files':len(f),'bytes':sum(x.stat().st_size for x in f)}
+          def archive_measure(path,label):
+           tmp=root/(label+'.tar.gz')
+           try:
+            with tarfile.open(tmp,'w:gz',compresslevel=3) as t:t.add(path,arcname=label,filter=lambda i:None if '/.git' in i.name and (i.name.endswith('/.git') or '/.git/' in i.name) else i)
+            return {'bytes':tmp.stat().st_size,'sha256':sha256(tmp)}
+           finally:tmp.unlink(missing_ok=True)
+          def notices(path):
+           found=[]
+           for x in path.rglob('*'):
+            if x.is_file() and re.match(r'(?i)^(license|licence|copying|notice|copyright|unlicense)(?:$|[_.-])',x.name):
+             b=x.read_bytes(); ss=b.decode('utf-8','replace')
+             kind=[]
+             for rx,tag in [(r'permission is hereby granted, free of charge','MIT-text'),(r'Apache License\s+Version 2\.0','Apache-2.0-text'),(r'Mozilla Public License','MPL-indicator'),(r'Permission to use, copy, modify, and/or distribute','ISC-indicator'),(r'Redistribution and use in source and binary forms','BSD-indicator'),(r'Unicode','Unicode-indicator'),(r'GENERAL PUBLIC LICENSE','GPL-indicator')]:
+              if re.search(rx,ss,re.I):kind.append(tag)
+             found.append({'path':x.relative_to(path).as_posix(),'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'text_indicators':kind,'copyright_lines':[l.strip()[:240] for l in ss.splitlines() if re.match(r'^\s*(?:[/#* -]*copyright\s|©)',l,re.I)][:10]})
+           return sorted(found,key=lambda r:r['path'])
+          def smoke(exe):
+           fixture=root/'fixture';fixture.mkdir()
+           fake=root/'isolated';fake.mkdir();e=dict(os.environ)
+           for k in ['HOME','USERPROFILE','XDG_CONFIG_HOME','XDG_CACHE_HOME','XDG_DATA_HOME','XDG_STATE_HOME']: e[k]=str(fake)
+           e.update(MISE_OFFLINE='true',MISE_AUTO_INSTALL='false',MISE_TASK_RUN_AUTO_INSTALL='false',MISE_SELF_UPDATE_AUTO='false',MISE_OTEL_ENABLED='false',MISE_OTEL_LOGS='false',MISE_YES='true',MISE_TRUSTED_CONFIG_PATHS=str(fixture),MISE_CONFIG_DIR=str(fake),MISE_DATA_DIR=str(fake/'data'),MISE_CACHE_DIR=str(fake/'cache'))
+           if arm=='task':
+            taskfile=fixture/'Taskfile.yml';taskfile.write_text("""version: '3'
+          tasks:
+            witness:
+              cmds:
+                - echo R1L_LOCAL_OK
+            missing:
+              cmds:
+                - r1l-nonexistent-local-tool-1e0399
+          """,encoding='utf-8')
+            base=[exe,'--offline','--taskfile',taskfile,'--remote-cache-dir',fake/'remote','--exit-code']; discovery=['--list-all','--json','--no-status']; positive=['witness']; negative=['missing']
+            remote=fixture/'Remote.yml';remote.write_text("version: '3'\nincludes:\n  remote: https://example.invalid/Taskfile.yml\n",encoding='utf-8')
+            rem=[exe,'--offline','--taskfile',remote,'--remote-cache-dir',fake/'remote','--list-all']
+           else:
+            f=fixture/'mise.toml'; f.write_text('[tasks.witness]\nrun = "echo R1L_LOCAL_OK"\n[tasks.missing]\nrun = "r1l-nonexistent-local-tool-1e0399"\n',encoding='utf-8')
+            base=[exe]; discovery=['tasks','ls','--json'];positive=['run','witness'];negative=['run','missing']
+            remote=fixture/'remote';remote.mkdir();(remote/'mise.toml').write_text('[tasks.remote]\nfile = "https://example.invalid/task.sh"\n',encoding='utf-8')
+            rem=[exe,'run','remote'];e['MISE_TRUSTED_CONFIG_PATHS']=str(fixture)
+           a=run('runtime_version',[exe,'--version'],cwd=fixture,env=e,timeout=45)
+           b=run('runtime_discovery',base+discovery,cwd=fixture,env=e,timeout=45)
+           c=run('runtime_local',base+positive,cwd=fixture,env=e,timeout=45)
+           d=run('runtime_missing',base+negative,cwd=fixture,env=e,timeout=45)
+           g=run('runtime_remote',rem,cwd=fixture if arm=='task' else remote,env=e,timeout=45)
+           write('runtime_checks',{'version_match':a==0 and version in evidence_text('runtime_version'),'discovery_ok':b==0 and 'witness' in evidence_text('runtime_discovery'),'local_oracle_ok':c==0 and evidence_text('runtime_local').splitlines()[-1:] == ['R1L_LOCAL_OK'],'missing_refusal':d not in (0,None),'remote_refusal':g not in (0,None),'network_boundary':'application configuration only; no OS-level denial or network trace','configuration':{k:v for k,v in e.items() if k.startswith('MISE_')}})
+          def main():
+           run('git_init',['git','init','-q',src])
+           run('checkout_config',['git','config','core.autocrlf','false'],src)
+           require(run('fetch',['git','fetch','--depth=1','--no-tags',url,sha],src)==0,'fetch')
+           require(run('checkout',['git','checkout','--detach','FETCH_HEAD'],src)==0,'checkout')
+           require(run('commit',['git','rev-parse','HEAD'],src)==0 and evidence_text('commit')==sha,'commit mismatch')
+           k=sp.check_output(['git','ls-files','-z'],cwd=src).decode().split('\0');k=[n for n in k if n and (src/n).is_file()]
+           summary={'source':{'files':len(k),'bytes':sum((src/n).stat().st_size for n in k)},'source_compressed':archive_measure(src,'source'),'sha':sha,'runner':{k:os.getenv(k) for k in ['RUNNER_OS','RUNNER_ARCH','ImageOS','ImageVersion','GITHUB_RUN_ID','GITHUB_JOB','GITHUB_SHA']}}
+           write('sizes',summary)
+           write('root_licenses',notices(src))
+           e=dict(os.environ)
+           ext='.exe' if ISWIN else ''
+           exe=root/(arm+ext);vendor=src/'vendor'
+           if arm=='task':
+            e.update(GOTOOLCHAIN='local',CGO_ENABLED='0',GOMODCACHE=str(root/'go-module-cache'),GOCACHE=str(root/'go-build-cache'),GOOS='windows' if ISWIN else 'linux',GOARCH='amd64')
+            require(run('toolchain',['go','version'],src,e)==0,'no supported Go')
+            v=re.search(r'go(\d+)\.(\d+)\.(\d+)',evidence_text('toolchain'));require(v and tuple(map(int,v.groups()))>=(1,26,4),'preprovisioned Go too old')
+            run('go_env',['go','env','-json','GOOS','GOARCH','GOVERSION','CGO_ENABLED','GOTOOLCHAIN','GOPROXY','GOSUMDB'],src,e)
+            for f in ('go.mod','go.sum'):shutil.copyfile(src/f,out/f)
+            run('module_graph',['go','mod','graph'],src,e,240)
+            require(run('vendor',['go','mod','vendor'],src,e,480)==0,'Go vendor')
+            shutil.copyfile(vendor/'modules.txt',out/'modules.txt')
+            e.update(GOPROXY='off',GOSUMDB='off',GOMODCACHE=str(root/'go-offline-empty'))
+            require(run('build',['go','build','-mod=vendor','-trimpath','-ldflags','-s -w','-o',exe,'./cmd/task'],src,e,720)==0,'Go build')
+            run('linked_modules',['go','version','-m',exe],src,e)
+            run('native_packages',['go','list','-mod=vendor','-deps','-json','./cmd/task'],src,e)
+            (vendor/'modules.txt').rename(vendor/'modules.txt.hold')
+            try:run('missing_vendor_control',['go','list','-mod=vendor','-deps','./cmd/task'],src,e,30)
+            finally:(vendor/'modules.txt.hold').rename(vendor/'modules.txt')
+           else:
+            target='x86_64-pc-windows-msvc' if ISWIN else 'x86_64-unknown-linux-gnu'
+            for name,args in [('rustc',['rustc','-vV']),('cargo',['cargo','-V']),('rust_toolchain',['rustup','show']),('compiler',['where' if ISWIN else 'which','cl' if ISWIN else 'cc'])]:run(name,args,src,e,45)
+            rust=re.search(r'release: (\d+)\.(\d+)',evidence_text('rustc'));require(rust and tuple(map(int,rust.groups()))>=(1,97),'preprovisioned Rust <1.97')
+            run('sdk',['cl' if ISWIN else 'cc','/Bv' if ISWIN else '--version'],src,e,45)
+            for f in ('Cargo.toml','Cargo.lock'):shutil.copyfile(src/f,out/f)
+            acq=root/'cargo-acquire';offline=root/'cargo-offline';offline.mkdir()
+            e.update(CARGO_HOME=str(acq),CARGO_TARGET_DIR=str(root/'cargo-target'))
+            require(run('vendor',['cargo','vendor','--locked','--versioned-dirs',vendor],src,e,600)==0,'Cargo vendor')
+            config=evidence_text('vendor')
+            require('[source.' in config,'cargo vendor source configuration absent')
+            (offline/'config.toml').write_text(config+'\n',encoding='utf-8')
+            e.update(CARGO_HOME=str(offline),CARGO_NET_OFFLINE='true')
+            run('native_dependencies',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,120)
+            normal=['cargo','tree','--frozen','--target',target,'-p','mise','-e','normal,build','--prefix','none','--format','{p}']
+            reduced=['--no-default-features','--features','native-tls,vfox/vendored-lua']
+            run('normal_tree',normal,src,e,120);run('reduced_tree',normal+reduced,src,e,120)
+            if ISWIN:
+             build=shutil.which('cargo')
+            args=['cargo','build','--release','--frozen','--target',target,'-p','mise','--bin','mise','--message-format=json']
+            if run('build',args,src,e,1600)==0:
+             exe=p.Path(e['CARGO_TARGET_DIR'])/target/'release'/('mise'+ext)
+            else:exe=None
+            if exe and exe.is_file():
+             smoke(exe)
+             summary['runtime_default']=binary_stats(exe)
+             if run('reduced_build',args+reduced,src,e,900)==0:
+              summary['runtime_reduced']=binary_stats(exe)
+              run('runtime_reduced_version',[exe,'--version'],src,e,45)
+            held=offline/'config.hold'; (offline/'config.toml').rename(held)
+            try:run('missing_vendor_control',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,45)
+            finally:held.rename(offline/'config.toml')
+           if vendor.exists():
+            findings=notices(vendor);write('vendor_licenses',findings)
+            summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
+           if arm=='task' and exe.is_file():
+            smoke(exe);summary['runtime_default']=binary_stats(exe)
+           if exe and exe.is_file():
+            if not ISWIN:run('native_libraries',['ldd',exe],src,e,45)
+            else:run('native_libraries',['dumpbin','/dependents',exe],src,e,45)
+           write('sizes',summary)
+          def binary_stats(exe):
+           b=io.BytesIO()
+           with zipfile.ZipFile(b,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as f:f.write(exe,exe.name)
+           return {'installed_bytes':exe.stat().st_size,'sha256':sha256(exe),'binary_only_zip_bytes':b.tell()}
+          try: main()
+          except Exception as ex:
+           write('blocker',{'type':type(ex).__name__,'reason':str(ex)})
+           print(str(ex),file=sys.stderr)
+           sys.exit(1)
+          '@
+          [IO.File]::WriteAllText((Join-Path $PWD 'runner.py'), $runner, [Text.UTF8Encoding]::new($false))
+          python runner.py $env:PROVIDER
+          exit $LASTEXITCODE
+      - name: Retain public synthetic observations only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: observations-${{ matrix.provider }}-${{ matrix.os }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 2
