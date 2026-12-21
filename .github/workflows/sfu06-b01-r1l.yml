@@ -163,24 +163,21 @@ jobs:
             run('native_dependencies',['cargo','metadata','--frozen','--filter-platform',target,'--format-version','1'],src,e,120)
             summary['vendor']=size_tree(vendor)
             summary['compliance_reference']='reuse exact commit and vendor scope from R2 run 50699712364'
-            summary['optimization_profile']='Cargo release profile with CARGO_PROFILE_RELEASE_OPT_LEVEL=0, no source edits; not upstream byte reproduction'
+            summary['optimization_profile']='Cargo release profile with CARGO_PROFILE_RELEASE_OPT_LEVEL=0, no source edits; omit optional self_update; not upstream byte reproduction'
             write('sizes',summary)
             tracked=src/'vendor'/'aqua-registry'
             require((tracked/'registry.yml').is_file(),'pinned Aqua registry missing')
             write('embedded_aqua_license',notices(tracked))
-            if ISWIN:
-             build=shutil.which('cargo')
-            args=['cargo','build','--release','--frozen','--target',target,'-p','mise','--bin','mise','--message-format=json']
+            args=['cargo','build','--release','--frozen','--target',target,'-p','mise','--bin','mise','--message-format=json','--no-default-features','--features','native-tls,vfox/vendored-lua']
             if run('build',args,src,e,2400)==0:
              exe=p.Path(e['CARGO_TARGET_DIR'])/target/'release'/('mise'+ext)
-            else:exe=None
-            if exe and exe.is_file():
+             require(exe.is_file(),'rebuilt executable not present after successful compiler exit')
+             summary['runtime_reduced']=binary_stats(exe)
+             write('sizes',summary)
              smoke(exe)
-             summary['runtime_default']=binary_stats(exe)
-             if run('reduced_build',args+reduced,src,e,900)==0:
-              summary['runtime_reduced']=binary_stats(exe)
-              run('runtime_reduced_version',[exe,'--version'],src,e,45)
-            if not exe:smoke_pinned_upstream(ext)
+            else:
+             exe=None
+             smoke_pinned_upstream(ext)
            if vendor.exists() and 'vendor' not in summary:
             findings=notices(vendor);write('vendor_licenses',findings)
             summary['vendor']=size_tree(vendor);summary['vendor_compressed']=archive_measure(vendor,'vendor');summary['notice_count']=len(findings);summary['notice_bytes']=sum(x['bytes'] for x in findings)
