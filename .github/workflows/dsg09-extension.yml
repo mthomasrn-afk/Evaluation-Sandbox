@@ -66,7 +66,7 @@ jobs:
           $libsrc=Join-Path $local 'libcst-source.tar.gz'
           & curl.exe -fsSL --retry 3 https://codeload.github.com/Instagram/LibCST/tar.gz/d4a31cd559b6720e846856739525a8a9cc2b929f -o $libsrc
           if ($LASTEXITCODE -ne 0 -or (Get-FileHash $libsrc).Hash -ine '2a059d4ca85ffa68c19c6daf04f76efb9db487c3c2fcb584fda944f0832ffd04') { throw 'LibCST source pin mismatch' }
-          & $tar -xzf $libsrc -C $sources --strip-components=1 libcst-d4a31cd559b6720e846856739525a8a9cc2b929f/libcst
+          & $tar -xzf $libsrc -C $sources --strip-components=1 LibCST-d4a31cd559b6720e846856739525a8a9cc2b929f/libcst
           if ($LASTEXITCODE -ne 0) { throw 'LibCST source extraction failed' }
           $binary=Join-Path $env:RUNNER_TEMP 'exact-witness/native.cp314-mingw_x86_64_ucrt_gnu.pyd'
           $pHash=(Get-FileHash $binary).Hash.ToLowerInvariant()
