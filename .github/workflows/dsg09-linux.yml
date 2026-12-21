@@ -45,4 +45,4 @@ jobs:
           "$PY" -IB witness.py --stage
           export HOST_NET_NAMESPACE="$(readlink /proc/self/ns/net)"
           export A09_REQUIRE_NETNS=1
-          sudo -n unshare --net -- sudo -n --preserve-env=HOST_NET_NAMESPACE,A09_REQUIRE_NETNS,GITHUB_RUN_ID,GITHUB_SHA -u "$(id -un)" "$PY" -IB witness.py --test
+          sudo -n unshare --net -- sudo -n -u "$(id -un)" /usr/bin/env "HOST_NET_NAMESPACE=$HOST_NET_NAMESPACE" A09_REQUIRE_NETNS=1 "GITHUB_RUN_ID=$GITHUB_RUN_ID" "GITHUB_SHA=$GITHUB_SHA" "$PY" -IB witness.py --test
