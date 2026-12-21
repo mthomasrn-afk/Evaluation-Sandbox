@@ -1,0 +1,87 @@
+name: Native GNU Windows CPython extension witness
+on:
+  push:
+    branches: [evaluation/dsg09-extensions]
+    paths: ['.github/workflows/dsg09-extension.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e
+        with:
+          msystem: UCRT64
+          update: true
+          cache: false
+          install: >-
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-pydantic-core
+            mingw-w64-ucrt-x86_64-python-yaml
+            mingw-w64-ucrt-x86_64-python-markupsafe
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-gcc
+            curl
+      - name: Test actual ABI and compile LibCST from pinned public source
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          pacman -Q > msys2-pins.txt
+          cat msys2-pins.txt
+          rustc -vV
+          cargo -V
+          python - <<'PY'
+          import sys,sysconfig,os,json
+          import yaml,markupsafe,pydantic_core
+          from pydantic_core import _pydantic_core
+          from markupsafe import _speedups
+          from yaml import _yaml
+          assert sys.version_info[:3]==(3,14,11), sys.version
+          assert pydantic_core.__version__=='2.50.5'
+          assert yaml.__version__=='6.0.5'
+          assert markupsafe.escape('<x>')=='&lt;x&gt;'
+          assert yaml.load('x: 7',Loader=yaml.CSafeLoader)=={'x':7}
+          assert pydantic_core.SchemaValidator({'type':'int'}).validate_python('7')==7
+          abi=sysconfig.get_config_var('EXT_SUFFIX')
+          paths=[os.path.abspath(mod.__file__) for mod in (_pydantic_core,_yaml,_speedups)]
+          assert all(p.endswith(abi) for p in paths),(abi,paths)
+          print('EXACT_GNU_EXTENSIONS',json.dumps(dict(abi=abi,paths=paths)),flush=True)
+          PY
+          curl -fsSL --retry 3 https://codeload.github.com/Instagram/LibCST/tar.gz/d4a31cd559b6720e846856739525a8a9cc2b929f -o libcst-source.tar.gz
+          echo '2a059d4ca85ffa68c19c6daf04f76efb9db487c3c2fcb584fda944f0832ffd04  libcst-source.tar.gz' | sha256sum -c
+          tar -xzf libcst-source.tar.gz --strip-components=1
+          echo 'ef183d49067c4b3f0c8f950c5f2eee55582fec0de40ba49637d0d9ee54b51793  native/Cargo.lock' | sha256sum -c
+          export PYO3_PYTHON="$(cygpath -am "$(command -v python)")"
+          export CARGO_HOME="$(cygpath -am "$PWD/cargo-home")"
+          mkdir -p "$CARGO_HOME"
+          cargo vendor --locked --versioned-dirs --manifest-path native/Cargo.toml vendor > "$CARGO_HOME/config.toml"
+          export CARGO_NET_OFFLINE=true
+          export RUSTFLAGS="--remap-path-prefix=$(cygpath -am "$PWD")=dsg09-extension-source"
+          cargo rustc --offline --locked --manifest-path native/libcst/Cargo.toml --lib --release -- --crate-type cdylib
+          native_name="native$(python -c "import sysconfig;print(sysconfig.get_config_var('EXT_SUFFIX'))")"
+          cp native/target/release/libcst_native.dll "libcst/$native_name"
+          sha256sum "libcst/$native_name"
+          objdump -p "libcst/$native_name" | grep 'DLL Name'
+          if objdump -p "libcst/$native_name" | grep -Eiq 'DLL Name: (vcruntime[[:alnum:]_]+[.]dll|python3[0-9]+[.]dll)'; then
+            printf 'Unexpected incompatible DLL request\n' >&2; exit 1
+          fi
+          python - <<'PY'
+          import hashlib,pathlib,re,sysconfig
+          import libcst as cst
+          from libcst import native
+          path=pathlib.Path(native.__file__)
+          assert path.name.endswith(sysconfig.get_config_var('EXT_SUFFIX'))
+          source='number = 7  # preserve\n'
+          class Edit(cst.CSTTransformer):
+              def leave_Integer(self, original_node, updated_node):
+                  return updated_node.with_changes(value='8')
+          for _ in range(2):
+              assert cst.parse_module(source).visit(Edit()).code=='number = 8  # preserve\n'
+          try: cst.parse_module('name = )\n')
+          except cst.ParserSyntaxError: pass
+          else: raise AssertionError('invalid syntax accepted')
+          print('PASS_DSG09_WINDOWS_GNU_LIBCST',hashlib.sha256(path.read_bytes()).hexdigest(),flush=True)
+          PY
