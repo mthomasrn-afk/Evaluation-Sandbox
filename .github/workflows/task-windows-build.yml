@@ -1,0 +1,99 @@
+name: Native Windows source correspondence
+on:
+  push:
+    branches: [evaluation/task-windows-build]
+    paths: ['.github/workflows/task-windows-build.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - name: Verify, build and seal artifact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $r = Join-Path $env:RUNNER_TEMP 'task-native'
+          New-Item -ItemType Directory -Path $r, "$r/out", "$r/cache", "$r/sealed", "$r/mod", "$r/empty" | Out-Null
+          $archive = "$r/go.zip"
+          curl.exe -fsSL --retry 2 'https://dl.google.com/go/go1.26.12.windows-amd64.zip' -o $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '9c7ccefaccc9865cc5493fb02f6eddc053d45acbc6e86f30ab6c400613d7fcf4') {throw 'Go toolchain SHA-256 mismatch'}
+          Expand-Archive -LiteralPath $archive -DestinationPath "$r/tool"
+          $go = "$r/tool/go/bin/go.exe"
+          git init -q "$r/src"
+          Set-Location "$r/src"
+          git config core.autocrlf false
+          git fetch -q --depth=1 --no-tags 'https://github.com/go-task/task.git' 'b5aef1c287a9be8038347a17646bdf4bc7185bce'
+          git checkout --detach -q FETCH_HEAD
+          if ((git rev-parse HEAD) -ne 'b5aef1c287a9be8038347a17646bdf4bc7185bce') {throw 'Task checkout mismatch'}
+          $env:GOENV = 'off'; $env:GOWORK = 'off'; $env:GOTOOLCHAIN = 'local'; $env:CGO_ENABLED = '0'
+          $env:GOARCH = 'amd64'; $env:GOAMD64 = 'v1'; $env:GOFLAGS = ''; $env:GOOS = 'windows'
+          $env:GOCACHE = "$r/cache"; $env:GOMODCACHE = "$r/mod"; $env:GOPROXY = 'https://proxy.golang.org'
+          & $go mod vendor
+          $vpy = @'
+          import hashlib as h
+          from pathlib import Path
+          root=Path('vendor')
+          rows=sorted((p.relative_to(root).as_posix(),h.sha256(p.read_bytes()).hexdigest()) for p in root.rglob('*') if p.is_file())
+          value=h.sha256(''.join(f'{d}  {n}
+' for n,d in rows).encode()).hexdigest()
+          if len(rows)!=4531 or value!='5775140f30fa75d34aac08489dafcac3812aaeaa7d683ed3520bd0ea224764e4': raise SystemExit('vendor content mismatch: '+value)
+          print('vendor_count='+str(len(rows)), 'vendor_digest='+value)
+          '@
+          $vpy | python -
+          $excluded = @'
+          ["website/.vitepress/theme/icons/danger.svg","website/.vitepress/theme/icons/info.svg","website/.vitepress/theme/icons/install/alpinelinux.svg","website/.vitepress/theme/icons/install/archlinux.svg","website/.vitepress/theme/icons/install/chocolatey.svg","website/.vitepress/theme/icons/install/fedora.svg","website/.vitepress/theme/icons/install/freebsd.svg","website/.vitepress/theme/icons/install/homebrew.svg","website/.vitepress/theme/icons/install/mise.svg","website/.vitepress/theme/icons/install/nixos.svg","website/.vitepress/theme/icons/install/npm.svg","website/.vitepress/theme/icons/install/package.svg","website/.vitepress/theme/icons/install/python.svg","website/.vitepress/theme/icons/install/snapcraft.svg","website/.vitepress/theme/icons/task.svg","website/.vitepress/theme/icons/tip.svg","website/.vitepress/theme/icons/warning.svg","website/src/public/favicon.ico","website/src/public/img/cloudsmith.svg","website/src/public/img/config-namespace-change.png","website/src/public/img/config-namespace-diff.png","website/src/public/img/devowl.io.svg","website/src/public/img/flag-brazil.svg","website/src/public/img/flag-france.svg","website/src/public/img/flag-wales.svg","website/src/public/img/goodx.svg","website/src/public/img/jetbrains-dark.svg","website/src/public/img/jetbrains-mono.svg","website/src/public/img/jetbrains.svg","website/src/public/img/logo.png","website/src/public/img/logo.svg","website/src/public/img/logo_mono.svg","website/src/public/img/magic.png","website/src/public/img/og_image.png","website/src/public/img/pix.png","vendor/github.com/alecthomas/chroma/v2/chroma.jpg"]
+          '@ | ConvertFrom-Json
+          foreach ($item in $excluded) { Remove-Item -LiteralPath $item }
+          $env:GOPROXY = 'off'; $env:GOSUMDB = 'off'; $env:GOMODCACHE = "$r/empty"
+          $timer = [Diagnostics.Stopwatch]::StartNew()
+          & $go build -mod=vendor -trimpath -ldflags '-s -w' -o "$r/out/task.exe" ./cmd/task
+          $timer.Stop()
+          $bytes = (Get-Item -LiteralPath "$r/out/task.exe").Length
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$r/out/task.exe").Hash.ToLowerInvariant()
+          $info = & $go version -m "$r/out/task.exe"
+          $match = ($bytes -eq 54764032 -and $hash -eq '3ff7dcd759e440272e0ea98e6bdfb878a814655484ee599a69d6f6eac52eb622')
+          $witness = $null
+          if (!$match) {
+            @'
+          version: '3'
+          tasks:
+            hello:
+              cmds:
+                - echo R1L_LOCAL_OK
+          '@ | Set-Content -LiteralPath "$r/local.yml" -Encoding utf8
+            $ver = & "$r/out/task.exe" --version
+            $value = & "$r/out/task.exe" --silent --offline --taskfile "$r/local.yml" --remote-cache-dir "$r/remote-cache" hello
+            if ($ver.Trim() -ne '3.54.0' -or $value.Trim() -ne 'R1L_LOCAL_OK') {throw 'Native identity witness mismatch'}
+            $witness = @{version=$ver; local_stdout=$value; exit=0}
+          }
+          @{bytes=$bytes; sha256=$hash; prior_identity_exact=$match; seconds=$timer.Elapsed.TotalSeconds; toolchain=(& $go version); version_info=$info; vendor_digest='5775140f30fa75d34aac08489dafcac3812aaeaa7d683ed3520bd0ea224764e4'; vendor_files=4531; removed_art_count=$excluded.Count; go_build_exit=0; smoke=$witness; runner=$env:RUNNER_OS; runner_arch=$env:RUNNER_ARCH; image=$env:ImageVersion; run_id=$env:GITHUB_RUN_ID } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 -LiteralPath "$r/sealed/receipt.json"
+          Compress-Archive -LiteralPath "$r/out/task.exe" -DestinationPath "$r/binary.zip"
+          $plain = [IO.File]::ReadAllBytes("$r/binary.zip")
+          $key = [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
+          $nonce = [Security.Cryptography.RandomNumberGenerator]::GetBytes(12)
+          $cipher = [byte[]]::new($plain.Length); $tag = [byte[]]::new(16)
+          $aes = [Security.Cryptography.AesGcm]::new($key,16)
+          $aes.Encrypt($nonce,$plain,$cipher,$tag,$null)
+          $aes.Dispose()
+          $params = [Security.Cryptography.RSAParameters]::new()
+          $params.Modulus = [Convert]::FromBase64String('si39AxYp0sRSEZT9o5siDfcgW2nwEpUU1Qur9bvFL26YSyEOT+kRiuNlK69ZrXyopG8nZEZxh5dWB+R/8VY/IsKXKOR8hSRJ+VuPEB023QLWEqO9d2aVHMn6lr2JVTfa4rc73zfv7uL3d+3viytFqxxVFxLWSDtiWDEkAyklin/UHHLOKBGlI4aUzRPMIyDg/xCL2c1BxUJ6bEQfdjDYfKSnsh0rzBMBGIY6Hg8h58skYjlg9qJGbiDfKfTmfqdozrAoWauJvQUWzbaZ1M5yU6Zk5plEyNUCSg4VzS6pwK4Ykrm/Yv9PRsClQIyEr3npDUOIe57lNtgrcPEiHdpr8BGby7UAihre39rByJDnXJpGmgS0Ahejgtv1XQCeGqZOYakbF16hrY45KU5t4cjtR7GmS2H5pIU6ctJLppw1X7P45upSAGHEGL6A7+uiDGrXLTrd0r5NdbPrYzaaQ/WtKZMm12vZgHo4XSw6NulVhky4SQwb/DJjomcq8cHRBhhz')
+          $params.Exponent = [Convert]::FromBase64String('AQAB')
+          $rsa = [Security.Cryptography.RSA]::Create()
+          $rsa.ImportParameters($params)
+          $enc = $rsa.Encrypt($key,[Security.Cryptography.RSAEncryptionPadding]::OaepSHA256)
+          $rsa.Dispose()
+          [IO.File]::WriteAllBytes("$r/sealed/transport.enc", [byte[]]($enc + $nonce + $tag + $cipher))
+          Remove-Item -LiteralPath "$r/binary.zip", "$r/out/task.exe"
+      - name: Return encrypted bytes and build receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: task-windows-encrypted-readback
+          path: |
+            ${{ runner.temp }}/task-native/sealed/receipt.json
+            ${{ runner.temp }}/task-native/sealed/transport.enc
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
