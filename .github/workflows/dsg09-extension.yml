@@ -49,6 +49,18 @@ jobs:
           paths=[os.path.abspath(mod.__file__) for mod in (_pydantic_core,_yaml,_speedups)]
           assert all(p.endswith(abi) for p in paths),(abi,paths)
           print('EXACT_GNU_EXTENSIONS',json.dumps(dict(abi=abi,paths=paths)),flush=True)
+          import ctypes, hashlib, pathlib
+          g=ctypes.WinDLL('kernel32',use_last_error=True).GetModuleFileNameW
+          g.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_uint]
+          g.restype=ctypes.c_uint
+          seen={}
+          for name,handle in [('exe',None),('python_dll',sys.dllhandle),('libyaml_dll',ctypes.WinDLL('libyaml.dll')._handle)]:
+              b=ctypes.create_unicode_buffer(32767)
+              assert g(handle,b,len(b)),name
+              t=pathlib.Path(b.value);seen[name]={'filename':t.name,'path':str(t),'sha256':hashlib.sha256(t.read_bytes()).hexdigest()}
+          for fn in paths:
+              t=pathlib.Path(fn);seen[t.name]={'filename':t.name,'path':str(t),'sha256':hashlib.sha256(t.read_bytes()).hexdigest()}
+          print('EXACT_GNU_NATIVE_FILE_IDENTITIES',json.dumps(seen,sort_keys=True),flush=True)
           PY
           curl -fsSL --retry 3 https://codeload.github.com/Instagram/LibCST/tar.gz/d4a31cd559b6720e846856739525a8a9cc2b929f -o libcst-source.tar.gz
           echo '2a059d4ca85ffa68c19c6daf04f76efb9db487c3c2fcb584fda944f0832ffd04  libcst-source.tar.gz' | sha256sum -c
@@ -99,3 +111,8 @@ jobs:
           export DSG_LIBCST_SOURCE="$(cygpath -am "$PWD")"
           cd witness
           python fixture.py --test
+          cd ..
+          export CARGO_TARGET_DIR="$(cygpath -am "$PWD/repeat-clean-target")"
+          cargo rustc --offline --locked --manifest-path native/libcst/Cargo.toml --lib --release -- --crate-type cdylib -C "link-arg=$(cygpath -am /ucrt64/lib/libpython3.14.dll.a)" -C link-arg=-Wl,--no-insert-timestamp
+          sha256sum "$CARGO_TARGET_DIR/release/libcst_native.dll"
+          if cmp -s "libcst/$native_name" "$CARGO_TARGET_DIR/release/libcst_native.dll"; then echo PASS_DSG09_WINDOWS_TWO_INDEPENDENT_COMPILATIONS_BYTE_IDENTICAL; else echo ADVERSE_DSG09_WINDOWS_TWO_INDEPENDENT_COMPILATIONS_DIFFER; fi
