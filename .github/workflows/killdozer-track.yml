@@ -1,0 +1,30 @@
+name: Killdozer track geometry (bounded)
+on:
+  workflow_dispatch:
+  push:
+    branches: [eval/killdozer-track-geometry]
+    paths:
+      - 'evaluations/killdozer/**'
+      - '.github/workflows/killdozer-track.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse MPD; check coordinates and poses
+        shell: bash
+        run: |
+          python3 evaluations/killdozer/track_audit.py evaluations/killdozer/phase3.mpd --report track-audit.json
+      - name: Publish bounded summary
+        if: always()
+        shell: bash
+        run: |
+          if test -f track-audit.json; then
+            echo '### Killdozer candidate: not mechanically qualified' >> "$GITHUB_STEP_SUMMARY"
+            cat track-audit.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Input missing or audit failed. No geometry qualification.' >> "$GITHUB_STEP_SUMMARY"
+          fi
