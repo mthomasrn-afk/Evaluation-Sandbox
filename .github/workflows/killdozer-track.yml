@@ -30,7 +30,7 @@ jobs:
                       pathlib.Path("evaluations/killdozer/phase3.mpd").write_bytes(data)
                       print("Verified exact model SHA256:",expected)
                       break
-              except (ValueError,OSError,EOFError):
+              except (ValueError,OSError,EOFError,Exception):
                   pass
           else:
               raise SystemExit("MODEL_DIGEST_MISMATCH: do not analyze unverified bytes")
