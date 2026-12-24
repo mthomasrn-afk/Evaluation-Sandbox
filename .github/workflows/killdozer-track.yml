@@ -14,7 +14,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Parse MPD; check coordinates and poses
+      - name: Decode reviewed public-safe Phase 3 fixture
+        shell: bash
+        run: |
+          base64 -d evaluations/killdozer/phase3.mpd.gz.b64 | gzip -d > evaluations/killdozer/phase3.mpd
+      - name: Parse MPD and check centers and poses
         shell: bash
         run: |
           python3 evaluations/killdozer/track_audit.py evaluations/killdozer/phase3.mpd --report track-audit.json
@@ -23,8 +27,8 @@ jobs:
         shell: bash
         run: |
           if test -f track-audit.json; then
-            echo '### Killdozer candidate: not mechanically qualified' >> "$GITHUB_STEP_SUMMARY"
+            echo '### Killdozer Phase 3: unqualified geometry candidate' >> "$GITHUB_STEP_SUMMARY"
             cat track-audit.json >> "$GITHUB_STEP_SUMMARY"
           else
-            echo 'Input missing or audit failed. No geometry qualification.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Audit failed; no geometry qualification.' >> "$GITHUB_STEP_SUMMARY"
           fi
