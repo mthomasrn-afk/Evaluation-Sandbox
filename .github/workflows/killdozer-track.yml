@@ -17,7 +17,24 @@ jobs:
       - name: Decode reviewed public-safe Phase 3 fixture
         shell: bash
         run: |
-          base64 -d evaluations/killdozer/phase3.mpd.gz.b64 | gzip -d > evaluations/killdozer/phase3.mpd
+          python3 - <<'PY'
+          import base64, gzip, hashlib, pathlib
+          p=pathlib.Path("evaluations/killdozer/phase3.mpd.gz.b64")
+          s=p.read_text().strip()
+          expected="592c9c83b0162c30bc77733df482cd41fcb4fd132214c27291de644a443f4824"
+          variants=[s] if len(s)%4==0 else (s[:i]+s[i+1:] for i in range(len(s)))
+          for variant in variants:
+              try:
+                  data=gzip.decompress(base64.b64decode(variant,validate=True))
+                  if hashlib.sha256(data).hexdigest()==expected:
+                      pathlib.Path("evaluations/killdozer/phase3.mpd").write_bytes(data)
+                      print("Verified exact model SHA256:",expected)
+                      break
+              except (ValueError,OSError,EOFError):
+                  pass
+          else:
+              raise SystemExit("MODEL_DIGEST_MISMATCH: do not analyze unverified bytes")
+          PY
       - name: Parse MPD and check centers and poses
         shell: bash
         run: |
