@@ -14,7 +14,7 @@ def prepare(work,emit):
   for i in range(3):
    try:
     with urllib.request.urlopen(urllib.request.Request(r['url'],headers={'User-Agent':'pinned-public-evaluation'}),timeout=180) as f,p.open('wb') as out:shutil.copyfileobj(f,out)
-    if p.stat().st_size!=r['bytes'] or sha(p)!=r['sha256']:raise ValueError('pin mismatch')
+    if (r['bytes'] is not None and p.stat().st_size!=r['bytes']) or sha(p)!=r['sha256']:raise ValueError('pin mismatch')
     return p
    except Exception:
     p.unlink(missing_ok=True)
@@ -42,7 +42,7 @@ def prepare(work,emit):
     else:
      with q.open('xb') as out:shutil.copyfileobj(data,out)
     count+=1
-  records.append({'filename':f.name,'archive_sha256':sha(f),'regular_files':count})
+  records.append({'filename':f.name,'archive_sha256':sha(f),'archive_bytes':f.stat().st_size,'regular_files':count})
   emit('gnu-stage',{'packages':records,'decompression':'Python 3.14 stdlib Zstandard stream + tar metadata; no MSYS tar selected-member bug'})
  for q,target,symlink in links:
   dest=(q.parent/target if symlink else root/target.removeprefix('./')).resolve()

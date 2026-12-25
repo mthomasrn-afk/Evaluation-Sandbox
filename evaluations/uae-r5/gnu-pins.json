@@ -232,5 +232,14 @@
     "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r777.g38da246f8-2-any.pkg.tar.zst",
     "sha256": "69f8c86b48ef19de90537423be321ce315bb0342213532b448330a48d1408f79",
     "bytes": 56022
+  },
+  {
+    "filename": "mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst",
+    "url": "https://mirror.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst",
+    "sha256": "e774c85139c004ce9b4085474d6b3450526c718d2e8c555a87e47adc11f376b1",
+    "bytes": null,
+    "provenance": "https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-libxml2",
+    "source": "https://mirror.msys2.org/mingw/sources/mingw-w64-libxml2-2.15.4-3.src.tar.zst",
+    "scope": "actual libLLVM-23.dll missing direct import; build host only, not candidate runtime unless observed"
   }
 ]
