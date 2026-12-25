@@ -1,0 +1,21 @@
+name: Native pinned acquisition witness
+on:
+  push:
+    branches: [eval/uae-mise-acquisition]
+    paths: ['.github/workflows/uae-mise-acquisition.yml','eval/uae-mise-acquisition/**']
+permissions:
+  contents: read
+jobs:
+  acquisition:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify native acquisition without executing acquired tools
+        run: python eval/uae-mise-acquisition/witness.py

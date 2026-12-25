@@ -1,0 +1,16 @@
+# A native HTTP acquisition profile; the version labels this frozen snapshot.
+[tools."http:reference"]
+version = "1.0.0"
+strip_components = 0
+[tools."http:reference".platforms.windows-x64]
+url = "https://github.com/x64dbg/x64dbg/releases/download/2026.05.27/snapshot_2026-05-27_12-11.zip"
+checksum = "sha256:d41966dfc5b435a372798245300ca0ab7bb8e48bdbf48512c6fb20fcca427697"
+size = 31526833
+format = "zip"
+bin_path = "release/x64"
+[tools."http:reference".platforms.linux-x64]
+url = "https://github.com/go-task/task/releases/download/v3.54.0/task_linux_amd64.tar.gz"
+checksum = "sha256:680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb"
+size = 16571251
+format = "tar.gz"
+bin_path = "."
