@@ -125,10 +125,13 @@ def derivative():
  e=clean_env();e.update(CARGO_HOME=str(OFFLINE),CARGO_NET_OFFLINE='true',RUSTUP_TOOLCHAIN='1.100.1',HTTP_PROXY='http://127.0.0.1:9',HTTPS_PROXY='http://127.0.0.1:9',ALL_PROXY='http://127.0.0.1:9')
  probe=['sudo','-n','unshare','--net','--setuid',str(os.getuid()),'--setgid',str(os.getgid()),'--']
  req(sp.run(probe+[sys.executable,'-c',"import os,socket;assert os.getuid()!=0 and len(socket.if_nameindex())==1"],capture_output=True,timeout=20).returncode==0,'actual network namespace unavailable')
+ prefix=probe+['/usr/bin/env','-i']+[k+'='+v for k,v in sorted(e.items())]
  original=tomllib.loads((SRC/'Cargo.lock').read_text())['package'];base={x['name']+'-'+x['version']:x for x in original};res=[]
  for i,target in enumerate(['x86_64-unknown-linux-gnu','x86_64-pc-windows-msvc','x86_64-pc-windows-gnu']):
   args=['cargo','metadata','--format-version','1','--no-default-features','--features',FEATURES,'--filter-platform',target,'--offline' if i==0 else '--frozen']
-  rc,o,err=run('recipient-metadata-'+str(i),args,SRC,e,timeout=90,prefix=probe)
+  rc,o,err=run('recipient-metadata-'+str(i),args,SRC,e,timeout=90,prefix=prefix)
+  if rc != 0:
+   err_text=err.read_text(errors='replace');print('metadata_error_categories',re.findall(r'(?m)^error: ([^\n]{1,200})',err_text)[:2],flush=True)
   req(rc==0,'recipient patch metadata failed')
   data=json.loads(o.read_text());pkgs=data['packages'];resolved={a['id'] for a in data['resolve']['nodes']}
   res.append({'target':target,'resolved':[{'key':a['name']+'-'+a['version'],'source_kind':'path' if a['source'] is None else 'registry','declared_license':a.get('license')} for a in pkgs if a['id'] in resolved],'package_count':len(pkgs)})

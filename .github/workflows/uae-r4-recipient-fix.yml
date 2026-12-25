@@ -1,0 +1,28 @@
+name: R4 exact projected source offline resolver witness
+on:
+  push:
+    branches: [evaluation/uae-r4-recipient-fix]
+    paths: ['evaluations/uae-r4/recipient.py','.github/workflows/uae-r4-recipient-fix.yml']
+permissions:
+  contents: read
+jobs:
+  metadata:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Use same retained maintenance compiler
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Recipient projected local patches and offline metadata only
+        run: python3 -B evaluations/uae-r4/recipient.py
+      - name: Return digest and target graph receipts only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r4-recipient
+          path: r4-recipient-evidence/
+          retention-days: 2
+          if-no-files-found: warn
