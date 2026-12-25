@@ -1,8 +1,8 @@
-name: Cold exact-archive reconstruction witness
+name: Synthetic Cargo registry bookkeeping witness
 on:
   push:
     branches: [evaluation/uae-01-a01-r3]
-    paths: ['.github/workflows/uae-01-a01-r3.yml', 'evaluations/uae-r3.py']
+    paths: ['.github/workflows/uae-01-a01-r3.yml', 'evaluations/uae-r3-cache-probe.py']
 permissions:
   contents: read
 concurrency:
@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [ubuntu-24.04, windows-2022]
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.13.11'
           architecture: x64
-      - name: Stage exact public archive inputs and witness cold frozen rebuild
+      - name: Qualify corrected cache-directory assertion without product rebuild
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -39,13 +39,13 @@ jobs:
               }
             }
           }
-          python evaluations/uae-r3.py
+          python evaluations/uae-r3-cache-probe.py
           exit $LASTEXITCODE
       - name: Return digest-only and license-classification observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: uae-r3-observations-${{ matrix.runner }}
+          name: uae-r3-cache-probe-${{ matrix.runner }}
           path: uae-r3-evidence/
           if-no-files-found: warn
           retention-days: 2
