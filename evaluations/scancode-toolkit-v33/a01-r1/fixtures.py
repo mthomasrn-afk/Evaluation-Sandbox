@@ -25,10 +25,10 @@ def create(root):
     write('archives/unsupported.synthetic','opaque synthetic unsupported extension\n')
     inner=io.BytesIO()
     with zipfile.ZipFile(inner,'w',zipfile.ZIP_STORED) as z:
-        i=zipfile.ZipInfo('inside.py',(1980,1,1,0,0,0));z.writestr(i,'# SPDX-License-Identifier: BSD-2-Clause\n# Copyright (c) 2026 Synthetic Orchard Laboratory\nprint(31)\n')
+        i=zipfile.ZipInfo('inside.py',(1980,1,1,0,0,0));i.create_system=3;i.external_attr=0o100644<<16;z.writestr(i,'# SPDX-License-Identifier: BSD-2-Clause\n# Copyright (c) 2026 Synthetic Orchard Laboratory\nprint(31)\n')
     outer=io.BytesIO()
     with zipfile.ZipFile(outer,'w',zipfile.ZIP_STORED) as z:
-        i=zipfile.ZipInfo('inner.zip',(1980,1,1,0,0,0));z.writestr(i,inner.getvalue())
+        i=zipfile.ZipInfo('inner.zip',(1980,1,1,0,0,0));i.create_system=3;i.external_attr=0o100644<<16;z.writestr(i,inner.getvalue())
     write('archives/outer.zip',outer.getvalue())
     t=io.BytesIO()
     with tarfile.open(fileobj=t,mode='w') as a:

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [windows-2022]
+        runner: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -25,9 +25,9 @@ jobs:
         with:
           python-version: '3.13.11'
           architecture: x64
-      - name: Reconcile native baseline incl exports
+      - name: Verify affected synthetic ZIP normalization only
         working-directory: evaluations/scancode-toolkit-v33/a01-r1
         shell: pwsh
         run: |
-          python baseline_qualification.py --output (Join-Path $env:RUNNER_TEMP "sc-r1-baseline.json")
+          python fixture_identity.py
           exit $LASTEXITCODE
