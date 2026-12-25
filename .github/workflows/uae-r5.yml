@@ -12,8 +12,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04
-            python: '3.13.11'
           - runner: windows-2022
             python: '3.14.11'
     runs-on: ${{ matrix.runner }}

@@ -52,7 +52,7 @@ def prepare(work,emit):
   else:shutil.copyfile(dest,q)
  b=root/'ucrt64/bin'
  env={k:v for k,v in os.environ.items() if not re.search(r'(?i)(TOKEN|SECRET|PASSWORD|CREDENTIAL|AUTH|API_KEY|ACTIONS_RUNTIME|GITHUB_|_PROXY)',k)}
- env['PATH']=str(b)+';'+env['SystemRoot']+'\\System32;'+env['SystemRoot'];env.pop('RUSTUP_TOOLCHAIN',None)
+ env['PATH']=str(b)+';'+env['SYSTEMROOT']+'\\System32;'+env['SYSTEMROOT'];env.pop('RUSTUP_TOOLCHAIN',None)
  versions={}
  for name,flag in [('rustc.exe','-vV'),('cargo.exe','-V'),('gcc.exe','-dumpmachine'),('objdump.exe','--version')]:
   e=b/name; out=subprocess.check_output([str(e),flag],env=env,text=True,timeout=60)

@@ -231,6 +231,7 @@ def main():
   derivative()
  except Exception as x:
   STATUS['fatal_type']=type(x).__name__
+  STATUS['failure_site']=[{'function':f.name,'line':f.lineno,'module':p.Path(f.filename).name} for f in __import__('traceback').extract_tb(x.__traceback__) if p.Path(f.filename).name in ('build.py','gnu.py','project.py')]
   STATUS['fatal_code']=str(x) if isinstance(x,RuntimeError) and re.fullmatch(r'[A-Za-z0-9_ -]{1,100}',str(x)) else 'bounded failure, see stage receipts'
  finally:
   emit('status',STATUS)
