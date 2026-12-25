@@ -1,0 +1,978 @@
+{
+  "linux": [
+    {
+      "name": "attrs",
+      "sha256": "adcf7e2a1fb3b36ac48d97835bb6d8ade15b8dcce26aba8bf1d14847b57a3373",
+      "version": "25.4.0",
+      "wheel": "attrs-25.4.0-py3-none-any.whl"
+    },
+    {
+      "name": "banal",
+      "sha256": "877aacb16b17f8fa4fd29a7c44515c5a23dc1a7b26078bc41dd34829117d85e1",
+      "version": "1.0.6",
+      "wheel": "banal-1.0.6-py2.py3-none-any.whl"
+    },
+    {
+      "name": "beartype",
+      "sha256": "d16c9bbc61ea14637596c5f6fbff2ee99cbe3573e46a716401734ef50c3060c2",
+      "version": "0.22.9",
+      "wheel": "beartype-0.22.9-py3-none-any.whl"
+    },
+    {
+      "name": "beautifulsoup4",
+      "sha256": "0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb",
+      "version": "4.14.3",
+      "wheel": "beautifulsoup4-4.14.3-py3-none-any.whl"
+    },
+    {
+      "name": "binaryornot",
+      "sha256": "b8b71173c917bddcd2c16070412e369c3ed7f0528926f70cac18a6c97fd563e4",
+      "version": "0.4.4",
+      "wheel": "binaryornot-0.4.4-py2.py3-none-any.whl"
+    },
+    {
+      "name": "boolean.py",
+      "sha256": "ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9",
+      "version": "5.0",
+      "wheel": "boolean_py-5.0-py3-none-any.whl"
+    },
+    {
+      "name": "certifi",
+      "sha256": "9943707519e4add1115f44c2bc244f782c0249876bf51b6599fee1ffbedd685c",
+      "version": "2026.1.4",
+      "wheel": "certifi-2026.1.4-py3-none-any.whl"
+    },
+    {
+      "name": "cffi",
+      "sha256": "c8d3b5532fc71b7a77c09192b4a5a200ea992702734a2e9279a37f2478236f26",
+      "version": "2.0.0",
+      "wheel": "cffi-2.0.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "chardet",
+      "sha256": "e1cf59446890a00105fe7b7912492ea04b6e6f06d4b742b2c788469e34c82970",
+      "version": "5.2.0",
+      "wheel": "chardet-5.2.0-py3-none-any.whl"
+    },
+    {
+      "name": "charset-normalizer",
+      "sha256": "a8a8b89589086a25749f471e6a900d3f662d1d3b6e2e59dcecf787b1cc3a1894",
+      "version": "3.4.4",
+      "wheel": "charset_normalizer-3.4.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "name": "click",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "version": "8.5.1",
+      "wheel": "click-8.5.1-py3-none-any.whl"
+    },
+    {
+      "name": "colorama",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "version": "0.4.6",
+      "wheel": "colorama-0.4.6-py2.py3-none-any.whl"
+    },
+    {
+      "name": "commoncode",
+      "sha256": "92a74e4daf5eaafcabd0938f12b15ae4b027f3d3605e698bcb981fa743d38452",
+      "version": "33.0.1",
+      "wheel": "commoncode-33.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "container-inspector",
+      "sha256": "6284ac158c7115672ab70d1b97a22b6d257b59ee12bebc76c6048585943e919f",
+      "version": "33.0.0",
+      "wheel": "container_inspector-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "cryptography",
+      "sha256": "4d7e3d356b8cd4ea5aff04f129d5f66ebdc7b6f8eae802b93739ed520c47c79b",
+      "version": "46.0.5",
+      "wheel": "cryptography-46.0.5-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "cyseq",
+      "sha256": "136cb2cfe9b9726f21d1e4f1dccc756146f77cec64348d6f350648f804259e39",
+      "version": "0.1.3",
+      "wheel": "cyseq-0.1.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "debian_inspector",
+      "sha256": "32335cccccd194c8dc5ad900a1b078324c44bfc48f496a415af7b2346d834906",
+      "version": "31.1.1",
+      "wheel": "debian_inspector-31.1.1-py3-none-any.whl"
+    },
+    {
+      "name": "dockerfile-parse",
+      "sha256": "bdffd126d2eb26acf1066acb54cb2e336682e1d72b974a40894fac76a4df17f6",
+      "version": "2.0.1",
+      "wheel": "dockerfile_parse-2.0.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "dparse2",
+      "sha256": "2b935161700cdad4f27fa7ada85900756739be65ba3ef614ac4436e7ba929102",
+      "version": "0.7.0",
+      "wheel": "dparse2-0.7.0-py3-none-any.whl"
+    },
+    {
+      "name": "extractcode",
+      "sha256": "9838465035a0e12a744026ef7300c8559fdcce2790cc72faaf2513d1e57a5d94",
+      "version": "31.0.0",
+      "wheel": "extractcode-31.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "extractcode-7z",
+      "sha256": "d92e9063f38add282306ba067b08a808b50ffccca7c3d4b6d23b1a4f1e010a90",
+      "version": "16.5.210531",
+      "wheel": "extractcode_7z-16.5.210531-py3-none-manylinux1_x86_64.whl"
+    },
+    {
+      "name": "extractcode-libarchive",
+      "sha256": "61b97b797c69a6675f38c79f0b456cd38618293d1fbf66f3588f0ba4fa6a1dbe",
+      "version": "3.5.1.210531",
+      "wheel": "extractcode_libarchive-3.5.1.210531-py3-none-manylinux1_x86_64.whl"
+    },
+    {
+      "name": "fasteners",
+      "sha256": "9422c40d1e350e4259f509fb2e608d6bc43c0136f79a00db1b49046029d0b3b7",
+      "version": "0.20",
+      "wheel": "fasteners-0.20-py3-none-any.whl"
+    },
+    {
+      "name": "fingerprints",
+      "sha256": "b8f83ad13dcdadce94903383db3b9b062b85a3a86f54f9e26d8faa97313f20bf",
+      "version": "1.2.3",
+      "wheel": "fingerprints-1.2.3-py2.py3-none-any.whl"
+    },
+    {
+      "name": "ftfy",
+      "sha256": "7c70eb532015cd2f9adb53f101fb6c7945988d023a085d127d1573dc49dd0083",
+      "version": "6.3.1",
+      "wheel": "ftfy-6.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "gemfileparser2",
+      "sha256": "372e9dff807854a37cdc58c692e150a6bea31031e7d5ce8a2762dd63437b22c0",
+      "version": "0.9.4",
+      "wheel": "gemfileparser2-0.9.4-py3-none-any.whl"
+    },
+    {
+      "name": "html5lib",
+      "sha256": "0d78f8fde1c230e99fe37986a60526d7049ed4bf8a9fadbad5f00e22e58e041d",
+      "version": "1.1",
+      "wheel": "html5lib-1.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "idna",
+      "sha256": "771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea",
+      "version": "3.11",
+      "wheel": "idna-3.11-py3-none-any.whl"
+    },
+    {
+      "name": "importlib-metadata",
+      "sha256": "f65e478a7c2177bd19517a3a15dac094d253446d8690c5f3e71e735a04312374",
+      "version": "6.2.1",
+      "wheel": "importlib_metadata-6.2.1-py3-none-any.whl"
+    },
+    {
+      "name": "intbitset",
+      "sha256": "f439fe345962535a2125970d9e0bd84d22106c9824a533d2ce9bfac6f2160ac5",
+      "version": "4.1.2",
+      "wheel": "intbitset-4.1.2-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "jaraco.functools",
+      "sha256": "9eec1e36f45c818d9bf307c8948eb03b2b56cd44087b3cdc989abca1f20b9176",
+      "version": "4.4.0",
+      "wheel": "jaraco_functools-4.4.0-py3-none-any.whl"
+    },
+    {
+      "name": "javaproperties",
+      "sha256": "30141f83c45b574e204ee8170071535815994f468726813ec90f2d7f9fa6e7c1",
+      "version": "0.8.2",
+      "wheel": "javaproperties-0.8.2-py3-none-any.whl"
+    },
+    {
+      "name": "Jinja2",
+      "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "version": "3.1.6",
+      "wheel": "jinja2-3.1.6-py3-none-any.whl"
+    },
+    {
+      "name": "jsonstreams",
+      "sha256": "b2e609c2bc17eec77fe26dae4d32556ba59dafbbff30c9a4909f2e19fa5bb000",
+      "version": "0.6.0",
+      "wheel": "jsonstreams-0.6.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "license-expression",
+      "sha256": "421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4",
+      "version": "30.4.4",
+      "wheel": "license_expression-30.4.4-py3-none-any.whl"
+    },
+    {
+      "name": "licensedcode-index",
+      "sha256": "126c00fa515a22a846f35dddf3eeff1d56f4d12de2108183c1094283a635048f",
+      "version": "33.0.0",
+      "wheel": "licensedcode_index-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "lxml",
+      "sha256": "37fabd1452852636cf38ecdcc9dd5ca4bba7a35d6c53fa09725deeb894a87491",
+      "version": "6.1.0",
+      "wheel": "lxml-6.1.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "MarkupSafe",
+      "sha256": "ccfcd093f13f0f0b7fdd0f198b90053bf7b2f02a3927a30e63f3ccc9df56b676",
+      "version": "3.0.3",
+      "wheel": "markupsafe-3.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "name": "more-itertools",
+      "sha256": "52d4362373dcf7c52546bc4af9a86ee7c4579df9a8dc268be0a2f949d376cc9b",
+      "version": "10.8.0",
+      "wheel": "more_itertools-10.8.0-py3-none-any.whl"
+    },
+    {
+      "name": "multiregex",
+      "sha256": "3f774366375d4d45725e7c3f95328afd73810d206f3f51e232c3f31204e9a2ee",
+      "version": "2.0.3",
+      "wheel": "multiregex-2.0.3-py3-none-any.whl"
+    },
+    {
+      "name": "normality",
+      "sha256": "cdbc1edd144b3fba6d2aa457cb6abd123e7f3c6e46960c9b80321cac9caaf494",
+      "version": "2.6.1",
+      "wheel": "normality-2.6.1-py3-none-any.whl"
+    },
+    {
+      "name": "packageurl-python",
+      "sha256": "31a85c2717bc41dd818f3c62908685ff9eebcb68588213745b14a6ee9e7df7c9",
+      "version": "0.17.6",
+      "wheel": "packageurl_python-0.17.6-py3-none-any.whl"
+    },
+    {
+      "name": "packaging",
+      "sha256": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+      "version": "25.0",
+      "wheel": "packaging-25.0-py3-none-any.whl"
+    },
+    {
+      "name": "packvers",
+      "sha256": "a05e4a2b0f2eecb49d2568bfe180168a99165ab5167aa791f82266e33740ac87",
+      "version": "21.5",
+      "wheel": "packvers-21.5-py3-none-any.whl"
+    },
+    {
+      "name": "parameter-expansion-patched",
+      "sha256": "832f04bed2a81e32d9d233cbe27448a7a22edf9a744086dbd01066c41ad0f535",
+      "version": "0.3.1",
+      "wheel": "parameter_expansion_patched-0.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "pdfminer.six",
+      "sha256": "366585ba97e80dffa8f00cebe303d2f381884d8637af4ce422f1df3ef38111a9",
+      "version": "20260107",
+      "wheel": "pdfminer_six-20260107-py3-none-any.whl"
+    },
+    {
+      "name": "pefile",
+      "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+      "version": "2024.8.26",
+      "wheel": "pefile-2024.8.26-py3-none-any.whl"
+    },
+    {
+      "name": "pip-requirements-parser",
+      "sha256": "4659bc2a667783e7a15d190f6fccf8b2486685b6dba4c19c3876314769c57526",
+      "version": "32.0.1",
+      "wheel": "pip_requirements_parser-32.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "pkginfo2",
+      "sha256": "aab1222645196047b6e654f6ee0564fe946b1812030d0d4166e92a2f81e19933",
+      "version": "30.1.0",
+      "wheel": "pkginfo2-30.1.0-py3-none-any.whl"
+    },
+    {
+      "name": "pluggy",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "version": "1.6.0",
+      "wheel": "pluggy-1.6.0-py3-none-any.whl"
+    },
+    {
+      "name": "plugincode",
+      "sha256": "344bb9943fcf4d6d05669c3c61efd4093fffa6a290fba7c5c11db15f2b51305e",
+      "version": "32.0.0",
+      "wheel": "plugincode-32.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "ply",
+      "sha256": "096f9b8350b65ebd2fd1346b12452efe5b9607f7482813ffca50c22722a807ce",
+      "version": "3.11",
+      "wheel": "ply-3.11-py2.py3-none-any.whl"
+    },
+    {
+      "name": "publicsuffix2",
+      "sha256": "786b5e36205b88758bd3518725ec8cfe7a8173f5269354641f581c6b80a99893",
+      "version": "2.20191221",
+      "wheel": "publicsuffix2-2.20191221-py2.py3-none-any.whl"
+    },
+    {
+      "name": "pyahocorasick",
+      "sha256": "343c93387146ddef771118cab8fc60e3be1c9c5595b647ad6c898fc940a63e20",
+      "version": "2.3.1",
+      "wheel": "pyahocorasick-2.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+    },
+    {
+      "name": "pycparser",
+      "sha256": "e5c6e8d3fbad53479cab09ac03729e0a9faf2bee3db8208a550daf5af81a5934",
+      "version": "2.23",
+      "wheel": "pycparser-2.23-py3-none-any.whl"
+    },
+    {
+      "name": "pygmars",
+      "sha256": "69b75840f28ff5489de69b2604f100b0550a6ceee4e6aaefd60bc5d4b0025728",
+      "version": "1.0.0",
+      "wheel": "pygmars-1.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "Pygments",
+      "sha256": "f643f331ab57ba3c9d89212ee4a2dabc6e94f117cf4eefde99a0574720d14c42",
+      "version": "2.13.0",
+      "wheel": "Pygments-2.13.0-py3-none-any.whl"
+    },
+    {
+      "name": "pymaven-patch",
+      "sha256": "29a67d508e5d7a55c4359435e009ab87217ceb604a48caeb7b5b7d26b3099f65",
+      "version": "0.3.2",
+      "wheel": "pymaven_patch-0.3.2-py3-none-any.whl"
+    },
+    {
+      "name": "pyparsing",
+      "sha256": "023b5e7e5520ad96642e2c6db4cb683d3970bd640cdf7115049a6e9c3682df82",
+      "version": "3.3.1",
+      "wheel": "pyparsing-3.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "PyYAML",
+      "sha256": "0f29edc409a6392443abf94b9cf89ce99889a1dd5376d94316ae5145dfedd5d6",
+      "version": "6.0.3",
+      "wheel": "pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "name": "rdflib",
+      "sha256": "b011dfc40d0fc8a44252e906dcd8fc806a7859bc231be190c37e9568a31ac572",
+      "version": "7.5.0",
+      "wheel": "rdflib-7.5.0-py3-none-any.whl"
+    },
+    {
+      "name": "requests",
+      "sha256": "2462f94637a34fd532264295e186976db0f5d453d1cdd31473c85a6a161affb6",
+      "version": "2.32.5",
+      "wheel": "requests-2.32.5-py3-none-any.whl"
+    },
+    {
+      "name": "saneyaml",
+      "sha256": "60553363ac55433cef2bc1d6c5a1c9f6e2787e5f40e8c6fad5983eb701592c5b",
+      "version": "0.6.1",
+      "wheel": "saneyaml-0.6.1-py3-none-any.whl"
+    },
+    {
+      "name": "scancode-toolkit",
+      "sha256": "7c0fdb72711ccd559d2dc7c2841ab519f2fbe26d38a6d829dc9afad4c2720ec5",
+      "version": "33.0.0",
+      "wheel": "scancode_toolkit-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "semantic-version",
+      "sha256": "de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177",
+      "version": "2.10.0",
+      "wheel": "semantic_version-2.10.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "six",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "version": "1.17.0",
+      "wheel": "six-1.17.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "soupsieve",
+      "sha256": "a11fe2a6f3d76ab3cf2de04eb339c1be5b506a8a47f2ceb6d139803177f85434",
+      "version": "2.8.1",
+      "wheel": "soupsieve-2.8.1-py3-none-any.whl"
+    },
+    {
+      "name": "spdx-tools",
+      "sha256": "8c336c873f9caaf110693a1d38c007031e67bea53aa4b881007b680be66de934",
+      "version": "0.8.2",
+      "wheel": "spdx_tools-0.8.2-py3-none-any.whl"
+    },
+    {
+      "name": "text-unidecode",
+      "sha256": "1311f10e8b895935241623731c2ba64f4c455287888b18189350b67134a822e8",
+      "version": "1.3",
+      "wheel": "text_unidecode-1.3-py2.py3-none-any.whl"
+    },
+    {
+      "name": "toml",
+      "sha256": "806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b",
+      "version": "0.10.2",
+      "wheel": "toml-0.10.2-py2.py3-none-any.whl"
+    },
+    {
+      "name": "tomli",
+      "sha256": "4021923f97266babc6ccab9f5068642a0095faa0a51a246a6a02fccbb3514eaf",
+      "version": "2.3.0",
+      "wheel": "tomli-2.3.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+    },
+    {
+      "name": "typecode",
+      "sha256": "5e59d65ea899b30926f66c32f43d811aa200e8ce1aa84f95b109cdabb4af2acd",
+      "version": "30.2.0",
+      "wheel": "typecode-30.2.0-py3-none-any.whl"
+    },
+    {
+      "name": "typecode-libmagic",
+      "sha256": "ee001c8093dfa89a9d1fe6d9139ef9f367a1cb9af6fd02ffebf9246af994fbf7",
+      "version": "5.39.210531",
+      "wheel": "typecode_libmagic-5.39.210531-py3-none-manylinux1_x86_64.whl"
+    },
+    {
+      "name": "typing_extensions",
+      "sha256": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548",
+      "version": "4.15.0",
+      "wheel": "typing_extensions-4.15.0-py3-none-any.whl"
+    },
+    {
+      "name": "uritools",
+      "sha256": "d9507b82206c857d2f93d8fcc84f3b05ae4174096761102be690aa76a360cc1b",
+      "version": "6.0.1",
+      "wheel": "uritools-6.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "urllib3",
+      "sha256": "bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4",
+      "version": "2.6.3",
+      "wheel": "urllib3-2.6.3-py3-none-any.whl"
+    },
+    {
+      "name": "urlpy",
+      "sha256": "841673d97e0dd7a4d7ba47abd49fa8e3a61709e189e40de1b04b150ce7c5ed9f",
+      "version": "0.5",
+      "wheel": "urlpy-0.5-py2.py3-none-any.whl"
+    },
+    {
+      "name": "wcwidth",
+      "sha256": "a7bb560c8aee30f9957e5f9895805edd20602f2d7f720186dfd906e82b4982e1",
+      "version": "0.2.14",
+      "wheel": "wcwidth-0.2.14-py2.py3-none-any.whl"
+    },
+    {
+      "name": "webencodings",
+      "sha256": "a0af1213f3c2226497a97e2b3aa01a7e4bee4f403f95be16fc9acd2947514a78",
+      "version": "0.5.1",
+      "wheel": "webencodings-0.5.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "xmltodict",
+      "sha256": "62d0fddb0dcbc9f642745d8bbf4d81fd17d6dfaec5a15b5c1876300aad92af0d",
+      "version": "1.0.2",
+      "wheel": "xmltodict-1.0.2-py3-none-any.whl"
+    },
+    {
+      "name": "zipp",
+      "sha256": "071652d6115ed432f5ce1d34c336c0adfd6a884660d1e9712a256d3d3bd4b14e",
+      "version": "3.23.0",
+      "wheel": "zipp-3.23.0-py3-none-any.whl"
+    }
+  ],
+  "windows": [
+    {
+      "name": "attrs",
+      "sha256": "adcf7e2a1fb3b36ac48d97835bb6d8ade15b8dcce26aba8bf1d14847b57a3373",
+      "version": "25.4.0",
+      "wheel": "attrs-25.4.0-py3-none-any.whl"
+    },
+    {
+      "name": "banal",
+      "sha256": "877aacb16b17f8fa4fd29a7c44515c5a23dc1a7b26078bc41dd34829117d85e1",
+      "version": "1.0.6",
+      "wheel": "banal-1.0.6-py2.py3-none-any.whl"
+    },
+    {
+      "name": "beartype",
+      "sha256": "d16c9bbc61ea14637596c5f6fbff2ee99cbe3573e46a716401734ef50c3060c2",
+      "version": "0.22.9",
+      "wheel": "beartype-0.22.9-py3-none-any.whl"
+    },
+    {
+      "name": "beautifulsoup4",
+      "sha256": "0918bfe44902e6ad8d57732ba310582e98da931428d231a5ecb9e7c703a735bb",
+      "version": "4.14.3",
+      "wheel": "beautifulsoup4-4.14.3-py3-none-any.whl"
+    },
+    {
+      "name": "binaryornot",
+      "sha256": "b8b71173c917bddcd2c16070412e369c3ed7f0528926f70cac18a6c97fd563e4",
+      "version": "0.4.4",
+      "wheel": "binaryornot-0.4.4-py2.py3-none-any.whl"
+    },
+    {
+      "name": "boolean.py",
+      "sha256": "ef28a70bd43115208441b53a045d1549e2f0ec6e3d08a9d142cbc41c1938e8d9",
+      "version": "5.0",
+      "wheel": "boolean_py-5.0-py3-none-any.whl"
+    },
+    {
+      "name": "certifi",
+      "sha256": "9943707519e4add1115f44c2bc244f782c0249876bf51b6599fee1ffbedd685c",
+      "version": "2026.1.4",
+      "wheel": "certifi-2026.1.4-py3-none-any.whl"
+    },
+    {
+      "name": "cffi",
+      "sha256": "19f705ada2530c1167abacb171925dd886168931e0a7b78f5bffcae5c6b5be75",
+      "version": "2.0.0",
+      "wheel": "cffi-2.0.0-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "chardet",
+      "sha256": "e1cf59446890a00105fe7b7912492ea04b6e6f06d4b742b2c788469e34c82970",
+      "version": "5.2.0",
+      "wheel": "chardet-5.2.0-py3-none-any.whl"
+    },
+    {
+      "name": "charset-normalizer",
+      "sha256": "b435cba5f4f750aa6c0a0d92c541fb79f69a387c91e61f1795227e4ed9cece14",
+      "version": "3.4.4",
+      "wheel": "charset_normalizer-3.4.4-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "click",
+      "sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "version": "8.5.1",
+      "wheel": "click-8.5.1-py3-none-any.whl"
+    },
+    {
+      "name": "colorama",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "version": "0.4.6",
+      "wheel": "colorama-0.4.6-py2.py3-none-any.whl"
+    },
+    {
+      "name": "commoncode",
+      "sha256": "92a74e4daf5eaafcabd0938f12b15ae4b027f3d3605e698bcb981fa743d38452",
+      "version": "33.0.1",
+      "wheel": "commoncode-33.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "container-inspector",
+      "sha256": "6284ac158c7115672ab70d1b97a22b6d257b59ee12bebc76c6048585943e919f",
+      "version": "33.0.0",
+      "wheel": "container_inspector-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "cryptography",
+      "sha256": "38946c54b16c885c72c4f59846be9743d699eee2b69b6988e0a00a01f46a61a4",
+      "version": "46.0.5",
+      "wheel": "cryptography-46.0.5-cp311-abi3-win_amd64.whl"
+    },
+    {
+      "name": "cyseq",
+      "sha256": "d9e2fbf1660606907a0b1d66451e46a76ea9f294980c83b796908c5583351d69",
+      "version": "0.1.3",
+      "wheel": "cyseq-0.1.3-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "debian_inspector",
+      "sha256": "32335cccccd194c8dc5ad900a1b078324c44bfc48f496a415af7b2346d834906",
+      "version": "31.1.1",
+      "wheel": "debian_inspector-31.1.1-py3-none-any.whl"
+    },
+    {
+      "name": "dockerfile-parse",
+      "sha256": "bdffd126d2eb26acf1066acb54cb2e336682e1d72b974a40894fac76a4df17f6",
+      "version": "2.0.1",
+      "wheel": "dockerfile_parse-2.0.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "dparse2",
+      "sha256": "2b935161700cdad4f27fa7ada85900756739be65ba3ef614ac4436e7ba929102",
+      "version": "0.7.0",
+      "wheel": "dparse2-0.7.0-py3-none-any.whl"
+    },
+    {
+      "name": "extractcode",
+      "sha256": "9838465035a0e12a744026ef7300c8559fdcce2790cc72faaf2513d1e57a5d94",
+      "version": "31.0.0",
+      "wheel": "extractcode-31.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "extractcode-7z",
+      "sha256": "027ffc8721fcd9a31dc3422535ca75d79e2416b0597f53fb54c15d6b9a61042c",
+      "version": "16.5.210531",
+      "wheel": "extractcode_7z-16.5.210531-py3-none-win_amd64.whl"
+    },
+    {
+      "name": "extractcode-libarchive",
+      "sha256": "164d3f6b1127154dacc7f15f05b37fbc775438a6c62a815376eab7095e4a6159",
+      "version": "3.5.1.210531",
+      "wheel": "extractcode_libarchive-3.5.1.210531-py3-none-win_amd64.whl"
+    },
+    {
+      "name": "fasteners",
+      "sha256": "9422c40d1e350e4259f509fb2e608d6bc43c0136f79a00db1b49046029d0b3b7",
+      "version": "0.20",
+      "wheel": "fasteners-0.20-py3-none-any.whl"
+    },
+    {
+      "name": "fingerprints",
+      "sha256": "b8f83ad13dcdadce94903383db3b9b062b85a3a86f54f9e26d8faa97313f20bf",
+      "version": "1.2.3",
+      "wheel": "fingerprints-1.2.3-py2.py3-none-any.whl"
+    },
+    {
+      "name": "ftfy",
+      "sha256": "7c70eb532015cd2f9adb53f101fb6c7945988d023a085d127d1573dc49dd0083",
+      "version": "6.3.1",
+      "wheel": "ftfy-6.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "gemfileparser2",
+      "sha256": "372e9dff807854a37cdc58c692e150a6bea31031e7d5ce8a2762dd63437b22c0",
+      "version": "0.9.4",
+      "wheel": "gemfileparser2-0.9.4-py3-none-any.whl"
+    },
+    {
+      "name": "html5lib",
+      "sha256": "0d78f8fde1c230e99fe37986a60526d7049ed4bf8a9fadbad5f00e22e58e041d",
+      "version": "1.1",
+      "wheel": "html5lib-1.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "idna",
+      "sha256": "771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea",
+      "version": "3.11",
+      "wheel": "idna-3.11-py3-none-any.whl"
+    },
+    {
+      "name": "importlib-metadata",
+      "sha256": "f65e478a7c2177bd19517a3a15dac094d253446d8690c5f3e71e735a04312374",
+      "version": "6.2.1",
+      "wheel": "importlib_metadata-6.2.1-py3-none-any.whl"
+    },
+    {
+      "name": "intbitset",
+      "sha256": "d8dacbb00c6fd7843d9462b31e12501ff2846f88066a0a60b2502194ce47cf3e",
+      "version": "4.1.2",
+      "wheel": "intbitset-4.1.2-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "jaraco.functools",
+      "sha256": "9eec1e36f45c818d9bf307c8948eb03b2b56cd44087b3cdc989abca1f20b9176",
+      "version": "4.4.0",
+      "wheel": "jaraco_functools-4.4.0-py3-none-any.whl"
+    },
+    {
+      "name": "javaproperties",
+      "sha256": "30141f83c45b574e204ee8170071535815994f468726813ec90f2d7f9fa6e7c1",
+      "version": "0.8.2",
+      "wheel": "javaproperties-0.8.2-py3-none-any.whl"
+    },
+    {
+      "name": "Jinja2",
+      "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "version": "3.1.6",
+      "wheel": "jinja2-3.1.6-py3-none-any.whl"
+    },
+    {
+      "name": "jsonstreams",
+      "sha256": "b2e609c2bc17eec77fe26dae4d32556ba59dafbbff30c9a4909f2e19fa5bb000",
+      "version": "0.6.0",
+      "wheel": "jsonstreams-0.6.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "license-expression",
+      "sha256": "421788fdcadb41f049d2dc934ce666626265aeccefddd25e162a26f23bcbf8a4",
+      "version": "30.4.4",
+      "wheel": "license_expression-30.4.4-py3-none-any.whl"
+    },
+    {
+      "name": "licensedcode-index",
+      "sha256": "d558dc3c3f3c188794dd5025ee18d62ba735dbf445cc8bb6b318bf8ed60912f6",
+      "version": "33.0.0",
+      "wheel": "licensedcode_index-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "lxml",
+      "sha256": "4a1503c56e4e2b38dc76f2f2da7bae69670c0f1933e27cfa34b2fa5876410b16",
+      "version": "6.1.0",
+      "wheel": "lxml-6.1.0-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "MarkupSafe",
+      "sha256": "9a1abfdc021a164803f4d485104931fb8f8c1efd55bc6b748d2f5774e78b62c5",
+      "version": "3.0.3",
+      "wheel": "markupsafe-3.0.3-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "more-itertools",
+      "sha256": "52d4362373dcf7c52546bc4af9a86ee7c4579df9a8dc268be0a2f949d376cc9b",
+      "version": "10.8.0",
+      "wheel": "more_itertools-10.8.0-py3-none-any.whl"
+    },
+    {
+      "name": "multiregex",
+      "sha256": "3f774366375d4d45725e7c3f95328afd73810d206f3f51e232c3f31204e9a2ee",
+      "version": "2.0.3",
+      "wheel": "multiregex-2.0.3-py3-none-any.whl"
+    },
+    {
+      "name": "normality",
+      "sha256": "cdbc1edd144b3fba6d2aa457cb6abd123e7f3c6e46960c9b80321cac9caaf494",
+      "version": "2.6.1",
+      "wheel": "normality-2.6.1-py3-none-any.whl"
+    },
+    {
+      "name": "packageurl-python",
+      "sha256": "31a85c2717bc41dd818f3c62908685ff9eebcb68588213745b14a6ee9e7df7c9",
+      "version": "0.17.6",
+      "wheel": "packageurl_python-0.17.6-py3-none-any.whl"
+    },
+    {
+      "name": "packaging",
+      "sha256": "29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484",
+      "version": "25.0",
+      "wheel": "packaging-25.0-py3-none-any.whl"
+    },
+    {
+      "name": "packvers",
+      "sha256": "a05e4a2b0f2eecb49d2568bfe180168a99165ab5167aa791f82266e33740ac87",
+      "version": "21.5",
+      "wheel": "packvers-21.5-py3-none-any.whl"
+    },
+    {
+      "name": "parameter-expansion-patched",
+      "sha256": "832f04bed2a81e32d9d233cbe27448a7a22edf9a744086dbd01066c41ad0f535",
+      "version": "0.3.1",
+      "wheel": "parameter_expansion_patched-0.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "pdfminer.six",
+      "sha256": "366585ba97e80dffa8f00cebe303d2f381884d8637af4ce422f1df3ef38111a9",
+      "version": "20260107",
+      "wheel": "pdfminer_six-20260107-py3-none-any.whl"
+    },
+    {
+      "name": "pefile",
+      "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+      "version": "2024.8.26",
+      "wheel": "pefile-2024.8.26-py3-none-any.whl"
+    },
+    {
+      "name": "pip-requirements-parser",
+      "sha256": "4659bc2a667783e7a15d190f6fccf8b2486685b6dba4c19c3876314769c57526",
+      "version": "32.0.1",
+      "wheel": "pip_requirements_parser-32.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "pkginfo2",
+      "sha256": "aab1222645196047b6e654f6ee0564fe946b1812030d0d4166e92a2f81e19933",
+      "version": "30.1.0",
+      "wheel": "pkginfo2-30.1.0-py3-none-any.whl"
+    },
+    {
+      "name": "pluggy",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "version": "1.6.0",
+      "wheel": "pluggy-1.6.0-py3-none-any.whl"
+    },
+    {
+      "name": "plugincode",
+      "sha256": "344bb9943fcf4d6d05669c3c61efd4093fffa6a290fba7c5c11db15f2b51305e",
+      "version": "32.0.0",
+      "wheel": "plugincode-32.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "ply",
+      "sha256": "096f9b8350b65ebd2fd1346b12452efe5b9607f7482813ffca50c22722a807ce",
+      "version": "3.11",
+      "wheel": "ply-3.11-py2.py3-none-any.whl"
+    },
+    {
+      "name": "publicsuffix2",
+      "sha256": "786b5e36205b88758bd3518725ec8cfe7a8173f5269354641f581c6b80a99893",
+      "version": "2.20191221",
+      "wheel": "publicsuffix2-2.20191221-py2.py3-none-any.whl"
+    },
+    {
+      "name": "pyahocorasick",
+      "sha256": "31c743e80e92f81c390214b69f474945689f0f83db8d9bae7118a4623e5da63d",
+      "version": "2.3.1",
+      "wheel": "pyahocorasick-2.3.1-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "pycparser",
+      "sha256": "e5c6e8d3fbad53479cab09ac03729e0a9faf2bee3db8208a550daf5af81a5934",
+      "version": "2.23",
+      "wheel": "pycparser-2.23-py3-none-any.whl"
+    },
+    {
+      "name": "pygmars",
+      "sha256": "69b75840f28ff5489de69b2604f100b0550a6ceee4e6aaefd60bc5d4b0025728",
+      "version": "1.0.0",
+      "wheel": "pygmars-1.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "Pygments",
+      "sha256": "f643f331ab57ba3c9d89212ee4a2dabc6e94f117cf4eefde99a0574720d14c42",
+      "version": "2.13.0",
+      "wheel": "Pygments-2.13.0-py3-none-any.whl"
+    },
+    {
+      "name": "pymaven-patch",
+      "sha256": "29a67d508e5d7a55c4359435e009ab87217ceb604a48caeb7b5b7d26b3099f65",
+      "version": "0.3.2",
+      "wheel": "pymaven_patch-0.3.2-py3-none-any.whl"
+    },
+    {
+      "name": "pyparsing",
+      "sha256": "023b5e7e5520ad96642e2c6db4cb683d3970bd640cdf7115049a6e9c3682df82",
+      "version": "3.3.1",
+      "wheel": "pyparsing-3.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "PyYAML",
+      "sha256": "79005a0d97d5ddabfeeea4cf676af11e647e41d81c9a7722a193022accdb6b7c",
+      "version": "6.0.3",
+      "wheel": "pyyaml-6.0.3-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "rdflib",
+      "sha256": "b011dfc40d0fc8a44252e906dcd8fc806a7859bc231be190c37e9568a31ac572",
+      "version": "7.5.0",
+      "wheel": "rdflib-7.5.0-py3-none-any.whl"
+    },
+    {
+      "name": "requests",
+      "sha256": "2462f94637a34fd532264295e186976db0f5d453d1cdd31473c85a6a161affb6",
+      "version": "2.32.5",
+      "wheel": "requests-2.32.5-py3-none-any.whl"
+    },
+    {
+      "name": "saneyaml",
+      "sha256": "60553363ac55433cef2bc1d6c5a1c9f6e2787e5f40e8c6fad5983eb701592c5b",
+      "version": "0.6.1",
+      "wheel": "saneyaml-0.6.1-py3-none-any.whl"
+    },
+    {
+      "name": "scancode-toolkit",
+      "sha256": "ac30c69e52e1f419158d7058e4138ddbd6802278f56f02491a49c3fb1ec955a2",
+      "version": "33.0.0",
+      "wheel": "scancode_toolkit-33.0.0-py3-none-any.whl"
+    },
+    {
+      "name": "semantic-version",
+      "sha256": "de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177",
+      "version": "2.10.0",
+      "wheel": "semantic_version-2.10.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "six",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "version": "1.17.0",
+      "wheel": "six-1.17.0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "soupsieve",
+      "sha256": "a11fe2a6f3d76ab3cf2de04eb339c1be5b506a8a47f2ceb6d139803177f85434",
+      "version": "2.8.1",
+      "wheel": "soupsieve-2.8.1-py3-none-any.whl"
+    },
+    {
+      "name": "spdx-tools",
+      "sha256": "8c336c873f9caaf110693a1d38c007031e67bea53aa4b881007b680be66de934",
+      "version": "0.8.2",
+      "wheel": "spdx_tools-0.8.2-py3-none-any.whl"
+    },
+    {
+      "name": "text-unidecode",
+      "sha256": "1311f10e8b895935241623731c2ba64f4c455287888b18189350b67134a822e8",
+      "version": "1.3",
+      "wheel": "text_unidecode-1.3-py2.py3-none-any.whl"
+    },
+    {
+      "name": "toml",
+      "sha256": "806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b",
+      "version": "0.10.2",
+      "wheel": "toml-0.10.2-py2.py3-none-any.whl"
+    },
+    {
+      "name": "tomli",
+      "sha256": "0c95ca56fbe89e065c6ead5b593ee64b84a26fca063b5d71a1122bf26e533999",
+      "version": "2.3.0",
+      "wheel": "tomli-2.3.0-cp313-cp313-win_amd64.whl"
+    },
+    {
+      "name": "typecode",
+      "sha256": "5e59d65ea899b30926f66c32f43d811aa200e8ce1aa84f95b109cdabb4af2acd",
+      "version": "30.2.0",
+      "wheel": "typecode-30.2.0-py3-none-any.whl"
+    },
+    {
+      "name": "typecode-libmagic",
+      "sha256": "24ceecb5c1249ddbdb6a471a0d35fbc11008cbd3b71cad0966f94ff94918a1fa",
+      "version": "5.39.210531",
+      "wheel": "typecode_libmagic-5.39.210531-py3-none-win_amd64.whl"
+    },
+    {
+      "name": "typing_extensions",
+      "sha256": "f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548",
+      "version": "4.15.0",
+      "wheel": "typing_extensions-4.15.0-py3-none-any.whl"
+    },
+    {
+      "name": "uritools",
+      "sha256": "d9507b82206c857d2f93d8fcc84f3b05ae4174096761102be690aa76a360cc1b",
+      "version": "6.0.1",
+      "wheel": "uritools-6.0.1-py3-none-any.whl"
+    },
+    {
+      "name": "urllib3",
+      "sha256": "bf272323e553dfb2e87d9bfd225ca7b0f467b919d7bbd355436d3fd37cb0acd4",
+      "version": "2.6.3",
+      "wheel": "urllib3-2.6.3-py3-none-any.whl"
+    },
+    {
+      "name": "urlpy",
+      "sha256": "841673d97e0dd7a4d7ba47abd49fa8e3a61709e189e40de1b04b150ce7c5ed9f",
+      "version": "0.5",
+      "wheel": "urlpy-0.5-py2.py3-none-any.whl"
+    },
+    {
+      "name": "wcwidth",
+      "sha256": "a7bb560c8aee30f9957e5f9895805edd20602f2d7f720186dfd906e82b4982e1",
+      "version": "0.2.14",
+      "wheel": "wcwidth-0.2.14-py2.py3-none-any.whl"
+    },
+    {
+      "name": "webencodings",
+      "sha256": "a0af1213f3c2226497a97e2b3aa01a7e4bee4f403f95be16fc9acd2947514a78",
+      "version": "0.5.1",
+      "wheel": "webencodings-0.5.1-py2.py3-none-any.whl"
+    },
+    {
+      "name": "xmltodict",
+      "sha256": "62d0fddb0dcbc9f642745d8bbf4d81fd17d6dfaec5a15b5c1876300aad92af0d",
+      "version": "1.0.2",
+      "wheel": "xmltodict-1.0.2-py3-none-any.whl"
+    },
+    {
+      "name": "zipp",
+      "sha256": "071652d6115ed432f5ce1d34c336c0adfd6a884660d1e9712a256d3d3bd4b14e",
+      "version": "3.23.0",
+      "wheel": "zipp-3.23.0-py3-none-any.whl"
+    }
+  ]
+}
