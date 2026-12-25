@@ -1,4 +1,4 @@
-name: UAE R5 controlled native build - exact libxml2 dependency
+name: UAE R5 controlled native build - existing CMake prerequisites
 on:
   push:
     branches: [evaluation/uae-01-a01-r5]

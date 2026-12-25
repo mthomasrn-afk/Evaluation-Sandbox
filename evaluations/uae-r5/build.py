@@ -131,6 +131,20 @@ def derivative():
   cargo=str(native_bin/'cargo.exe'); rustc=str(native_bin/'rustc.exe')
   e.update(CC=str(native_bin/'gcc.exe'),CXX=str(native_bin/'g++.exe'),AR=str(native_bin/'ar.exe'),CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=str(native_bin/'gcc.exe'))
   e.pop('RUSTUP_TOOLCHAIN',None)
+  # libz-ng-sys builds its vendored C source through CMake. Use only existing
+  # explicitly discovered hosted runner build tools; never replace the pinned compiler.
+  tools={}
+  for name in ('cmake.exe','ninja.exe'):
+   located=shutil.which(name)
+   req(located is not None,'host CMake or Ninja unavailable')
+   full=p.Path(located).resolve()
+   rc,o,err=run('host-'+name,[str(full),'--version'],WORK,clean_env(),60)
+   req(rc==0,'host CMake or Ninja version failed')
+   tools[name]={'sha256':hf(full),'bytes':full.stat().st_size,'version':o.read_text(errors='replace').splitlines()[0]}
+   e['PATH']+=';'+str(full.parent)
+   if name=='cmake.exe':e['CMAKE']=str(full)
+  e['CMAKE_GENERATOR']='Ninja'
+  emit('host-build-prerequisites',tools)
  else:
   cargo='cargo';rustc='rustc';e['RUSTUP_TOOLCHAIN']='1.100.1'
  e.update(CARGO_HOME=str(OFFLINE),CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(WORK/'target'),HTTP_PROXY='http://127.0.0.1:9',HTTPS_PROXY='http://127.0.0.1:9',ALL_PROXY='http://127.0.0.1:9',NO_PROXY='',CARGO_PROFILE_RELEASE_OPT_LEVEL='0',CARGO_PROFILE_RELEASE_LTO='false',CARGO_PROFILE_RELEASE_DEBUG='0',CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16',CARGO_PROFILE_RELEASE_PANIC='unwind')
@@ -180,7 +194,7 @@ def derivative():
  result={'exit':rc,'source_commit':COMMIT,'lock_sha256':hf(SRC/'Cargo.lock'),'features':FEATURES,'target':TARGET,'compiler_observed':[{'key':k,'kinds':sorted(v)} for k,v in sorted(compiled.items())],'network_boundary':STATUS['network_boundary'],'flags':'release opt-level=0; no LTO, debug=0, codegen-units=16, panic=unwind'}
  if rc:
   errors=re.findall(r'(?m)^error(?::|\[E\d+\]:) ([^\n]{1,180})',err.read_text(errors='replace'))[:5]
-  result['error_categories']=errors;emit('build',result);raise RuntimeError('controlled build failed')
+  result['error_categories']=errors; result['bounded_error_indicators']={k:bool(re.search(v,err.read_text(errors='replace'),re.I)) for k,v in {'cmake_missing':'cmake.{0,100}(?:not found|not recognized|failed to execute|No such file)|(?:not find|not found).{0,100}cmake','ninja_missing':'ninja.{0,100}(?:not found|not recognized|No such file)|CMAKE_MAKE_PROGRAM is not set','compiler_failure':'C compiler.{0,100}(?:broken|not able|failed)|linker.{0,100}failed','path_missing':'os error 2|No such file or directory','command_failed':'command did not execute successfully','generator_failure':'could not create named generator|CMAKE_GENERATOR','native_dep_failure':'failed to find|could not find'}.items()};emit('build',result);raise RuntimeError('controlled build failed')
  exe=WORK/'target'/TARGET/'release'/('mise.exe' if ISWIN else 'mise');req(exe.is_file(),'no executable')
  result['binary']={'sha256':hf(exe),'bytes':exe.stat().st_size};emit('build',result)
  if ISWIN:
