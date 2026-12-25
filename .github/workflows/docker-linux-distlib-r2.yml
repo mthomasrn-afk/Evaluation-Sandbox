@@ -1,0 +1,20 @@
+name: Docker Linux corrective witness
+on:
+  push:
+    branches: [eval/docker-linux-distlib-r2]
+    paths: ['.github/workflows/docker-linux-distlib-r2.yml','eval/docker-linux-distlib-r2/witness.py']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify runtime and corrective projection
+        run: |
+          python3 --version
+          docker version --format '{{.Server.Version}}'
+          python3 eval/docker-linux-distlib-r2/witness.py
