@@ -1,0 +1,38 @@
+name: Windows WSL2 hosted capability probe
+on:
+  push:
+    branches: [evaluation/docker-l02-wsl-host]
+    paths: ['.github/workflows/docker-l02-wsl-probe.yml']
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - name: Observe native WSL capability without acquiring distributions
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Output ("OS={0}; BUILD={1}; ARCH={2}" -f $os.Caption, $os.BuildNumber, $os.OSArchitecture)
+          Write-Output ("ImageOS={0}; ImageVersion={1}" -f $env:ImageOS,$env:ImageVersion)
+          $cpu = Get-CimInstance Win32_Processor | Select-Object -First 1
+          Write-Output ("VirtualizationFirmwareEnabled={0}; VMMonitorModeExtensions={1}; SecondLevelAddressTranslationExtensions={2}" -f $cpu.VirtualizationFirmwareEnabled,$cpu.VMMonitorModeExtensions,$cpu.SecondLevelAddressTranslationExtensions)
+          foreach ($feature in @('VirtualMachinePlatform','Microsoft-Windows-Subsystem-Linux')) {
+            Get-WindowsOptionalFeature -Online -FeatureName $feature | Select-Object FeatureName,State | Format-List
+          }
+          if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
+            Write-Output 'WSL_NOT_PRESENT'; exit 0
+          }
+          $wsl = (Get-Command wsl.exe).Source
+          Write-Output "WSL_PATH=$wsl"
+          foreach ($arg in @('--version','--status','--list --verbose')) {
+            $parts = $arg.Split(' ')
+            & $wsl @parts
+            Write-Output "WSL_ARGS=$arg EXIT=$LASTEXITCODE"
+          }
+          # Only invoke an already-present default distribution; no install or network retrieval.
+          & $wsl --exec uname -srm
+          Write-Output "WSL_UNAME_EXIT=$LASTEXITCODE"
+          exit 0
