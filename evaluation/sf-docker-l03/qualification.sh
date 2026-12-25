@@ -3,7 +3,7 @@ set -Eeuo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 w="$1"; cd "$w"
 e="$w/evidence"; mkdir -p "$e"
-export PATH=/usr/bin:/bin:/usr/local/bin
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export DOCKER_CONFIG="$w/client-config" DOCKER_HOST="unix://$w/dockerd.sock" HOME="$w/home"
 mkdir -p "$HOME" "$DOCKER_CONFIG"
 exec > >(tee -a "$e/qualification.log") 2>&1

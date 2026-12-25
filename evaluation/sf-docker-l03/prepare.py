@@ -7,7 +7,9 @@ def get(url,p,n,h):
  assert p.stat().st_size==n and hashlib.file_digest(p.open('rb'),'sha256').hexdigest()==h,p.name
  return {'filename':p.name,'bytes':n,'sha256':h,'source':url,'anonymous':True}
 layout=json.loads((base/'release-assets.json').read_text()); rec=[]
-for r in layout['assets']:rec.append(get(r['url'],w/r['filename'],r['bytes'],r['sha256']))
+for r in layout['assets']:
+ if '--runtime-only' in sys.argv and r['role']!='runtime':continue
+ rec.append(get(r['url'],w/r['filename'],r['bytes'],r['sha256']))
 (w/'publication-readback.json').write_text(json.dumps(rec,indent=2))
 # verify root published public metadata against local exact expected metadata
 for n in ['release-assets.json','SHA256SUMS']:

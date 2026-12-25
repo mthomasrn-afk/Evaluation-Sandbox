@@ -19,7 +19,7 @@ jobs:
           set -euo pipefail
           w="$RUNNER_TEMP/docker-l03"
           mkdir -p "$w/evidence"
-          python3 evaluation/sf-docker-l03/prepare.py "$w" 2>&1 | tee "$w/evidence/stage.log"
+          python3 evaluation/sf-docker-l03/prepare.py "$w" --runtime-only 2>&1 | tee "$w/evidence/stage.log"
           cp "$w/publication-readback.json" "$w/base-identity.json" "$w/apt-signature.txt" "$w/evidence/"
       - name: Actual retained execution and isolation
         shell: bash
