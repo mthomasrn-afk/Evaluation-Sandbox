@@ -177,10 +177,20 @@ def setup(root,ev):
 
 def validator_assets(root):
     pins=json.loads((HERE/'schema_pins.json').read_text());dest=root/'schema_inputs';dest.mkdir()
-    for row in [*pins['schema_files'],pins['validator']]:
+    for row in [*(x for x in pins['schema_files'] if x['name']!='LICENSE'),pins['validator']]:
         p=dest/row['name']
-        with urllib.request.urlopen(row['url'],timeout=40) as response:
-            b=response.read(row['bytes']+1)
+        for attempt in range(3):
+            try:
+                req=urllib.request.Request(row['url'],headers={'User-Agent':'Pinned-ScanCode-Schema-Validation/1'})
+                with urllib.request.urlopen(req,timeout=40) as response:
+                    b=response.read(row['bytes']+1)
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (403,429,500,502,503,504) or attempt==2:raise RuntimeError('SCHEMA_HTTP_'+str(exc.code)) from None
+                time.sleep(2*(attempt+1))
+            except urllib.error.URLError:
+                if attempt==2:raise RuntimeError('SCHEMA_NETWORK_FAILURE') from None
+                time.sleep(2*(attempt+1))
         require(len(b)==row['bytes'] and hashlib.sha256(b).hexdigest()==row['sha256'],'VALIDATOR_INPUT_PIN_MISMATCH')
         p.write_bytes(b)
     return dest

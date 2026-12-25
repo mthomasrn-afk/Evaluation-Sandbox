@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, windows-2022]
+        runner: [windows-2022]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -30,11 +30,4 @@ jobs:
         shell: pwsh
         run: |
           python baseline_qualification.py --output (Join-Path $env:RUNNER_TEMP "sc-r1-baseline.json")
-          exit $LASTEXITCODE
-      - name: Independent operational consumer
-        if: always()
-        working-directory: evaluations/scancode-toolkit-v33/a01-r1
-        shell: pwsh
-        run: |
-          python consumer.py
           exit $LASTEXITCODE

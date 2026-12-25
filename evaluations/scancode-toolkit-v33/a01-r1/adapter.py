@@ -31,6 +31,7 @@ def main():
     a.add_argument('--output-directory',required=True)
     a.add_argument('--repeat',type=int,choices=[1,2],default=1)
     x=a.parse_args()
+    require(x.profile!='sbom','SBOM_EXPORT_UNSUPPORTED')
     # Public CI only approved synthetic harness, no arbitrary inputs or findings exported.
     require(not os.getenv('GITHUB_ACTIONS') or os.getenv('SC_SYNTHETIC_CONSUMER')=='1','PUBLIC_CI_NOT_SUPPORTED')
     out=safe_path(x.output_directory)
