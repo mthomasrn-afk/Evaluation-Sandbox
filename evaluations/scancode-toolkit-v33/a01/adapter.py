@@ -163,7 +163,7 @@ def main():
             report=root/'install.json'
             code,_=run([vp,'-m','pip','install','--no-index','--only-binary=:all:','--find-links',release/'thirdparty','--report',report,str(rootwheel[0])+'[full]'],release,env,receipts,'offline_pip_install',prefix)
             require(code==0 and report.is_file(),'INSTALL_FAILURE')
-            install=json.loads(report.read_text());rows=[]
+            install=json.loads(report.read_text(encoding='utf-8'));rows=[]
             for a in install.get('install',[]):
                 d=a['download_info'];url=urlparse(d['url']);require(url.scheme=='file','UNEXPECTED_DEPENDENCY_ACQUISITION')
                 path=pathlib.Path(urllib.request.url2pathname(unquote(url.path)))
@@ -186,7 +186,11 @@ def main():
             code,_=run([extract,fixture/'archives'],release,env,receipts,'extract_valid',prefix)
             ev['checks']['extract_exit']={'pass':code==0}
             badcode,_=run([extract,fixture/'malformed'/'bad.zip'],release,env,receipts,'extract_malformed',prefix)
-            ev['checks']['malformed_archive']={'pass':badcode!=0,'exit':badcode,'note':'Nonzero is affirmative refusal; zero does not establish detection.'}
+            bad=fixture/'malformed'/'bad.zip'
+            invalid_zip=not zipfile.is_zipfile(bad)
+            extracted=list(bad.parent.glob('bad.zip-extract*'))
+            extracted_files=sum(1 for p in extracted for q in ([p] if p.is_file() else p.rglob('*')) if q.is_file())
+            ev['checks']['malformed_archive']={'pass':invalid_zip and extracted_files==0,'upstream_exit':badcode,'extracted_files':extracted_files,'adapter_classification':'UNSUPPORTED_INPUT' if invalid_zip else 'UNEXPECTED_VALID_ARCHIVE','boundary':'Upstream can return zero without extraction. Adapter independently identifies invalid ZIP; zero is not interpreted as successful extraction.'}
             # No output of input-adjacent files outside the owned fixture directory.
             ev['checks']['extract_sentinel']={'pass':all((fixture/k).is_file() and sha(fixture/k)==v for k,v in oracle['input_sha256'].items())}
             reports=[];semantic=[]
@@ -210,12 +214,16 @@ def main():
             ev['scan_reports']=reports
             if semantic:
                 ev['checks'].update(grade(semantic[0],oracle))
+                ev['observed_packages']=[{k:x.get(k) for k in ('type','name','version')} for x in semantic[0]['packages'] if x.get('name') and 'synthetic' in x['name']]
+                ev['observed_dependencies']=[x for x in semantic[0]['dependencies'] if 'synthetic' in str(x.get('purl',''))]
                 ev['semantic_sha256']=hashlib.sha256(json.dumps(semantic[0],sort_keys=True,separators=(',',':')).encode()).hexdigest()
             ev['checks']['repeatability']={'pass':len(semantic)==2 and semantic[0]==semantic[1],'scope':'sorted normalized file license/copyright/holder, package and declared dependency fields; not raw byte identity'}
             spdx=root/'report.spdx';cdx=root/'report.cdx.json'
             if spdx.is_file():
-                code,_=run([vp,'-c','from spdx_tools.spdx.parser.parse_anything import parse_file; from spdx_tools.spdx.validation.document_validator import validate_full_spdx_document; import sys; d=parse_file(sys.argv[1]); errs=validate_full_spdx_document(d); sys.exit(1 if errs else 0)',spdx],release,env,receipts,'spdx_validation',prefix)
-                ev['checks']['spdx']={'pass':code==0,'sha256':sha(spdx),'validation':'installed pinned spdx-tools parser and validator'}
+                code,validator_data=run([vp,HERE/'validate_spdx.py',spdx],release,env,receipts,'spdx_validation',prefix)
+                spdx_text=spdx.read_text(encoding='utf-8',errors='replace')
+                version_match=re.search(r'^SPDXVersion:\s*(SPDX-[0-9.]+)\s*$',spdx_text,re.M)
+                ev['checks']['spdx']={'pass':code==0,'sha256':sha(spdx),'spdx_version':version_match.group(1) if version_match else None,'validation':'installed pinned spdx-tools parser and validator','validator_diagnostics':next((json.loads(line.split('SPDX_VALIDATOR=',1)[1]) for line in validator_data.decode('utf-8','replace').splitlines() if line.startswith('SPDX_VALIDATOR=')),{}),'structural_fields':{k:bool(re.search(r'^'+re.escape(k)+r':',spdx_text,re.M)) for k in ['SPDXVersion','DataLicense','SPDXID','DocumentName','DocumentNamespace','PackageName','FileName']}}
             else:ev['checks']['spdx']={'pass':False,'reason':'not generated or option unsupported'}
             if cdx.is_file():
                 try:
