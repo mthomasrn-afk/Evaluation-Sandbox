@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Synthetic narrowly scoped witness for Cargo creating registry bookkeeping."""
 import hashlib,json,os,pathlib,subprocess,tempfile,sys,shutil
-p=pathlib.Path; H=lambda b:hashlib.sha256(b).hexdigest()
+p=pathlib; H=lambda b:hashlib.sha256(b).hexdigest()
 root=p.Path(tempfile.mkdtemp(prefix='cargo-cache-probe-',dir=os.environ.get('RUNNER_TEMP')))
 out=p.Path.cwd()/'uae-r3-evidence';out.mkdir(exist_ok=True)
 assert os.getenv('GITHUB_ACTIONS')=='true' and os.getenv('RUNNER_ARCH')=='X64'
