@@ -1,0 +1,39 @@
+name: UAE R5 controlled native build
+on:
+  push:
+    branches: [evaluation/uae-01-a01-r5]
+    paths: ['.github/workflows/uae-r5.yml']
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            python: '3.13.11'
+          - runner: windows-2022
+            python: '3.14.11'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - shell: pwsh
+        run: |
+          python evaluations/uae-r5/build.py
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: uae-r5-observations-${{ matrix.runner }}
+          path: r5-evidence/
+          if-no-files-found: warn
+          retention-days: 2
