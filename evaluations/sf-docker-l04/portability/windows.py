@@ -23,7 +23,7 @@ def run(label,args,timeout=180,required=True):
  except OSError as e:rec={'label':label,'exit':None,'error':type(e).__name__,'winerror':getattr(e,'winerror',None)}
  rec['ms']=round((time.monotonic()-t)*1000)
  for k in ('stdout','stderr'):
-  if k in rec:rec[k]=rec[k].replace(str(work),'[owned temp]').replace(str(stage),'[synthetic transfer]').replace(str(p.cwd()),'[checkout]')[:12000]
+  if k in rec:rec[k]=rec[k].replace(str(work),'[owned temp]').replace(str(stage),'[synthetic transfer]').replace(str(p.Path.cwd()),'[checkout]')[:12000]
  records.append(rec); save();print(json.dumps(rec,sort_keys=True),flush=True)
  if required and rec['exit']!=0:raise RuntimeError(label+' failed')
  return rec
@@ -39,6 +39,7 @@ try:
  initial=run('initial-distros',[wsl,'--list','--verbose'],required=False)
  assert name not in initial.get('stdout','')
  meta=json.loads((stage/'image-identity.json').read_text())
+ assert meta['sha256']=='b3c6ce890637e9c0748f5e47986d84d4ea994d0452b4bf22e18b0cc7d4a09ad1' and meta['bytes']==129722880 and meta['image_id']=='sha256:9e8cb346c35ee4e668c763c98be3458f2daa4925df1a683dc6d91c6d8565e22e'
  assert sha(stage/'image.tar')==meta['sha256'] and (stage/'image.tar').stat().st_size==meta['bytes']
  assert sha(stage/'linux.json')==meta['normalized_sha256']=='8de83f3ce6943cb3c7081aacbb99d95caa8e88f8a549ca586fecf246fb9f4a5e'
  result['transferred_image']=meta;save()
