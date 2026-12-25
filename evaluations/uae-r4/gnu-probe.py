@@ -1,6 +1,10 @@
 import json,os,pathlib,hashlib,urllib.request,subprocess,concurrent.futures,tempfile,re
 here=pathlib.Path(__file__).resolve().parent;out=pathlib.Path('r4-qualification');out.mkdir(exist_ok=True)
 pins=json.loads((here/'gnu-pins.json').read_text())
+tar_path=pathlib.Path(os.environ['SystemRoot'])/'System32/tar.exe'
+if not tar_path.is_file():tar_path=pathlib.Path('C:/msys64/usr/bin/bsdtar.exe')
+if not tar_path.is_file():raise RuntimeError('prior qualified extraction tool unavailable')
+print(subprocess.check_output([str(tar_path),'--version'],text=True).strip(),flush=True)
 pins=[p for p in pins if not any(p['filename'].startswith('mingw-w64-ucrt-x86_64-'+n+'-') for n in ['tcl','tk','tzdata','mpdecimal','libyaml'])]
 def sha(p):return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
 from contextlib import nullcontext
@@ -19,7 +23,7 @@ with nullcontext(tempfile.mkdtemp(prefix='r4-existing-gnu-')) as d:
    records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':None,'metapackage_no_payload':True});continue
   # Only extract native build/runtime payloads, skip docs and locales (no redistributed archive).
   print('EXTRACT',f.name,flush=True)
-  z=subprocess.run(['tar.exe','-xf',str(f),'-C',str(install),'--exclude','ucrt64/share/doc/*','--exclude','ucrt64/share/man/*','--exclude','ucrt64/share/locale/*','ucrt64'],capture_output=True)
+  z=subprocess.run([str(tar_path),'-xf',str(f),'-C',str(install),'--exclude','ucrt64/share/doc/*','--exclude','ucrt64/share/man/*','--exclude','ucrt64/share/locale/*','ucrt64'],capture_output=True)
   if z.returncode:raise RuntimeError('package extraction failed '+f.name+' '+z.stderr.decode(errors='replace')[:240])
   records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':z.returncode})
  bin=install/'ucrt64/bin';env=os.environ.copy();env['PATH']=str(bin)+';'+env['SystemRoot']+'\\System32;'+env['SystemRoot']
@@ -37,6 +41,6 @@ with nullcontext(tempfile.mkdtemp(prefix='r4-existing-gnu-')) as d:
  run([bin/'rustc.exe','--edition=2024','--target','x86_64-pc-windows-gnu','-L','native=.','-l','static=fixture','-C','linker='+str(bin/'gcc.exe'),'probe.rs','-o','probe.exe'])
  result=run([root/'probe.exe']);imp=run([bin/'objdump.exe','-p','probe.exe']);dlls=sorted(set(re.findall(r'DLL Name:\s*(\S+)',imp.stdout)))
  if result.stdout.strip()!='GNU_UCRT_NATIVE_OK' or any(re.match(r'(?i)(vcruntime|msvcp|msvcr)\d',x) for x in dlls):raise RuntimeError('synthetic GNU witness unexpected')
- artifact={'platform':'Windows native x64','toolchain_pins':records,'versions':versions,'synthetic_c_rust_link_run_exit':result.returncode,'stdout':result.stdout.strip(),'binary_sha256':sha(root/'probe.exe'),'imported_dlls':dlls,'bundled_dll_candidates':[{'filename':x,'sha256':sha(bin/x)} for x in dlls if (bin/x).is_file()],'scope':'Existing pinned GNU/UCRT toolchain witness only; no mise full GNU build or runtime redistribution clearance. No output binary or toolchain published.'}
+ artifact={'extractor':str(tar_path.name),'platform':'Windows native x64','toolchain_pins':records,'versions':versions,'synthetic_c_rust_link_run_exit':result.returncode,'stdout':result.stdout.strip(),'binary_sha256':sha(root/'probe.exe'),'imported_dlls':dlls,'bundled_dll_candidates':[{'filename':x,'sha256':sha(bin/x)} for x in dlls if (bin/x).is_file()],'scope':'Existing pinned GNU/UCRT toolchain witness only; no mise full GNU build or runtime redistribution clearance. No output binary or toolchain published.'}
  (out/'gnu-probe.json').write_text(json.dumps(artifact,indent=2)+'\n')
  print(json.dumps({'status':'PASS','versions':versions,'imports':dlls},sort_keys=True))
