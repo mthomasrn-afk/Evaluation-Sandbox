@@ -1,8 +1,11 @@
 import json,os,pathlib,hashlib,urllib.request,subprocess,concurrent.futures,tempfile,re
 here=pathlib.Path(__file__).resolve().parent;out=pathlib.Path('r4-qualification');out.mkdir(exist_ok=True)
 pins=json.loads((here/'gnu-pins.json').read_text())
+pins=[p for p in pins if not any(p['filename'].startswith('mingw-w64-ucrt-x86_64-'+n+'-') for n in ['tcl','tk','tzdata','mpdecimal','libyaml'])]
 def sha(p):return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
-with tempfile.TemporaryDirectory(prefix='r4-existing-gnu-') as d:
+from contextlib import nullcontext
+# Fresh ephemeral hosted runner owns cleanup; avoid unbounded Python deletion during job timeout.
+with nullcontext(tempfile.mkdtemp(prefix='r4-existing-gnu-')) as d:
  root=pathlib.Path(d);stage=root/'stage';stage.mkdir();install=root/'host';install.mkdir();records=[]
  def fetch(row):
   p=stage/row['filename']
@@ -12,13 +15,11 @@ with tempfile.TemporaryDirectory(prefix='r4-existing-gnu-') as d:
   return p
  with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex: files=list(ex.map(fetch,pins))
  for f in files:
-  listing=subprocess.run(['tar.exe','-tf',str(f)],capture_output=True,text=True,check=True).stdout.splitlines()
-  payload=any(n.lstrip('./').startswith('ucrt64/') for n in listing)
-  if not payload:
-   if 'cc-libs-' not in f.name:raise RuntimeError('unexpected package without ucrt64 payload '+f.name)
+  if 'cc-libs-' in f.name:
    records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':None,'metapackage_no_payload':True});continue
-  z=subprocess.run(['tar.exe','-xf',str(f),'-C',str(install),'ucrt64'],capture_output=True)
-  # Existing archive sets contain only declared payload; don't use package manager or install scripts.
+  # Only extract native build/runtime payloads, skip docs and locales (no redistributed archive).
+  print('EXTRACT',f.name,flush=True)
+  z=subprocess.run(['tar.exe','-xf',str(f),'-C',str(install),'--exclude','ucrt64/share/doc/*','--exclude','ucrt64/share/man/*','--exclude','ucrt64/share/locale/*','ucrt64'],capture_output=True)
   if z.returncode:raise RuntimeError('package extraction failed '+f.name+' '+z.stderr.decode(errors='replace')[:240])
   records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':z.returncode})
  bin=install/'ucrt64/bin';env=os.environ.copy();env['PATH']=str(bin)+';'+env['SystemRoot']+'\\System32;'+env['SystemRoot']

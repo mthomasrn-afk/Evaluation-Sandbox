@@ -1,0 +1,26 @@
+name: R4 targeted source and existing GNU substrate verification
+on:
+  push:
+    branches: [evaluation/uae-r4-gnu-final]
+    paths: ['evaluations/uae-r4/**','.github/workflows/uae-r4-gnu-final.yml']
+permissions:
+  contents: read
+jobs:
+  gnu-host:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Native existing pinned GNU UCRT substrate probe
+        run: python -B evaluations/uae-r4/gnu-probe.py
+      - name: Return digest-only native probe receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r4-gnu
+          path: r4-qualification/
+          retention-days: 2
+          if-no-files-found: warn
