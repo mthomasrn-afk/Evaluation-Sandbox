@@ -12,9 +12,14 @@ with tempfile.TemporaryDirectory(prefix='r4-existing-gnu-') as d:
   return p
  with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex: files=list(ex.map(fetch,pins))
  for f in files:
+  listing=subprocess.run(['tar.exe','-tf',str(f)],capture_output=True,text=True,check=True).stdout.splitlines()
+  payload=any(n.lstrip('./').startswith('ucrt64/') for n in listing)
+  if not payload:
+   if 'cc-libs-' not in f.name:raise RuntimeError('unexpected package without ucrt64 payload '+f.name)
+   records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':None,'metapackage_no_payload':True});continue
   z=subprocess.run(['tar.exe','-xf',str(f),'-C',str(install),'ucrt64'],capture_output=True)
   # Existing archive sets contain only declared payload; don't use package manager or install scripts.
-  if z.returncode:raise RuntimeError('package extraction failed '+f.name)
+  if z.returncode:raise RuntimeError('package extraction failed '+f.name+' '+z.stderr.decode(errors='replace')[:240])
   records.append({'file':f.name,'sha256':sha(f),'bytes':f.stat().st_size,'extract_exit':z.returncode})
  bin=install/'ucrt64/bin';env=os.environ.copy();env['PATH']=str(bin)+';'+env['SystemRoot']+'\\System32;'+env['SystemRoot']
  def run(args,required=True):
