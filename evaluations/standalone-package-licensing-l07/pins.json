@@ -1,0 +1,500 @@
+[
+  {
+    "bytes": 16897903,
+    "filename": "numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "8cba086a43d54ca804ce711b2a940b16e452807acebe7852ff327f1ecd49b0d4",
+    "upstream_url": "https://files.pythonhosted.org/packages/65/fb/2b23769462b34398d9326081fad5655198fcf18966fcb1f1e49db44fbf31/numpy-2.3.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+  },
+  {
+    "bytes": 13078442,
+    "filename": "numpy-2.3.5-cp311-cp311-win_amd64.whl",
+    "sha256": "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c",
+    "upstream_url": "https://files.pythonhosted.org/packages/aa/44/9fe81ae1dcc29c531843852e2874080dc441338574ccc4306b39e2ff6e59/numpy-2.3.5-cp311-cp311-win_amd64.whl"
+  },
+  {
+    "bytes": 35899798,
+    "filename": "scipy-1.16.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "sha256": "0151a0749efeaaab78711c78422d413c583b8cdd2011a3c1d6c794938ee9fdb2",
+    "upstream_url": "https://files.pythonhosted.org/packages/ca/6e/8942461cf2636cdae083e3eb72622a7fbbfa5cf559c7d13ab250a5dbdc01/scipy-1.16.3-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "removed": [
+      {
+        "member": "scipy/io/tests/data/array_float32_1d.sav",
+        "sha256": "03fc575a47d2d6c402c4fe0e35ecde119be52845f06754cf1b6ac208576604d3",
+        "bytes": 2628
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_2d.sav",
+        "sha256": "a8998df78a72c17ce75cc1f3b7e2fa0c981a22afc57ebb9528997f2cc688f145",
+        "bytes": 3192
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_3d.sav",
+        "sha256": "53b3fa02cecdc3a2dd058d694ce696f42f8efcd9572d76704a06d3dc7f19f2e9",
+        "bytes": 13752
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_4d.sav",
+        "sha256": "4e5e9eac4c3f66adddc156d5c8f5d15aa07cdeefe8e3090854539edf042b4aba",
+        "bytes": 6616
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_5d.sav",
+        "sha256": "5666818020fce78b306322e8b8330725fe0b2fa8943606a310e41fd295231e38",
+        "bytes": 7896
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_6d.sav",
+        "sha256": "95bee6a1d2343900f078959b0f1115d8e75d7df2a0320ab5b6f0b2e442bab0e5",
+        "bytes": 19416
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_7d.sav",
+        "sha256": "a6a2d6228c5ebfdb0b0acf4b2f0c4594ce11085c311c2e10d1d104cf9efc9a92",
+        "bytes": 3288
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_8d.sav",
+        "sha256": "47c034d387fd5cb5af17a78a30d12a22b0ba3c63f5bcb66bf6c16a6b0a8cf190",
+        "bytes": 13656
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_1d.sav",
+        "sha256": "b15eea14dc072bea6b1b9bce0daee6e4760aec7947fe5a9d7ec2396354560f28",
+        "bytes": 2692
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_2d.sav",
+        "sha256": "6f46ebbcaeb141e7b3a11bae8e611c24dc36bfa6df0122ccdc5498f6ee5d3128",
+        "bytes": 3256
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_3d.sav",
+        "sha256": "6bf2328356233c1461e81f8dfe7fc11885631637b82be10f89b295f9b3db17b1",
+        "bytes": 13816
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_4d.sav",
+        "sha256": "717ae41c794fca862cb432ff389d79fb9e6c64e39e0cd5b6389dca5a106ff8a9",
+        "bytes": 6680
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_5d.sav",
+        "sha256": "81154067a8dea8567221023d25504779df58d2c8d2f96e1b2ec79bd35ac8706b",
+        "bytes": 7960
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_6d.sav",
+        "sha256": "f7289cf824224b4611fe8c36c94036362c7435bfd808a314b0880f8607094f57",
+        "bytes": 19480
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_7d.sav",
+        "sha256": "469d6cf116d6f1ea042114eac5b6b8a29032634ba14eecb2dd893046536ca505",
+        "bytes": 3352
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_8d.sav",
+        "sha256": "5a4dc37760a50305a9ad72ca6689f76e563b68cbccac9ab3fcd5f32b42793056",
+        "bytes": 13720
+      },
+      {
+        "member": "scipy/io/tests/data/invalid_pointer.sav",
+        "sha256": "2668282125c2e2be5f4a623916ac9aa6f9b3438aa960b7fef4deff12dd69d474",
+        "bytes": 1280
+      },
+      {
+        "member": "scipy/io/tests/data/null_pointer.sav",
+        "sha256": "3ffddafec53ad78177227c0cf368d232d5b2712664bea467d5aa7077c5f16ed1",
+        "bytes": 2180
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_byte.sav",
+        "sha256": "74d25b704e4e54363fc07c0dfd4054b5f211775dceaaef910443bbe20e52b010",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_byte_descr.sav",
+        "sha256": "0cd4e60e00d63aece5427adc78447a609d0dbad514c19f6da3354c056426bae6",
+        "bytes": 2124
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_complex32.sav",
+        "sha256": "34677e12f985660b7c2a8e4c3f74ff4cbc326f2eb24b405733f396f35f7b8695",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_complex64.sav",
+        "sha256": "805056b71b806a36b3ba918549bbe55943c360af897568197045a2876fbb2185",
+        "bytes": 2084
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_float32.sav",
+        "sha256": "130590c36253c2af7d0875690c0878476d11d2359aca75c005a1366934665ebb",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_float64.sav",
+        "sha256": "88f703960175b741e869bbcd2d609b4a24cf21af6bbd511b3861a613fdc896c9",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_heap_pointer.sav",
+        "sha256": "25765b3e69ed5c82ec34eb8b20a2fca9dbbc80325e918ae537d0d0c405af7b41",
+        "bytes": 2204
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int16.sav",
+        "sha256": "90304b6cf606a36a739990e1ca5f2b943bf497a4cc1162c8a0bb668095c33249",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int32.sav",
+        "sha256": "2332702ef128a962cee4945a1e9f2a0a17e9b656ae53e965deb6f44df0c333c6",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int64.sav",
+        "sha256": "f9a48741189a137c2303120dc2e2d7df7ffcaa65a5e065244c7e397a54e403ef",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_string.sav",
+        "sha256": "010ee267c74a93d41f9cb74ff6274abf5a23cf433f4b0a4bed701499b1e87434",
+        "bytes": 2124
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint16.sav",
+        "sha256": "f76f1f9b12ec40cf37b9ee1e512dc8127b0b484ce61c19250c0e7d24052f18af",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint32.sav",
+        "sha256": "5f745b3e14bafdefaefb54b580cc85eecf72b3ba15e993703eb26a27acc826c9",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint64.sav",
+        "sha256": "7df5724b6a0a9fd3c3b568c974e8d2453d8a673cba32c720778bb9e3430f1c2e",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays.sav",
+        "sha256": "4f31fe19fd0981b3ff3a078a61b57c65b257bd6b7555eb5d52be82ff38949738",
+        "bytes": 2580
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_byte_idl80.sav",
+        "sha256": "a0e9a14e798a944eb4f8930945132fff37c5b38cea8a830df1003495d960419a",
+        "bytes": 1388
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_replicated.sav",
+        "sha256": "91753c8fd408d90f03db60d56e81fd7f0c034122d5bee58c265de220e854007f",
+        "bytes": 2936
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_replicated_3d.sav",
+        "sha256": "b37654c214fa4df8957e4e001814b2c58478151ce8e2c650913c450896c840c2",
+        "bytes": 4608
+      },
+      {
+        "member": "scipy/io/tests/data/struct_inherit.sav",
+        "sha256": "e186a30597088ea310e022349515235e9603637ac8e6fcc9273398a635aa3899",
+        "bytes": 2404
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays.sav",
+        "sha256": "7e495d3baf913b6b8037f008f6133a4846813eb05ff137e2a1d1462695626aa8",
+        "bytes": 2408
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays_replicated.sav",
+        "sha256": "78a55ead1d0ba03f42b8d969c2805c9fb048763dfef31e7a54d83ef909fb1e07",
+        "bytes": 2492
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays_replicated_3d.sav",
+        "sha256": "becaa11a99f762464462342e23e1a85fc260e43bfc036b91b4fd24cd092ae258",
+        "bytes": 2872
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers.sav",
+        "sha256": "66ae9de55f598a3a687312698a6add153406f36ec6003064301ffee80c1e0d82",
+        "bytes": 2268
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers_replicated.sav",
+        "sha256": "6885cf0485d37cf99de0868ba580f95bf1d4a0839d2f96371e3ed639e44cdac0",
+        "bytes": 2304
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers_replicated_3d.sav",
+        "sha256": "b758e15579a15ba568b5030d6747efd2c0ceda990de04bad1acc79368e15250b",
+        "bytes": 2456
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars.sav",
+        "sha256": "2d82028c4473189fd5bd882dc09fd4a76b2f413bfcc01ccd7150f79ec77f38f8",
+        "bytes": 2316
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars_replicated.sav",
+        "sha256": "970ddf0b8929a62e8151601de27f3587cfca82851d889979508b770af248b81b",
+        "bytes": 2480
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars_replicated_3d.sav",
+        "sha256": "c5502ea7a7f575257f22c4b00500b7295b3478b119ebea3911a653f725280d92",
+        "bytes": 3240
+      },
+      {
+        "member": "scipy/io/tests/data/various_compressed.sav",
+        "sha256": "1feee973e442431e72ebf21b1e4d6107a39f9e1bee3f25ba109ab813023d88c7",
+        "bytes": 1015
+      }
+    ]
+  },
+  {
+    "bytes": 38722107,
+    "filename": "scipy-1.16.3-cp311-cp311-win_amd64.whl",
+    "sha256": "53c3844d527213631e886621df5695d35e4f6a75f620dca412bcd292f6b87d78",
+    "upstream_url": "https://files.pythonhosted.org/packages/f1/d0/22ec7036ba0b0a35bccb7f25ab407382ed34af0b111475eb301c16f8a2e5/scipy-1.16.3-cp311-cp311-win_amd64.whl",
+    "removed": [
+      {
+        "member": "scipy/io/tests/data/array_float32_1d.sav",
+        "sha256": "03fc575a47d2d6c402c4fe0e35ecde119be52845f06754cf1b6ac208576604d3",
+        "bytes": 2628
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_2d.sav",
+        "sha256": "a8998df78a72c17ce75cc1f3b7e2fa0c981a22afc57ebb9528997f2cc688f145",
+        "bytes": 3192
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_3d.sav",
+        "sha256": "53b3fa02cecdc3a2dd058d694ce696f42f8efcd9572d76704a06d3dc7f19f2e9",
+        "bytes": 13752
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_4d.sav",
+        "sha256": "4e5e9eac4c3f66adddc156d5c8f5d15aa07cdeefe8e3090854539edf042b4aba",
+        "bytes": 6616
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_5d.sav",
+        "sha256": "5666818020fce78b306322e8b8330725fe0b2fa8943606a310e41fd295231e38",
+        "bytes": 7896
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_6d.sav",
+        "sha256": "95bee6a1d2343900f078959b0f1115d8e75d7df2a0320ab5b6f0b2e442bab0e5",
+        "bytes": 19416
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_7d.sav",
+        "sha256": "a6a2d6228c5ebfdb0b0acf4b2f0c4594ce11085c311c2e10d1d104cf9efc9a92",
+        "bytes": 3288
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_8d.sav",
+        "sha256": "47c034d387fd5cb5af17a78a30d12a22b0ba3c63f5bcb66bf6c16a6b0a8cf190",
+        "bytes": 13656
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_1d.sav",
+        "sha256": "b15eea14dc072bea6b1b9bce0daee6e4760aec7947fe5a9d7ec2396354560f28",
+        "bytes": 2692
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_2d.sav",
+        "sha256": "6f46ebbcaeb141e7b3a11bae8e611c24dc36bfa6df0122ccdc5498f6ee5d3128",
+        "bytes": 3256
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_3d.sav",
+        "sha256": "6bf2328356233c1461e81f8dfe7fc11885631637b82be10f89b295f9b3db17b1",
+        "bytes": 13816
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_4d.sav",
+        "sha256": "717ae41c794fca862cb432ff389d79fb9e6c64e39e0cd5b6389dca5a106ff8a9",
+        "bytes": 6680
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_5d.sav",
+        "sha256": "81154067a8dea8567221023d25504779df58d2c8d2f96e1b2ec79bd35ac8706b",
+        "bytes": 7960
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_6d.sav",
+        "sha256": "f7289cf824224b4611fe8c36c94036362c7435bfd808a314b0880f8607094f57",
+        "bytes": 19480
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_7d.sav",
+        "sha256": "469d6cf116d6f1ea042114eac5b6b8a29032634ba14eecb2dd893046536ca505",
+        "bytes": 3352
+      },
+      {
+        "member": "scipy/io/tests/data/array_float32_pointer_8d.sav",
+        "sha256": "5a4dc37760a50305a9ad72ca6689f76e563b68cbccac9ab3fcd5f32b42793056",
+        "bytes": 13720
+      },
+      {
+        "member": "scipy/io/tests/data/invalid_pointer.sav",
+        "sha256": "2668282125c2e2be5f4a623916ac9aa6f9b3438aa960b7fef4deff12dd69d474",
+        "bytes": 1280
+      },
+      {
+        "member": "scipy/io/tests/data/null_pointer.sav",
+        "sha256": "3ffddafec53ad78177227c0cf368d232d5b2712664bea467d5aa7077c5f16ed1",
+        "bytes": 2180
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_byte.sav",
+        "sha256": "74d25b704e4e54363fc07c0dfd4054b5f211775dceaaef910443bbe20e52b010",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_byte_descr.sav",
+        "sha256": "0cd4e60e00d63aece5427adc78447a609d0dbad514c19f6da3354c056426bae6",
+        "bytes": 2124
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_complex32.sav",
+        "sha256": "34677e12f985660b7c2a8e4c3f74ff4cbc326f2eb24b405733f396f35f7b8695",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_complex64.sav",
+        "sha256": "805056b71b806a36b3ba918549bbe55943c360af897568197045a2876fbb2185",
+        "bytes": 2084
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_float32.sav",
+        "sha256": "130590c36253c2af7d0875690c0878476d11d2359aca75c005a1366934665ebb",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_float64.sav",
+        "sha256": "88f703960175b741e869bbcd2d609b4a24cf21af6bbd511b3861a613fdc896c9",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_heap_pointer.sav",
+        "sha256": "25765b3e69ed5c82ec34eb8b20a2fca9dbbc80325e918ae537d0d0c405af7b41",
+        "bytes": 2204
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int16.sav",
+        "sha256": "90304b6cf606a36a739990e1ca5f2b943bf497a4cc1162c8a0bb668095c33249",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int32.sav",
+        "sha256": "2332702ef128a962cee4945a1e9f2a0a17e9b656ae53e965deb6f44df0c333c6",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_int64.sav",
+        "sha256": "f9a48741189a137c2303120dc2e2d7df7ffcaa65a5e065244c7e397a54e403ef",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_string.sav",
+        "sha256": "010ee267c74a93d41f9cb74ff6274abf5a23cf433f4b0a4bed701499b1e87434",
+        "bytes": 2124
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint16.sav",
+        "sha256": "f76f1f9b12ec40cf37b9ee1e512dc8127b0b484ce61c19250c0e7d24052f18af",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint32.sav",
+        "sha256": "5f745b3e14bafdefaefb54b580cc85eecf72b3ba15e993703eb26a27acc826c9",
+        "bytes": 2072
+      },
+      {
+        "member": "scipy/io/tests/data/scalar_uint64.sav",
+        "sha256": "7df5724b6a0a9fd3c3b568c974e8d2453d8a673cba32c720778bb9e3430f1c2e",
+        "bytes": 2076
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays.sav",
+        "sha256": "4f31fe19fd0981b3ff3a078a61b57c65b257bd6b7555eb5d52be82ff38949738",
+        "bytes": 2580
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_byte_idl80.sav",
+        "sha256": "a0e9a14e798a944eb4f8930945132fff37c5b38cea8a830df1003495d960419a",
+        "bytes": 1388
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_replicated.sav",
+        "sha256": "91753c8fd408d90f03db60d56e81fd7f0c034122d5bee58c265de220e854007f",
+        "bytes": 2936
+      },
+      {
+        "member": "scipy/io/tests/data/struct_arrays_replicated_3d.sav",
+        "sha256": "b37654c214fa4df8957e4e001814b2c58478151ce8e2c650913c450896c840c2",
+        "bytes": 4608
+      },
+      {
+        "member": "scipy/io/tests/data/struct_inherit.sav",
+        "sha256": "e186a30597088ea310e022349515235e9603637ac8e6fcc9273398a635aa3899",
+        "bytes": 2404
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers.sav",
+        "sha256": "66ae9de55f598a3a687312698a6add153406f36ec6003064301ffee80c1e0d82",
+        "bytes": 2268
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers_replicated.sav",
+        "sha256": "6885cf0485d37cf99de0868ba580f95bf1d4a0839d2f96371e3ed639e44cdac0",
+        "bytes": 2304
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointers_replicated_3d.sav",
+        "sha256": "b758e15579a15ba568b5030d6747efd2c0ceda990de04bad1acc79368e15250b",
+        "bytes": 2456
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays.sav",
+        "sha256": "7e495d3baf913b6b8037f008f6133a4846813eb05ff137e2a1d1462695626aa8",
+        "bytes": 2408
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays_replicated.sav",
+        "sha256": "78a55ead1d0ba03f42b8d969c2805c9fb048763dfef31e7a54d83ef909fb1e07",
+        "bytes": 2492
+      },
+      {
+        "member": "scipy/io/tests/data/struct_pointer_arrays_replicated_3d.sav",
+        "sha256": "becaa11a99f762464462342e23e1a85fc260e43bfc036b91b4fd24cd092ae258",
+        "bytes": 2872
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars.sav",
+        "sha256": "2d82028c4473189fd5bd882dc09fd4a76b2f413bfcc01ccd7150f79ec77f38f8",
+        "bytes": 2316
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars_replicated.sav",
+        "sha256": "970ddf0b8929a62e8151601de27f3587cfca82851d889979508b770af248b81b",
+        "bytes": 2480
+      },
+      {
+        "member": "scipy/io/tests/data/struct_scalars_replicated_3d.sav",
+        "sha256": "c5502ea7a7f575257f22c4b00500b7295b3478b119ebea3911a653f725280d92",
+        "bytes": 3240
+      },
+      {
+        "member": "scipy/io/tests/data/various_compressed.sav",
+        "sha256": "1feee973e442431e72ebf21b1e4d6107a39f9e1bee3f25ba109ab813023d88c7",
+        "bytes": 1015
+      }
+    ]
+  }
+]
