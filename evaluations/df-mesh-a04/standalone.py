@@ -38,7 +38,7 @@ def main():
                 b=get(p['upstream_url']);require(len(b)==p['bytes'] and sha(b)==p['sha256'],'publisher_pin_mismatch')
                 f=wh/p['filename'];f.write_bytes(b)
                 if f.name.startswith('trimesh-'):
-                    code=(PRIOR/'resource_projection.py').read_bytes()
+                    code_raw=(PRIOR/'resource_projection.py').read_bytes();code=code_raw.replace(b'\r\n',b'\n');r['projection_source_checkout_sha256']=sha(code_raw);r['projection_source_normalized_sha256']=sha(code)
                     require(sha(code)=='ae9761e3fda68318a743aacac363179ff7eaca89e1fd941f70a0b1e63e1cd914','projection_source_digest')
                     old=b'i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr'
                     new=b'i.create_system=3;i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr'

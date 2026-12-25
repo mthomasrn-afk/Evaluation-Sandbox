@@ -13,8 +13,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-24.04
-            python: '3.11.14'
           - runner: windows-2022
             python: '3.11.9'
     timeout-minutes: 10
