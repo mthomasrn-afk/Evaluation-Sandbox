@@ -14,7 +14,7 @@ def run(cmd,root,env):
 def main():
     p_name=platform.system();r={'platform':p_name,'arch':platform.machine(),'python':platform.python_version(),'cases':{},'package_records':[]}
     try:
-        require(p_name in ('Windows','Linux') and platform.python_version()=='3.11.14' and platform.machine().lower() in ('x86_64','amd64'),'unsupported platform')
+        require(p_name in ('Windows','Linux') and platform.python_version()==('3.11.9' if p_name=='Windows' else '3.11.14') and platform.machine().lower() in ('x86_64','amd64'),'unsupported platform')
         with tempfile.TemporaryDirectory(prefix='pkg_import_review_') as x:
             root=pathlib.Path(x);wheelhouse=root/'wheels';wheelhouse.mkdir()
             prefix='win_amd64' if p_name=='Windows' else 'manylinux'
