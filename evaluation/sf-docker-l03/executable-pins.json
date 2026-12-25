@@ -1,0 +1,86 @@
+[
+  {
+    "package": "docker-ce_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./etc/default/docker",
+    "bytes": 642,
+    "sha256": "3177ea62729e9f63474e41b5a740aeacd5c73eecd9c7b6cc499266adbc09d21b",
+    "mode": "0o644"
+  },
+  {
+    "package": "docker-ce_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./etc/init.d/docker",
+    "bytes": 2946,
+    "sha256": "4a23b31d8f74bb420b0fb16684c54c3c8785c2f92c36f902b82d2ef24baeed95",
+    "mode": "0o755"
+  },
+  {
+    "package": "docker-ce_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/docker-proxy",
+    "bytes": 3145214,
+    "sha256": "3729f129b85b9db16229f1f582c85c74e679981793ae6e419f99b241d728e195",
+    "mode": "0o755"
+  },
+  {
+    "package": "docker-ce_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/dockerd",
+    "bytes": 111585112,
+    "sha256": "d96378a79a07464dd168b54ab15a97285e32e5f93ad13bee58d568508bae3395",
+    "mode": "0o755"
+  },
+  {
+    "package": "docker-ce_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/libexec/docker/docker-init",
+    "bytes": 765072,
+    "sha256": "b56222e5de588e41f032b39a89b9b052dcc5c2b574f8c68119013335aa58603d",
+    "mode": "0o755"
+  },
+  {
+    "package": "docker-ce-cli_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/docker",
+    "bytes": 37945998,
+    "sha256": "9fd32c4a21134b0ec2f88b81edbe67b22e7b0b0424fd98a96a0b3ce5cc9f537e",
+    "mode": "0o755"
+  },
+  {
+    "package": "docker-ce-cli_29.10.2-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/share/bash-completion/completions/docker",
+    "bytes": 16153,
+    "sha256": "26584d7fabf631262d40016f2a29d1f13ee5a5247f992ecd9e901f162a086c3b",
+    "mode": "0o644"
+  },
+  {
+    "package": "docker-buildx-plugin_0.39.1-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/libexec/docker/cli-plugins/docker-buildx",
+    "bytes": 75252797,
+    "sha256": "681fa83cb1967029b2d2f0d4c554195b02958bd2a66ae64d3e6b80aa9c2043d4",
+    "mode": "0o755"
+  },
+  {
+    "package": "containerd.io_2.4.3-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/containerd",
+    "bytes": 44410632,
+    "sha256": "5bec0a44090f58838f55e6893693c6975089fef5c0da56d433c9417313b1e638",
+    "mode": "0o755"
+  },
+  {
+    "package": "containerd.io_2.4.3-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/containerd-shim-runc-v2",
+    "bytes": 8491832,
+    "sha256": "4b772f20146fe699adde68dccafc89a5296c0f5f9a1752504f2b32ed491bfb47",
+    "mode": "0o755"
+  },
+  {
+    "package": "containerd.io_2.4.3-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/ctr",
+    "bytes": 26548096,
+    "sha256": "d56e83de43b89367052736e711e4a69f0a1359026ff6e635ca0c196c74c30523",
+    "mode": "0o755"
+  },
+  {
+    "package": "containerd.io_2.4.3-1~ubuntu.24.04~noble_amd64.deb",
+    "path": "./usr/bin/runc",
+    "bytes": 9723568,
+    "sha256": "67a79ef223a606db12e8fa5c1266fb0023f814c3d7598edbcb7185b8b99066b0",
+    "mode": "0o755"
+  }
+]

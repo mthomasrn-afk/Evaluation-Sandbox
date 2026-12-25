@@ -1,0 +1,49 @@
+name: Docker L03 retained substrate
+on:
+  push:
+    branches: [eval/sf-docker-l03]
+    paths: ['.github/workflows/sf-docker-l03.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage exact public distribution and pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          w="$RUNNER_TEMP/docker-l03"
+          mkdir -p "$w/evidence"
+          python3 evaluation/sf-docker-l03/prepare.py "$w" 2>&1 | tee "$w/evidence/stage.log"
+          cp "$w/publication-readback.json" "$w/base-identity.json" "$w/apt-signature.txt" "$w/evidence/"
+      - name: Actual retained execution and isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          w="$RUNNER_TEMP/docker-l03"
+          # Only this disposable job host; avoid service startup during dpkg and preserve runner network.
+          sudo systemctl stop docker.socket docker.service containerd.service || true
+          if sudo test -e /usr/sbin/policy-rc.d; then sudo cp -a /usr/sbin/policy-rc.d "$RUNNER_TEMP/l03-policy-backup"; fi
+          printf '#!/bin/sh\nexit 101\n' | sudo tee /usr/sbin/policy-rc.d >/dev/null
+          sudo chmod 755 /usr/sbin/policy-rc.d
+          trap 'if sudo test -e "$RUNNER_TEMP/l03-policy-backup"; then sudo mv "$RUNNER_TEMP/l03-policy-backup" /usr/sbin/policy-rc.d; else sudo rm -f /usr/sbin/policy-rc.d; fi' EXIT
+          sudo unshare --net -- bash "$GITHUB_WORKSPACE/evaluation/sf-docker-l03/qualification.sh" "$w"
+      - name: Preserve observations
+        if: always()
+        shell: bash
+        run: |
+          w="$RUNNER_TEMP/docker-l03"
+          mkdir -p "$w/evidence"
+          for f in publication-readback.json base-identity.json apt-signature.txt; do [ ! -f "$w/$f" ] || cp "$w/$f" "$w/evidence/"; done
+          sudo chown -R "$(id -u):$(id -g)" "$w/evidence"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sf-docker-l03-observations
+          path: ${{ runner.temp }}/docker-l03/evidence
+          retention-days: 1

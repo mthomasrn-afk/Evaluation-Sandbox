@@ -1,0 +1,129 @@
+{
+  "assets": [
+    {
+      "bytes": 75662121,
+      "filename": "SF-DOCKER-01-L02_Noble-amd64_Execution_Substrate_Notice_Distribution.zip",
+      "required_source_companions": [
+        {
+          "bytes": 61456124,
+          "filename": "SF-DOCKER-01-L01_Engine_Source_Review.zip",
+          "sha256": "dd65c46cee729beab1c2c068b16d96a57c412e0f4d81bc11736f0c9c34694611",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Engine_Source_Review.zip"
+        },
+        {
+          "bytes": 20523603,
+          "filename": "SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip",
+          "sha256": "2dc9d923462e9b8de15c325b058f6da99cb2f6ba86b9758e3ede52cf0f5b92e0",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip"
+        }
+      ],
+      "role": "runtime",
+      "sha256": "ca23004057522713d945c6dad090bb53259764833d721134deb1cff3085377bd",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L02_Noble-amd64_Execution_Substrate_Notice_Distribution.zip"
+    },
+    {
+      "bytes": 61456124,
+      "filename": "SF-DOCKER-01-L01_Engine_Source_Review.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "dd65c46cee729beab1c2c068b16d96a57c412e0f4d81bc11736f0c9c34694611",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Engine_Source_Review.zip"
+    },
+    {
+      "bytes": 62856461,
+      "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part01.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "8ffe642eac8a91dfea934b32c22819c7a79929d05c6b1a4bf4693432d19f1051",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part01.zip"
+    },
+    {
+      "bytes": 67811880,
+      "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part03.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "87f568e27212878fdbcff91111c5447570a318ac4f600c5c678803119cfe04dc",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part03.zip"
+    },
+    {
+      "bytes": 67120198,
+      "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part04.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "96160e18039bbcb9a4bc05b401a52a3423cba9bd7cf98183eec1bd0a66b1754a",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part04.zip"
+    },
+    {
+      "bytes": 11420227,
+      "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part05.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "8732d32ba3f79f9b810eba7d56903911a2b63c25752991f3bd6b283bf1b025c6",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part05.zip"
+    },
+    {
+      "bytes": 44587505,
+      "filename": "SF-DOCKER-01-L02_Python-3.12.16_Bookworm-amd64_Linux_OCI_Notice_Distribution.zip",
+      "required_source_companions": [
+        {
+          "bytes": 20523603,
+          "filename": "SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip",
+          "sha256": "2dc9d923462e9b8de15c325b058f6da99cb2f6ba86b9758e3ede52cf0f5b92e0",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip"
+        },
+        {
+          "bytes": 62856461,
+          "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part01.zip",
+          "sha256": "8ffe642eac8a91dfea934b32c22819c7a79929d05c6b1a4bf4693432d19f1051",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part01.zip"
+        },
+        {
+          "bytes": 67811880,
+          "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part03.zip",
+          "sha256": "87f568e27212878fdbcff91111c5447570a318ac4f600c5c678803119cfe04dc",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part03.zip"
+        },
+        {
+          "bytes": 67120198,
+          "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part04.zip",
+          "sha256": "96160e18039bbcb9a4bc05b401a52a3423cba9bd7cf98183eec1bd0a66b1754a",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part04.zip"
+        },
+        {
+          "bytes": 11420227,
+          "filename": "SF-DOCKER-01-L01_Debian_Bookworm_Source_Part05.zip",
+          "sha256": "8732d32ba3f79f9b810eba7d56903911a2b63c25752991f3bd6b283bf1b025c6",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01_Debian_Bookworm_Source_Part05.zip"
+        },
+        {
+          "bytes": 112482868,
+          "filename": "SF-DOCKER-01-L01-R3_Debian_Bookworm_GCC12_Source_Companion.zip",
+          "sha256": "41485703bb3926bda01e10c3fa14302854457712bd0fd4958075578ff26bae28",
+          "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01-R3_Debian_Bookworm_GCC12_Source_Companion.zip"
+        }
+      ],
+      "role": "runtime",
+      "sha256": "3fce02820968a86ce8b2ac00d60a7b5b2b58df73ea736083109f6ee9296d65de",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L02_Python-3.12.16_Bookworm-amd64_Linux_OCI_Notice_Distribution.zip"
+    },
+    {
+      "bytes": 20523603,
+      "filename": "SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "2dc9d923462e9b8de15c325b058f6da99cb2f6ba86b9758e3ede52cf0f5b92e0",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01-R2_Python_Tini_Linux_Source_Companion.zip"
+    },
+    {
+      "bytes": 112482868,
+      "filename": "SF-DOCKER-01-L01-R3_Debian_Bookworm_GCC12_Source_Companion.zip",
+      "required_source_companions": [],
+      "role": "source",
+      "sha256": "41485703bb3926bda01e10c3fa14302854457712bd0fd4958075578ff26bae28",
+      "url": "https://github.com/mthomasrn-afk/Evaluation-Sandbox/releases/download/sf-docker-01-l03-evaluation/SF-DOCKER-01-L01-R3_Debian_Bookworm_GCC12_Source_Companion.zip"
+    }
+  ],
+  "exclusions": "Superseded predecessors and unreviewed recovery material are not included. No proprietary Windows image. Native Windows execution remains separate; hosted Windows WSL2 route not demonstrated.",
+  "host_prerequisites": "Compatible Ubuntu Noble AMD64 host with systemd, container-capable kernel, normal host dependencies and privileges; no standalone host or universal offline installation claim.",
+  "scope": "Evaluation-only Docker execution substrate, not production admission. Original upstream licenses and notices accompany each exact distribution; corresponding source companions are independently downloadable from this same release. Do not substitute original upstream archives for modified privacy projections. Original upstream signatures apply only to their exact original signed objects."
+}
