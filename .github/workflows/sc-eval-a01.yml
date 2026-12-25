@@ -1,0 +1,36 @@
+name: ScanCode v33 native evaluation
+on:
+  push:
+    branches: [eval/scancode-toolkit-v33-fixture]
+    paths:
+      - 'evaluations/scancode-toolkit-v33/a01/**'
+      - '.github/workflows/sc-eval-a01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sc-eval-a01-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.ref == 'refs/heads/eval/scancode-toolkit-v33-fixture' && github.event.repository.private == false
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Run pinned upstream acquisition and synthetic witness
+        working-directory: evaluations/scancode-toolkit-v33/a01
+        shell: pwsh
+        run: |
+          python adapter.py --output (Join-Path $env:RUNNER_TEMP "sc-eval-receipt.json")
+          exit $LASTEXITCODE

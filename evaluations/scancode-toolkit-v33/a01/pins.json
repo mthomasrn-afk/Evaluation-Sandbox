@@ -1,0 +1,38 @@
+{
+  "architecture": "x64",
+  "assets": {
+    "linux": {
+      "bytes": 215813834,
+      "filename": "scancode-toolkit-v33.0.0_py3.13-linux.tar.gz",
+      "reviewed_scripts": {
+        "scancode-toolkit-v33.0.0/SCANCODE_VERSION": "b46357d7872379bd1d55c6488f2de00c87b5cccd99e3aec3c70c1ad8f91446e4",
+        "scancode-toolkit-v33.0.0/configure": "d231a6578cd0314d490039e09213dc8c47990598e588334fe5631b7c17b672d5",
+        "scancode-toolkit-v33.0.0/etc/thirdparty/flot-0.7.3-py3-none-any.whl": "b864b194a0fe8893eec7fe62c6b06f4c988da0bdf93b42fe522b728b29ca35bf",
+        "scancode-toolkit-v33.0.0/etc/thirdparty/virtualenv.pyz": "a1391f0716f8a679143ceb19c716070ce736e045409c2f165e8ce4ee091e5eb6",
+        "scancode-toolkit-v33.0.0/extractcode": "b8e260dcfbf2f11e8ba215b5d87776bd44c92acc0f1a090533ff74e0f3467681",
+        "scancode-toolkit-v33.0.0/scancode": "50add1b40ec7bd25592c663386d98fbef280d3f668f5ab9f89965ed0bf7583dc",
+        "scancode-toolkit-v33.0.0/scancode_toolkit-33.0.0-py3-none-any.whl": "7c0fdb72711ccd559d2dc7c2841ab519f2fbe26d38a6d829dc9afad4c2720ec5"
+      },
+      "sha256": "827612d184bf8ee913dd707c649781a9fad224ff72417e5c0ad64ef3c674dd75",
+      "url": "https://github.com/aboutcode-org/scancode-toolkit/releases/download/v33.0.0/scancode-toolkit-v33.0.0_py3.13-linux.tar.gz"
+    },
+    "windows": {
+      "bytes": 153315146,
+      "filename": "scancode-toolkit-v33.0.0_py3.13-windows.zip",
+      "reviewed_scripts": {
+        "scancode-toolkit-v33.0.0/SCANCODE_VERSION": "b46357d7872379bd1d55c6488f2de00c87b5cccd99e3aec3c70c1ad8f91446e4",
+        "scancode-toolkit-v33.0.0/configure.bat": "6255281e8f56dd9b70905cfdbbb0a7f956ac77c74f0d1520c2ded642661a694f",
+        "scancode-toolkit-v33.0.0/etc/thirdparty/flot-0.7.3-py3-none-any.whl": "b864b194a0fe8893eec7fe62c6b06f4c988da0bdf93b42fe522b728b29ca35bf",
+        "scancode-toolkit-v33.0.0/etc/thirdparty/virtualenv.pyz": "a1391f0716f8a679143ceb19c716070ce736e045409c2f165e8ce4ee091e5eb6",
+        "scancode-toolkit-v33.0.0/extractcode.bat": "f8ddbc73229933ffe9fc1bdc141b12b2042bd3733d3a5bf1547a73066a6a3eff",
+        "scancode-toolkit-v33.0.0/scancode.bat": "8e12c41509b80470404b6eb47049865270de2f331a27059ea0b4a6e4abc5ad60",
+        "scancode-toolkit-v33.0.0/scancode_toolkit-33.0.0-py3-none-any.whl": "ac30c69e52e1f419158d7058e4138ddbd6802278f56f02491a49c3fb1ec955a2"
+      },
+      "sha256": "f588feac9678382c55f5c0f14bba7f5f83a2daa99ad9a453ff56d0c86e0aaca8",
+      "url": "https://github.com/aboutcode-org/scancode-toolkit/releases/download/v33.0.0/scancode-toolkit-v33.0.0_py3.13-windows.zip"
+    }
+  },
+  "python": "3.13.11",
+  "root": "scancode-toolkit-v33.0.0",
+  "version": "33.0.0"
+}
