@@ -4,7 +4,7 @@ No caller-supplied private target; no raw source, logs, binary, or ScanCode cont
 """
 import concurrent.futures, os,sys,subprocess as sp,pathlib as p,json,hashlib,urllib.request,tarfile,zipfile,shutil,time,re,tomllib,collections,stat,tempfile
 ROOT=p.Path.cwd()
-OUT=ROOT/'r5-evidence'; OUT.mkdir(exist_ok=True)
+OUT=ROOT/'r6-evidence'; OUT.mkdir(exist_ok=True)
 WORK=p.Path(tempfile.mkdtemp(prefix='uae-r5-',dir=os.environ.get('RUNNER_TEMP')))
 ISWIN=os.name=='nt'; PLAT='windows' if ISWIN else 'linux'; TARGET='x86_64-pc-windows-gnu' if ISWIN else 'x86_64-unknown-linux-gnu'
 COMMIT='74b6b5fbcb361acb59705d3468a1f961f3444bac'
@@ -147,7 +147,7 @@ def derivative():
   emit('host-build-prerequisites',tools)
  else:
   cargo='cargo';rustc='rustc';e['RUSTUP_TOOLCHAIN']='1.100.1'
- e.update(CARGO_HOME=str(OFFLINE),CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(WORK/'target'),HTTP_PROXY='http://127.0.0.1:9',HTTPS_PROXY='http://127.0.0.1:9',ALL_PROXY='http://127.0.0.1:9',NO_PROXY='',CARGO_PROFILE_RELEASE_OPT_LEVEL='0',CARGO_PROFILE_RELEASE_LTO='false',CARGO_PROFILE_RELEASE_DEBUG='0',CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16',CARGO_PROFILE_RELEASE_PANIC='unwind')
+ e.update(CARGO_HOME=str(OFFLINE),CARGO_NET_OFFLINE='true',CARGO_TARGET_DIR=str(WORK/'target'),HTTP_PROXY='http://127.0.0.1:9',HTTPS_PROXY='http://127.0.0.1:9',ALL_PROXY='http://127.0.0.1:9',NO_PROXY='',CARGO_PROFILE_RELEASE_OPT_LEVEL='s',CARGO_PROFILE_RELEASE_STRIP='symbols',CARGO_PROFILE_RELEASE_LTO='false',CARGO_PROFILE_RELEASE_DEBUG='0',CARGO_PROFILE_RELEASE_CODEGEN_UNITS='16',CARGO_PROFILE_RELEASE_PANIC='unwind')
  # Build-only runtime imports and toolchain exact observations. Linux compiler pin same prior qualified rustup toolchain.
  rc,o,err=run('rustc-pinned',[rustc,'-vV'],WORK,e,60)
  req(rc==0 and b'release: 1.100.1' in o.read_bytes() and b'20ddd01716a87c0fcf06ae4752d85a4abc15bcdf' in o.read_bytes(),'rust identity')
@@ -179,9 +179,10 @@ def derivative():
  meta=json.loads(o.read_text(encoding='utf-8')); pkgs={x['id']:x for x in meta['packages']}
  nodes=meta['resolve']['nodes'];emit('resolved-graph',{'target':TARGET,'features':FEATURES,'nodes':[{'key':pkgs[x['id']]['name']+'-'+pkgs[x['id']]['version'],'features':x['features'],'license':pkgs[x['id']].get('license'),'dependencies':[pkgs[y]['name']+'-'+pkgs[y]['version'] for y in x['dependencies'] if y in pkgs]} for x in nodes]})
  STATUS['source_stage']='PASS';emit('status',STATUS)
- cmd=[cargo,'build','--release','--frozen','--target',TARGET,'-p','mise','--bin','mise','--message-format=json','--no-default-features','--features',FEATURES]
+ linkmap=WORK/'r6-link.map'
+ cmd=[cargo,'rustc','--release','--frozen','--target',TARGET,'-p','mise','--bin','mise','--message-format=json','--no-default-features','--features',FEATURES,'--','-C','link-arg=-Wl,-Map='+linkmap.as_posix()]
  # Actual compiler artifacts, not extrapolated from all possible dependency declarations.
- rc,o,err=run('offline-build',cmd,SRC,e,2400,prefix)
+ rc,o,err=run('offline-build',cmd,SRC,e,3900,prefix)
  compiled={}
  with o.open('rb') as f:
   for line in f:
@@ -191,14 +192,15 @@ def derivative():
     v=pkgs.get(x.get('package_id'))
     if v:
      k=v['name']+'-'+v['version']; compiled.setdefault(k,set()).update(x.get('target',{}).get('kind',[]))
- result={'exit':rc,'source_commit':COMMIT,'lock_sha256':hf(SRC/'Cargo.lock'),'features':FEATURES,'target':TARGET,'compiler_observed':[{'key':k,'kinds':sorted(v)} for k,v in sorted(compiled.items())],'network_boundary':STATUS['network_boundary'],'flags':'release opt-level=0; no LTO, debug=0, codegen-units=16, panic=unwind'}
+ result={'exit':rc,'source_commit':COMMIT,'lock_sha256':hf(SRC/'Cargo.lock'),'features':FEATURES,'target':TARGET,'compiler_observed':[{'key':k,'kinds':sorted(v)} for k,v in sorted(compiled.items())],'network_boundary':STATUS['network_boundary'],'flags':'release opt-level=s; strip=symbols; no LTO, debug=0, codegen-units=16, panic=unwind; final GNU linker map'}
  if rc:
   errors=re.findall(r'(?m)^error(?::|\[E\d+\]:) ([^\n]{1,180})',err.read_text(errors='replace'))[:5]
   result['error_categories']=errors; result['bounded_error_indicators']={k:bool(re.search(v,err.read_text(errors='replace'),re.I)) for k,v in {'cmake_missing':'cmake.{0,100}(?:not found|not recognized|failed to execute|No such file)|(?:not find|not found).{0,100}cmake','ninja_missing':'ninja.{0,100}(?:not found|not recognized|No such file)|CMAKE_MAKE_PROGRAM is not set','compiler_failure':'C compiler.{0,100}(?:broken|not able|failed)|linker.{0,100}failed','path_missing':'os error 2|No such file or directory','command_failed':'command did not execute successfully','generator_failure':'could not create named generator|CMAKE_GENERATOR','native_dep_failure':'failed to find|could not find'}.items()};emit('build',result);raise RuntimeError('controlled build failed')
  exe=WORK/'target'/TARGET/'release'/('mise.exe' if ISWIN else 'mise');req(exe.is_file(),'no executable')
  result['binary']={'sha256':hf(exe),'bytes':exe.stat().st_size};emit('build',result)
+ shim=None
  if ISWIN:
-  sc,_,_=run('offline-shim',[cargo,'build','--release','--frozen','--target',TARGET,'-p','mise-shim'],SRC,e,600,prefix)
+  sc,_,_=run('offline-shim',[cargo,'rustc','--release','--frozen','--target',TARGET,'-p','mise-shim','--','-C','link-arg=-Wl,-Map='+ (WORK/'r6-shim-link.map').as_posix()],SRC,e,900,prefix)
   shim=exe.parent/'mise-shim.exe';req(sc==0 and shim.is_file(),'shim failed');result['shim']={'sha256':hf(shim),'bytes':shim.stat().st_size}
   pe=sp.check_output([str(native_bin/'objdump.exe'),'-p',str(exe)],env=e,text=True,errors='replace')
   result['imports']=sorted(set(re.findall(r'DLL Name:\s*(\S+)',pe)))
@@ -233,6 +235,11 @@ def derivative():
  if not STATUS['registry_cache_absent']:
   present=[str(q.relative_to(OFFLINE/'registry')).replace('\\','/') for q in (OFFLINE/'registry').rglob('*') if q.is_file()]
   STATUS['registry_cache_files']=present;req(set(present)<= {'CACHEDIR.TAG'},'unexpected registry cache')
+ from r6_export import export,shim_test
+ if ISWIN:
+  sh=shim_test(exe,shim,WORK,env);emit('shim-functional',sh);STATUS['shim_functional']='PASS' if sh['pass'] else 'FAIL'
+ receipt=export(exe,shim,SRC,WORK,OUT,compiled,meta,linkmap,result,e);STATUS['private_export']='PASS';emit('status',STATUS)
+ if ISWIN:req(sh['pass'],'native shim witness failed')
  STATUS['maintenance']='PASS';emit('status',STATUS)
 
 def main():
@@ -245,11 +252,11 @@ def main():
   derivative()
  except Exception as x:
   STATUS['fatal_type']=type(x).__name__
-  STATUS['failure_site']=[{'function':f.name,'line':f.lineno,'module':p.Path(f.filename).name} for f in __import__('traceback').extract_tb(x.__traceback__) if p.Path(f.filename).name in ('build.py','gnu.py','project.py')]
+  STATUS['failure_site']=[{'function':f.name,'line':f.lineno,'module':p.Path(f.filename).name} for f in __import__('traceback').extract_tb(x.__traceback__) if p.Path(f.filename).name in ('build.py','gnu.py','project.py','r6_export.py')]
   STATUS['fatal_code']=str(x) if isinstance(x,RuntimeError) and re.fullmatch(r'[A-Za-z0-9_ -]{1,100}',str(x)) else 'bounded failure, see stage receipts'
  finally:
   emit('status',STATUS)
-  print('R5_STATUS',json.dumps(STATUS,sort_keys=True),flush=True)
+  print('R6_STATUS',json.dumps(STATUS,sort_keys=True),flush=True)
  # Do not export raw unaccepted binaries, source archives, or build logs.
  return 0 if STATUS.get('maintenance')=='PASS' else 1
 if __name__=='__main__':sys.exit(main())
