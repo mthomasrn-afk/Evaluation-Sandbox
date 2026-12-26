@@ -1,0 +1,11 @@
+# Native HTTP acquisition only; exact immutable asset pins.
+[tools."http:x64dbg"]
+version = "1.0.0"
+strip_components = 0
+
+[tools."http:x64dbg".platforms.windows-x64]
+url = "https://github.com/x64dbg/x64dbg/releases/download/2026.05.27/snapshot_2026-05-27_12-11.zip"
+checksum = "sha256:d41966dfc5b435a372798245300ca0ab7bb8e48bdbf48512c6fb20fcca427697"
+size = 31526833
+format = "zip"
+bin_path = "release/x64"
