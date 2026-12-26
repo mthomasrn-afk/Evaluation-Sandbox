@@ -1,4 +1,4 @@
-name: SF-DOCKER-01 L04 exact original export - Windows retry
+name: SF-DOCKER-01 L04 exact original export - LF staging retry
 on:
   push:
     branches: [evaluation/sf-docker-01-l04]
