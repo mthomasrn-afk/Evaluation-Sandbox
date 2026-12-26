@@ -52,13 +52,15 @@ cleanup() {
 }
 trap cleanup EXIT
 start() {
+ local poll
  test ! -e "$dstate"
+ echo "CLEAN_DAEMON_STATE $1"
  mkdir -p "$dstate/containerd-root" "$dstate/containerd-state"
  /usr/bin/containerd --address "$w/containerd.sock" --root "$dstate/containerd-root" --state "$dstate/containerd-state" >"$e/containerd-$1.log" 2>&1 & cpid=$!
- for i in $(seq 1 30); do [[ -S "$w/containerd.sock" ]] && break; sleep 1; done
+ for poll in $(seq 1 30); do [[ -S "$w/containerd.sock" ]] && break; sleep 1; done
  test -S "$w/containerd.sock"
  /usr/bin/dockerd --host "$DOCKER_HOST" --containerd "$w/containerd.sock" --data-root "$dstate/docker" --exec-root "$dstate/exec" --pidfile "$dstate/dockerd.pid" --bridge=none --iptables=false --ip6tables=false --ip-forward=false --ip-masq=false --storage-driver=overlay2 >"$e/dockerd-$1.log" 2>&1 & dpid=$!
- for i in $(seq 1 45); do /usr/bin/docker info >/dev/null 2>&1 && break; sleep 1; done
+ for poll in $(seq 1 45); do /usr/bin/docker info >/dev/null 2>&1 && break; sleep 1; done
  /usr/bin/docker info; /usr/bin/docker version
  test "$(readlink -f /proc/$dpid/exe)" = /usr/bin/dockerd
  test "$(readlink -f /proc/$cpid/exe)" = /usr/bin/containerd
