@@ -61,7 +61,10 @@ try:
  a=next(x for x in assets['assets'] if 'Execution_Substrate' in x['filename'])
  download(a['url'],engine,a['sha256'],a['bytes'])
  for f in ['engine_stage.py','qualification.sh','executable-pins.json']:
-  shutil.copyfile(method/f,stage/f)
+  # Windows checkout may use CRLF; the guest shell script must retain canonical LF bytes.
+  if f=='qualification.sh':
+   (stage/f).write_bytes((method/f).read_bytes().replace(b'\r\n',b'\n'))
+  else:shutil.copyfile(method/f,stage/f)
  loc=guest('wsl-stage-path',['wslpath','-a',str(stage)]).get('stdout','').strip()
  assert loc.startswith('/mnt/') and '\n' not in loc
  guest('copy-staged-public-inputs',['bash','-c','set -eu; mkdir -p /opt/sf-l04; cp -a "$1"/. /opt/sf-l04/; chmod +x /opt/sf-l04/qualification.sh','--',loc],300)
