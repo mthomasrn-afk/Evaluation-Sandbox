@@ -1,4 +1,4 @@
-name: SF-DOCKER-01 L04 exact original export - LF staging retry
+name: SF-DOCKER-01 L04 exact original export - distinct cold-import receipts
 on:
   push:
     branches: [evaluation/sf-docker-01-l04]
