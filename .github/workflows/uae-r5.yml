@@ -1,7 +1,7 @@
-name: UAE R5 controlled native build - existing CMake prerequisites
+name: UAE R6 optimized native controlled distribution
 on:
   push:
-    branches: [evaluation/uae-01-a01-r5]
+    branches: [evaluation/uae-01-a01-r6]
     paths: ['.github/workflows/uae-r5.yml']
 permissions:
   contents: read
@@ -12,10 +12,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - runner: ubuntu-24.04
+            python: '3.14.11'
           - runner: windows-2022
             python: '3.14.11'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 50
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -24,14 +26,19 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           architecture: x64
-      - shell: pwsh
+      - if: runner.os == 'Linux'
+        shell: bash
+        run: python evaluations/uae-r5/build.py
+      - if: runner.os == 'Windows'
+        shell: pwsh
         run: |
           python evaluations/uae-r5/build.py
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: uae-r5-observations-${{ matrix.runner }}
-          path: r5-evidence/
+          name: uae-r6-private-return-${{ matrix.runner }}
+          path: r6-evidence/
           if-no-files-found: warn
           retention-days: 2
+          compression-level: 0
