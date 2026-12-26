@@ -1,63 +1,14 @@
-name: SF-DOCKER-01 L04 exact Linux image to WSL2
+name: SF-DOCKER-01 L04 exact original export - Windows retry
 on:
   push:
     branches: [evaluation/sf-docker-01-l04]
     paths: ['.github/workflows/sf-docker-l04-portability.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  linux-export:
-    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.event.repository.private == false
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - name: Stage exact retained distributions and qualified workload
-        shell: bash
-        run: |
-          set -euo pipefail
-          w="$RUNNER_TEMP/docker-l04"
-          mkdir -p "$w/evidence"
-          python3 evaluations/sf-docker-l04/portability/prepare.py "$w" --runtime-only 2>&1 | tee "$w/evidence/stage.log"
-      - name: Build and export exact synthetic workload
-        shell: bash
-        run: |
-          set -euo pipefail
-          w="$RUNNER_TEMP/docker-l04"
-          sudo systemctl stop docker.socket docker.service containerd.service || true
-          if sudo test -e /usr/sbin/policy-rc.d; then sudo cp -a /usr/sbin/policy-rc.d "$RUNNER_TEMP/l04-policy-backup"; fi
-          printf '#!/bin/sh\nexit 101\n' | sudo tee /usr/sbin/policy-rc.d >/dev/null
-          sudo chmod 755 /usr/sbin/policy-rc.d
-          trap 'if sudo test -e "$RUNNER_TEMP/l04-policy-backup"; then sudo mv "$RUNNER_TEMP/l04-policy-backup" /usr/sbin/policy-rc.d; else sudo rm -f /usr/sbin/policy-rc.d; fi' EXIT
-          sudo unshare --net -- bash "$GITHUB_WORKSPACE/evaluations/sf-docker-l04/portability/qualification.sh" linux "$w" "$GITHUB_WORKSPACE/evaluations/sf-docker-l04/portability"
-      - name: Prepare observations
-        if: always()
-        shell: bash
-        run: |
-          w="$RUNNER_TEMP/docker-l04"
-          mkdir -p "$w/evidence"
-          for f in publication-readback.json base-identity.json apt-signature.txt; do [ ! -f "$w/$f" ] || cp "$w/$f" "$w/evidence/"; done
-          sudo chown -R "$(id -u):$(id -g)" "$w/evidence"
-          if [ -d "$w/transfer" ]; then sudo chown -R "$(id -u):$(id -g)" "$w/transfer"; fi
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
-        with:
-          name: l04-exact-linux-image
-          path: ${{ runner.temp }}/docker-l04/transfer
-          if-no-files-found: error
-          compression-level: 1
-          retention-days: 2
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: l04-linux-observations
-          path: ${{ runner.temp }}/docker-l04/evidence
-          retention-days: 2
   windows-import:
     if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.event.repository.private == false
-    needs: linux-export
     runs-on: windows-2025
     timeout-minutes: 35
     steps:
@@ -71,6 +22,8 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: l04-exact-linux-image
+          run-id: 51866245863
+          github-token: ${{ github.token }}
           path: ${{ runner.temp }}/l04-transfer
       - name: Native WSL2 guest import and repeated exact container execution
         shell: pwsh
