@@ -1,7 +1,7 @@
-name: UAE R6 optimized native controlled distribution
+name: UAE R7 recipient source recombination
 on:
   push:
-    branches: [evaluation/uae-01-a01-r6]
+    branches: [evaluation/uae-01-a01-r7]
     paths: ['.github/workflows/uae-r5.yml']
 permissions:
   contents: read
@@ -28,17 +28,17 @@ jobs:
           architecture: x64
       - if: runner.os == 'Linux'
         shell: bash
-        run: python evaluations/uae-r5/build.py
+        run: python evaluations/uae-r5/r7_build.py
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          python evaluations/uae-r5/build.py
+          python evaluations/uae-r5/r7_build.py
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: uae-r6-private-return-${{ matrix.runner }}
-          path: r6-evidence/
+          name: uae-r7-recipient-receipts-${{ matrix.runner }}
+          path: r7-evidence/
           if-no-files-found: warn
           retention-days: 2
           compression-level: 0
