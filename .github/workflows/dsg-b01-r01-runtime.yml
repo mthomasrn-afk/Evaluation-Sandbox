@@ -1,0 +1,63 @@
+name: DSG B01-R01 runtime readiness
+on:
+  push:
+    branches: [eval/dsg-b01-r01-runtime]
+    paths: [.github/workflows/dsg-b01-r01-runtime.yml]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Standard-library native readiness only
+        shell: python -I -B {0}
+        run: |
+          import sys, os, platform, struct, sqlite3, hashlib, json, tempfile, pathlib, csv, io, _sqlite3
+          def deny(event, args):
+              if event.startswith(('socket.', 'subprocess.', 'os.system', 'os.exec', 'os.spawn')):
+                  raise RuntimeError('network or subprocess refused')
+          sys.addaudithook(deny)
+          def require(ok, msg):
+              if not ok:
+                  raise RuntimeError(msg)
+          require(sys.version_info[:3] == (3,12,10) and struct.calcsize('P') == 8, 'runtime mismatch')
+          with tempfile.TemporaryDirectory() as d:
+              p = pathlib.Path(d) / 'synthetic.sqlite3'
+              with sqlite3.connect(p) as c:
+                  c.execute('PRAGMA foreign_keys=ON')
+                  c.execute('CREATE TABLE parent (id INTEGER PRIMARY KEY)')
+                  c.execute('CREATE TABLE child (id INTEGER REFERENCES parent(id))')
+                  c.execute('INSERT INTO parent VALUES (1)')
+                  c.execute('INSERT INTO child VALUES (1)')
+                  c.commit()
+                  try:
+                      c.execute('INSERT INTO child VALUES (2)')
+                  except sqlite3.IntegrityError:
+                      c.rollback()
+                  else:
+                      raise RuntimeError('foreign key not enforced')
+                  b = c.serialize()
+              c.close()
+              with sqlite3.connect(':memory:') as m:
+                  m.deserialize(b)
+                  require(m.execute('SELECT id FROM child').fetchall() == [(1,)], 'SQLite readback')
+              m.close()
+              with sqlite3.connect(p) as c:
+                  rows = c.execute('SELECT id FROM child').fetchall()
+              c.close()
+              require(rows == [(1,)], 'persistence')
+              s=io.StringIO(newline='')
+              csv.writer(s,lineterminator='\n').writerows([['id'],*rows])
+              require(s.getvalue() == 'id\n1\n','CSV')
+          def digest(p):
+              return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
+          print('READINESS_JSON '+json.dumps(dict(python=sys.version, executable=sys.executable, exe_sha256=digest(sys.executable), sqlite=sqlite3.sqlite_version, sqlite_extension=_sqlite3.__file__, sqlite_extension_sha256=digest(_sqlite3.__file__), platform=platform.platform(), architecture=platform.machine(), pointer_bits=struct.calcsize('P')*8, image=os.getenv('ImageVersion'), runner_os=os.getenv('RUNNER_OS'), runner_arch=os.getenv('RUNNER_ARCH'), run=os.getenv('GITHUB_RUN_ID'), commit=os.getenv('GITHUB_SHA'), checks=['foreign key refusal','rollback','serialize/deserialize','file persistence','LF CSV','no network/subprocess calls in probe']),sort_keys=True))
