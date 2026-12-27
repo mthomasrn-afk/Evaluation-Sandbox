@@ -1,3 +1,4 @@
+from contextlib import closing
 import base64,hashlib,json,os,platform,runpy,shutil,sqlite3,subprocess,sys,tempfile,traceback,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
@@ -28,7 +29,7 @@ def snap(db):
     if not db.exists():return {'exists':False}
     result={'exists':True,**ident(db),'sidecars':{s:Path(str(db)+s).exists() for s in ['-wal','-shm','-journal']}}
     try:
-        with sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True) as c:
+        with closing(sqlite3.connect(db.resolve().as_uri()+'?mode=ro',uri=True)) as c:
             result['schema']=c.execute('SELECT name,sql FROM sqlite_master ORDER BY name').fetchall()
             result['integrity']=c.execute('pragma integrity_check').fetchall()
             result['foreign_keys']=c.execute('pragma foreign_key_check').fetchall()
