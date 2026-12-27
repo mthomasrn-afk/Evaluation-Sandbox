@@ -1,0 +1,371 @@
+{
+  "contract_version": "0.1.0",
+  "application": {
+    "id": "synthetic_livestock",
+    "display_name": "Synthetic livestock records",
+    "version": "1.0.0"
+  },
+  "entities": [
+    {
+      "id": "animal",
+      "primary_key": "animal_id",
+      "primary_key_immutable": true,
+      "fields": [
+        {
+          "id": "animal_id",
+          "type": "string",
+          "required": true,
+          "unique": true
+        },
+        {
+          "id": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "tag",
+          "type": "string",
+          "required": true,
+          "unique": true
+        },
+        {
+          "id": "species",
+          "type": "enumeration",
+          "required": true,
+          "allowed_values": [
+            "GOAT",
+            "SHEEP"
+          ]
+        },
+        {
+          "id": "born_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "tagged",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "id": "state",
+          "type": "enumeration",
+          "required": true,
+          "allowed_values": [
+            "ACTIVE",
+            "QUARANTINED",
+            "ARCHIVED"
+          ],
+          "default": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "id": "health_record",
+      "primary_key": "record_id",
+      "primary_key_immutable": true,
+      "fields": [
+        {
+          "id": "record_id",
+          "type": "string",
+          "required": true,
+          "unique": true
+        },
+        {
+          "id": "animal_id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "kind",
+          "type": "enumeration",
+          "required": true,
+          "allowed_values": [
+            "CHECK",
+            "TREATMENT"
+          ]
+        },
+        {
+          "id": "recorded_on",
+          "type": "date",
+          "required": true
+        },
+        {
+          "id": "severity",
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "maximum": 5,
+          "range_reason": "SEVERITY_OUT_OF_RANGE"
+        },
+        {
+          "id": "resolved",
+          "type": "boolean",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_entity": "health_record",
+      "from_field": "animal_id",
+      "to_entity": "animal",
+      "to_field": "animal_id",
+      "on_delete": "RESTRICT"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_animal",
+      "kind": "create",
+      "entity": "animal",
+      "inputs": [
+        "animal_id",
+        "name",
+        "tag",
+        "species",
+        "born_on",
+        "tagged",
+        "reference_date"
+      ],
+      "defaults": {
+        "state": "ACTIVE"
+      },
+      "guards": [
+        "birth_not_future"
+      ],
+      "transient_inputs": [
+        "reference_date"
+      ]
+    },
+    {
+      "name": "retrieve_animal",
+      "kind": "retrieve",
+      "entity": "animal",
+      "key": "animal_id"
+    },
+    {
+      "name": "update_animal_tagged",
+      "kind": "update",
+      "entity": "animal",
+      "key": "animal_id",
+      "mutable_fields": [
+        "tagged"
+      ]
+    },
+    {
+      "name": "add_health_record",
+      "kind": "create",
+      "entity": "health_record",
+      "inputs": [
+        "record_id",
+        "animal_id",
+        "kind",
+        "recorded_on",
+        "severity",
+        "resolved",
+        "reference_date"
+      ],
+      "guards": [
+        "health_animal_exists",
+        "record_not_future",
+        "record_not_before_birth",
+        "animal_not_archived"
+      ],
+      "transient_inputs": [
+        "reference_date"
+      ]
+    },
+    {
+      "name": "retrieve_health_record",
+      "kind": "retrieve",
+      "entity": "health_record",
+      "key": "record_id"
+    },
+    {
+      "name": "resolve_health_record",
+      "kind": "update",
+      "entity": "health_record",
+      "key": "record_id",
+      "mutable_fields": [
+        "resolved"
+      ]
+    },
+    {
+      "name": "change_animal_state",
+      "kind": "transition",
+      "entity": "animal",
+      "key": "animal_id",
+      "requested_state": "state",
+      "transitions": [
+        "quarantine",
+        "restore",
+        "archive"
+      ]
+    },
+    {
+      "name": "list_animals",
+      "kind": "list",
+      "entity": "animal",
+      "filters": [
+        "state",
+        "species"
+      ],
+      "order": [
+        "animal_id:ascending"
+      ]
+    },
+    {
+      "name": "list_health_records",
+      "kind": "list",
+      "entity": "health_record",
+      "filters": [
+        "animal_id",
+        "resolved"
+      ],
+      "order": [
+        "recorded_on:ascending",
+        "record_id:ascending"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "birth_not_future",
+      "predicate": "lte",
+      "lhs": {
+        "input": "born_on"
+      },
+      "rhs": {
+        "input": "reference_date"
+      },
+      "reason": "DATE_AFTER_REFERENCE"
+    },
+    {
+      "id": "health_animal_exists",
+      "predicate": "foreign_key_exists",
+      "lhs": {
+        "input": "animal_id"
+      },
+      "rhs": {
+        "entity": "animal",
+        "key": "animal_id"
+      },
+      "reason": "FOREIGN_KEY_MISSING"
+    },
+    {
+      "id": "record_not_future",
+      "predicate": "lte",
+      "lhs": {
+        "input": "recorded_on"
+      },
+      "rhs": {
+        "input": "reference_date"
+      },
+      "reason": "DATE_AFTER_REFERENCE"
+    },
+    {
+      "id": "record_not_before_birth",
+      "predicate": "gte",
+      "lhs": {
+        "input": "recorded_on"
+      },
+      "rhs": {
+        "lookup": "animal.born_on",
+        "by": {
+          "input": "animal_id"
+        }
+      },
+      "reason": "DATE_BEFORE_PARENT_BIRTH"
+    },
+    {
+      "id": "animal_not_archived",
+      "predicate": "neq",
+      "lhs": {
+        "lookup": "animal.state",
+        "by": {
+          "input": "animal_id"
+        }
+      },
+      "rhs": {
+        "literal": "ARCHIVED"
+      },
+      "reason": "ANIMAL_ARCHIVED"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "quarantine",
+      "entity": "animal",
+      "field": "state",
+      "from": "ACTIVE",
+      "to": "QUARANTINED"
+    },
+    {
+      "id": "restore",
+      "entity": "animal",
+      "field": "state",
+      "from": "QUARANTINED",
+      "to": "ACTIVE"
+    },
+    {
+      "id": "archive",
+      "entity": "animal",
+      "field": "state",
+      "from": "ACTIVE",
+      "to": "ARCHIVED"
+    }
+  ],
+  "calculations": [],
+  "reports": [
+    {
+      "id": "animals",
+      "entity": "animal",
+      "formats": [
+        "CSV",
+        "JSON"
+      ],
+      "fields": [
+        "animal_id",
+        "name",
+        "tag",
+        "species",
+        "born_on",
+        "tagged",
+        "state"
+      ],
+      "order": [
+        "animal_id:ascending"
+      ],
+      "filters": [
+        "state",
+        "species"
+      ]
+    },
+    {
+      "id": "health",
+      "entity": "health_record",
+      "formats": [
+        "CSV",
+        "JSON"
+      ],
+      "fields": [
+        "record_id",
+        "animal_id",
+        "kind",
+        "recorded_on",
+        "severity",
+        "resolved"
+      ],
+      "order": [
+        "recorded_on:ascending",
+        "record_id:ascending"
+      ],
+      "filters": [
+        "animal_id",
+        "resolved"
+      ]
+    }
+  ]
+}

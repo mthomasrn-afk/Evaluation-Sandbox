@@ -1,0 +1,7 @@
+{
+  "new": "if op==\"integer_add\": return i64(args[0]+args[1])",
+  "old": "if op==\"integer_add\": return i64(args[0]-args[1])",
+  "postimage": "b26014c6b79e7161fe53b4d28f11c0f6da79a2333801d0b50a4e0be8e571bebe",
+  "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+  "target": "common.py"
+}

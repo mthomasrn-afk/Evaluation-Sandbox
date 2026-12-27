@@ -1,0 +1,1797 @@
+[
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C001",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C002",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C003",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C004",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C005",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      }
+    ],
+    "case_id": "C006",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ACTIVE"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "requested_state": "ARCHIVED"
+        },
+        "operation": "change_animal_state"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "ARCHIVED",
+          "tagged": true
+        },
+        "operation": "update_animal_tagged"
+      }
+    ],
+    "case_id": "C007",
+    "intent": "isolated_negative",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01"
+        },
+        "operation": "update_animal_tagged"
+      }
+    ],
+    "case_id": "C008",
+    "intent": "positive",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "bogus": 1,
+          "tagged": true
+        },
+        "operation": "update_animal_tagged"
+      }
+    ],
+    "case_id": "C009",
+    "intent": "positive",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "tagged": 1
+        },
+        "operation": "update_animal_tagged"
+      }
+    ],
+    "case_id": "C010",
+    "intent": "positive",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "new_animal_id": "G02",
+          "tagged": true
+        },
+        "operation": "update_animal_tagged"
+      }
+    ],
+    "case_id": "C011",
+    "intent": "positive",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "action": "construct",
+    "case_id": "C012",
+    "spec_override": {
+      "application": {
+        "display_name": "Synthetic livestock records",
+        "id": "synthetic_livestock",
+        "version": "1.0.0"
+      },
+      "calculations": [],
+      "contract_version": "0.1.0",
+      "entities": [
+        {
+          "fields": [
+            {
+              "id": "animal_id",
+              "required": true,
+              "type": "string",
+              "unique": true
+            },
+            {
+              "id": "name",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "id": "tag",
+              "required": true,
+              "type": "string",
+              "unique": true
+            },
+            {
+              "allowed_values": [
+                "GOAT",
+                "SHEEP"
+              ],
+              "id": "species",
+              "required": true,
+              "type": "enumeration"
+            },
+            {
+              "id": "born_on",
+              "required": true,
+              "type": "date"
+            },
+            {
+              "id": "tagged",
+              "required": true,
+              "type": "boolean"
+            },
+            {
+              "allowed_values": [
+                "ACTIVE",
+                "QUARANTINED",
+                "ARCHIVED"
+              ],
+              "default": "ACTIVE",
+              "id": "state",
+              "required": true,
+              "type": "enumeration"
+            }
+          ],
+          "id": "animal",
+          "primary_key": "animal_id",
+          "primary_key_immutable": true
+        },
+        {
+          "fields": [
+            {
+              "id": "record_id",
+              "required": true,
+              "type": "string",
+              "unique": true
+            },
+            {
+              "id": "animal_id",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "allowed_values": [
+                "CHECK",
+                "TREATMENT"
+              ],
+              "id": "kind",
+              "required": true,
+              "type": "enumeration"
+            },
+            {
+              "id": "recorded_on",
+              "required": true,
+              "type": "date"
+            },
+            {
+              "id": "severity",
+              "maximum": 5,
+              "minimum": 1,
+              "range_reason": "SEVERITY_OUT_OF_RANGE",
+              "required": true,
+              "type": "integer"
+            },
+            {
+              "id": "resolved",
+              "required": true,
+              "type": "boolean"
+            }
+          ],
+          "id": "health_record",
+          "primary_key": "record_id",
+          "primary_key_immutable": true
+        }
+      ],
+      "extra": true,
+      "operations": [
+        {
+          "defaults": {
+            "state": "ACTIVE"
+          },
+          "entity": "animal",
+          "guards": [
+            "birth_not_future"
+          ],
+          "inputs": [
+            "animal_id",
+            "name",
+            "tag",
+            "species",
+            "born_on",
+            "tagged",
+            "reference_date"
+          ],
+          "kind": "create",
+          "name": "create_animal",
+          "transient_inputs": [
+            "reference_date"
+          ]
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "retrieve",
+          "name": "retrieve_animal"
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "update",
+          "mutable_fields": [
+            "tagged"
+          ],
+          "name": "update_animal_tagged"
+        },
+        {
+          "entity": "health_record",
+          "guards": [
+            "health_animal_exists",
+            "record_not_future",
+            "record_not_before_birth",
+            "animal_not_archived"
+          ],
+          "inputs": [
+            "record_id",
+            "animal_id",
+            "kind",
+            "recorded_on",
+            "severity",
+            "resolved",
+            "reference_date"
+          ],
+          "kind": "create",
+          "name": "add_health_record",
+          "transient_inputs": [
+            "reference_date"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "key": "record_id",
+          "kind": "retrieve",
+          "name": "retrieve_health_record"
+        },
+        {
+          "entity": "health_record",
+          "key": "record_id",
+          "kind": "update",
+          "mutable_fields": [
+            "resolved"
+          ],
+          "name": "resolve_health_record"
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "transition",
+          "name": "change_animal_state",
+          "requested_state": "state",
+          "transitions": [
+            "quarantine",
+            "restore",
+            "archive"
+          ]
+        },
+        {
+          "entity": "animal",
+          "filters": [
+            "state",
+            "species"
+          ],
+          "kind": "list",
+          "name": "list_animals",
+          "order": [
+            "animal_id:ascending"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "filters": [
+            "animal_id",
+            "resolved"
+          ],
+          "kind": "list",
+          "name": "list_health_records",
+          "order": [
+            "recorded_on:ascending",
+            "record_id:ascending"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "from_entity": "health_record",
+          "from_field": "animal_id",
+          "on_delete": "RESTRICT",
+          "to_entity": "animal",
+          "to_field": "animal_id"
+        }
+      ],
+      "reports": [
+        {
+          "entity": "animal",
+          "fields": [
+            "animal_id",
+            "name",
+            "tag",
+            "species",
+            "born_on",
+            "tagged",
+            "state"
+          ],
+          "filters": [
+            "state",
+            "species"
+          ],
+          "formats": [
+            "CSV",
+            "JSON"
+          ],
+          "id": "animals",
+          "order": [
+            "animal_id:ascending"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "fields": [
+            "record_id",
+            "animal_id",
+            "kind",
+            "recorded_on",
+            "severity",
+            "resolved"
+          ],
+          "filters": [
+            "animal_id",
+            "resolved"
+          ],
+          "formats": [
+            "CSV",
+            "JSON"
+          ],
+          "id": "health",
+          "order": [
+            "recorded_on:ascending",
+            "record_id:ascending"
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "id": "birth_not_future",
+          "lhs": {
+            "input": "born_on"
+          },
+          "predicate": "lte",
+          "reason": "DATE_AFTER_REFERENCE",
+          "rhs": {
+            "input": "reference_date"
+          }
+        },
+        {
+          "id": "health_animal_exists",
+          "lhs": {
+            "input": "animal_id"
+          },
+          "predicate": "foreign_key_exists",
+          "reason": "FOREIGN_KEY_MISSING",
+          "rhs": {
+            "entity": "animal",
+            "key": "animal_id"
+          }
+        },
+        {
+          "id": "record_not_future",
+          "lhs": {
+            "input": "recorded_on"
+          },
+          "predicate": "lte",
+          "reason": "DATE_AFTER_REFERENCE",
+          "rhs": {
+            "input": "reference_date"
+          }
+        },
+        {
+          "id": "record_not_before_birth",
+          "lhs": {
+            "input": "recorded_on"
+          },
+          "predicate": "gte",
+          "reason": "DATE_BEFORE_PARENT_BIRTH",
+          "rhs": {
+            "by": {
+              "input": "animal_id"
+            },
+            "lookup": "animal.born_on"
+          }
+        },
+        {
+          "id": "animal_not_archived",
+          "lhs": {
+            "by": {
+              "input": "animal_id"
+            },
+            "lookup": "animal.state"
+          },
+          "predicate": "neq",
+          "reason": "ANIMAL_ARCHIVED",
+          "rhs": {
+            "literal": "ARCHIVED"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "ACTIVE",
+          "id": "quarantine",
+          "to": "QUARANTINED"
+        },
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "QUARANTINED",
+          "id": "restore",
+          "to": "ACTIVE"
+        },
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "ACTIVE",
+          "id": "archive",
+          "to": "ARCHIVED"
+        }
+      ]
+    }
+  },
+  {
+    "action": "construct",
+    "case_id": "C013",
+    "spec_override": {
+      "application": {
+        "display_name": "Synthetic livestock records",
+        "id": "synthetic_livestock",
+        "version": "1.0.0"
+      },
+      "calculations": [],
+      "contract_version": "0.1.0",
+      "entities": [
+        {
+          "fields": [
+            {
+              "id": "animal_id",
+              "required": true,
+              "type": "unsupported_type",
+              "unique": true
+            },
+            {
+              "id": "name",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "id": "tag",
+              "required": true,
+              "type": "string",
+              "unique": true
+            },
+            {
+              "allowed_values": [
+                "GOAT",
+                "SHEEP"
+              ],
+              "id": "species",
+              "required": true,
+              "type": "enumeration"
+            },
+            {
+              "id": "born_on",
+              "required": true,
+              "type": "date"
+            },
+            {
+              "id": "tagged",
+              "required": true,
+              "type": "boolean"
+            },
+            {
+              "allowed_values": [
+                "ACTIVE",
+                "QUARANTINED",
+                "ARCHIVED"
+              ],
+              "default": "ACTIVE",
+              "id": "state",
+              "required": true,
+              "type": "enumeration"
+            }
+          ],
+          "id": "animal",
+          "primary_key": "animal_id",
+          "primary_key_immutable": true
+        },
+        {
+          "fields": [
+            {
+              "id": "record_id",
+              "required": true,
+              "type": "string",
+              "unique": true
+            },
+            {
+              "id": "animal_id",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "allowed_values": [
+                "CHECK",
+                "TREATMENT"
+              ],
+              "id": "kind",
+              "required": true,
+              "type": "enumeration"
+            },
+            {
+              "id": "recorded_on",
+              "required": true,
+              "type": "date"
+            },
+            {
+              "id": "severity",
+              "maximum": 5,
+              "minimum": 1,
+              "range_reason": "SEVERITY_OUT_OF_RANGE",
+              "required": true,
+              "type": "integer"
+            },
+            {
+              "id": "resolved",
+              "required": true,
+              "type": "boolean"
+            }
+          ],
+          "id": "health_record",
+          "primary_key": "record_id",
+          "primary_key_immutable": true
+        }
+      ],
+      "operations": [
+        {
+          "defaults": {
+            "state": "ACTIVE"
+          },
+          "entity": "animal",
+          "guards": [
+            "birth_not_future"
+          ],
+          "inputs": [
+            "animal_id",
+            "name",
+            "tag",
+            "species",
+            "born_on",
+            "tagged",
+            "reference_date"
+          ],
+          "kind": "create",
+          "name": "create_animal",
+          "transient_inputs": [
+            "reference_date"
+          ]
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "retrieve",
+          "name": "retrieve_animal"
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "update",
+          "mutable_fields": [
+            "tagged"
+          ],
+          "name": "update_animal_tagged"
+        },
+        {
+          "entity": "health_record",
+          "guards": [
+            "health_animal_exists",
+            "record_not_future",
+            "record_not_before_birth",
+            "animal_not_archived"
+          ],
+          "inputs": [
+            "record_id",
+            "animal_id",
+            "kind",
+            "recorded_on",
+            "severity",
+            "resolved",
+            "reference_date"
+          ],
+          "kind": "create",
+          "name": "add_health_record",
+          "transient_inputs": [
+            "reference_date"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "key": "record_id",
+          "kind": "retrieve",
+          "name": "retrieve_health_record"
+        },
+        {
+          "entity": "health_record",
+          "key": "record_id",
+          "kind": "update",
+          "mutable_fields": [
+            "resolved"
+          ],
+          "name": "resolve_health_record"
+        },
+        {
+          "entity": "animal",
+          "key": "animal_id",
+          "kind": "transition",
+          "name": "change_animal_state",
+          "requested_state": "state",
+          "transitions": [
+            "quarantine",
+            "restore",
+            "archive"
+          ]
+        },
+        {
+          "entity": "animal",
+          "filters": [
+            "state",
+            "species"
+          ],
+          "kind": "list",
+          "name": "list_animals",
+          "order": [
+            "animal_id:ascending"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "filters": [
+            "animal_id",
+            "resolved"
+          ],
+          "kind": "list",
+          "name": "list_health_records",
+          "order": [
+            "recorded_on:ascending",
+            "record_id:ascending"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "from_entity": "health_record",
+          "from_field": "animal_id",
+          "on_delete": "RESTRICT",
+          "to_entity": "animal",
+          "to_field": "animal_id"
+        }
+      ],
+      "reports": [
+        {
+          "entity": "animal",
+          "fields": [
+            "animal_id",
+            "name",
+            "tag",
+            "species",
+            "born_on",
+            "tagged",
+            "state"
+          ],
+          "filters": [
+            "state",
+            "species"
+          ],
+          "formats": [
+            "CSV",
+            "JSON"
+          ],
+          "id": "animals",
+          "order": [
+            "animal_id:ascending"
+          ]
+        },
+        {
+          "entity": "health_record",
+          "fields": [
+            "record_id",
+            "animal_id",
+            "kind",
+            "recorded_on",
+            "severity",
+            "resolved"
+          ],
+          "filters": [
+            "animal_id",
+            "resolved"
+          ],
+          "formats": [
+            "CSV",
+            "JSON"
+          ],
+          "id": "health",
+          "order": [
+            "recorded_on:ascending",
+            "record_id:ascending"
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "id": "birth_not_future",
+          "lhs": {
+            "input": "born_on"
+          },
+          "predicate": "lte",
+          "reason": "DATE_AFTER_REFERENCE",
+          "rhs": {
+            "input": "reference_date"
+          }
+        },
+        {
+          "id": "health_animal_exists",
+          "lhs": {
+            "input": "animal_id"
+          },
+          "predicate": "foreign_key_exists",
+          "reason": "FOREIGN_KEY_MISSING",
+          "rhs": {
+            "entity": "animal",
+            "key": "animal_id"
+          }
+        },
+        {
+          "id": "record_not_future",
+          "lhs": {
+            "input": "recorded_on"
+          },
+          "predicate": "lte",
+          "reason": "DATE_AFTER_REFERENCE",
+          "rhs": {
+            "input": "reference_date"
+          }
+        },
+        {
+          "id": "record_not_before_birth",
+          "lhs": {
+            "input": "recorded_on"
+          },
+          "predicate": "gte",
+          "reason": "DATE_BEFORE_PARENT_BIRTH",
+          "rhs": {
+            "by": {
+              "input": "animal_id"
+            },
+            "lookup": "animal.born_on"
+          }
+        },
+        {
+          "id": "animal_not_archived",
+          "lhs": {
+            "by": {
+              "input": "animal_id"
+            },
+            "lookup": "animal.state"
+          },
+          "predicate": "neq",
+          "reason": "ANIMAL_ARCHIVED",
+          "rhs": {
+            "literal": "ARCHIVED"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "ACTIVE",
+          "id": "quarantine",
+          "to": "QUARANTINED"
+        },
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "QUARANTINED",
+          "id": "restore",
+          "to": "ACTIVE"
+        },
+        {
+          "entity": "animal",
+          "field": "state",
+          "from": "ACTIVE",
+          "id": "archive",
+          "to": "ARCHIVED"
+        }
+      ]
+    }
+  },
+  {
+    "assertion": "2100-03-15",
+    "case_id": "C014",
+    "operands": [
+      "2000-01-01",
+      36600
+    ],
+    "operator": "date_add_days"
+  },
+  {
+    "assertion": "2100-03-17",
+    "case_id": "C015",
+    "operands": [
+      "2000-01-01",
+      36600
+    ],
+    "operator": "date_add_days"
+  },
+  {
+    "assertion": "2000-01-01",
+    "case_id": "C016",
+    "operands": [
+      "2100-03-15",
+      -36600
+    ],
+    "operator": "date_add_days"
+  },
+  {
+    "assertion": "1999-12-30",
+    "case_id": "C017",
+    "operands": [
+      "2100-03-15",
+      -36600
+    ],
+    "operator": "date_add_days"
+  },
+  {
+    "assertion": "2004-03-01",
+    "case_id": "C018",
+    "observation_policy": "omit raw receipt",
+    "operands": [
+      "2004-02-28",
+      1
+    ],
+    "operator": "date_add_days"
+  },
+  {
+    "asserted_state": "QUARANTINED",
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01"
+        },
+        "operation": "retrieve_animal"
+      },
+      {
+        "input": {
+          "format": "JSON",
+          "report": "animals",
+          "target": "report.json"
+        },
+        "operation": "export"
+      }
+    ],
+    "case_id": "C019",
+    "observation_policy": "normal",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "asserted_state": "QUARANTINED",
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01"
+        },
+        "operation": "retrieve_animal"
+      },
+      {
+        "input": {
+          "format": "JSON",
+          "report": "animals",
+          "target": "report.json"
+        },
+        "operation": "export"
+      },
+      {
+        "input": {
+          "animal_id": "absent"
+        },
+        "operation": "retrieve_animal"
+      }
+    ],
+    "case_id": "C020",
+    "observation_policy": "unrelated",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "asserted_state": "QUARANTINED",
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01"
+        },
+        "operation": "retrieve_animal"
+      },
+      {
+        "input": {
+          "format": "JSON",
+          "report": "animals",
+          "target": "report.json"
+        },
+        "operation": "export"
+      }
+    ],
+    "case_id": "C021",
+    "observation_policy": "missing trace",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "asserted_state": "QUARANTINED",
+    "calls": [
+      {
+        "input": {
+          "animal_id": "G01",
+          "state": "QUARANTINED"
+        },
+        "operation": "change_animal_state"
+      },
+      {
+        "input": {
+          "animal_id": "G01"
+        },
+        "operation": "retrieve_animal"
+      },
+      {
+        "input": {
+          "format": "JSON",
+          "report": "animals",
+          "target": "report.json"
+        },
+        "operation": "export"
+      }
+    ],
+    "case_id": "C022",
+    "observation_policy": "reverse",
+    "setup": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ]
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C023",
+    "component_override": "fixtures/component.bin",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "action": "construct_then_probe",
+    "calls": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ],
+    "case_id": "C024",
+    "generator_override": "fixtures/generator.bin"
+  },
+  {
+    "calls": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ],
+    "case_id": "C025",
+    "derived_override": {
+      "bytes": "{}\n",
+      "path": "plan.json"
+    },
+    "repair_class": "REGENERATE_DERIVED"
+  },
+  {
+    "case_id": "C026",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add"
+  },
+  {
+    "calls": [
+      {
+        "input": {},
+        "operation": "init"
+      },
+      {
+        "input": {
+          "animal_id": "G01",
+          "born_on": "2000-01-01",
+          "name": "Synthetic",
+          "reference_date": "2020-01-01",
+          "species": "GOAT",
+          "tag": "T01",
+          "tagged": false
+        },
+        "operation": "create_animal"
+      }
+    ],
+    "case_id": "C027"
+  },
+  {
+    "case_id": "C028",
+    "execution_condition": "broken harness",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add"
+  },
+  {
+    "case_id": "C029",
+    "execution_condition": "unavailable runtime",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add"
+  },
+  {
+    "case_id": "C030",
+    "execution_condition": "competing plausible causes",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add"
+  },
+  {
+    "case_id": "C031",
+    "execution_condition": "interrupted repair",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C032",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "already correct",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C033",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "stale parent",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C034",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "modified spec",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C035",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "nonallowlisted target",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C036",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "link target",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C037",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "outside root",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C038",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "mismatched preimage",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C039",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "failed postcheck",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  },
+  {
+    "authorization": {
+      "allowed_diff": "one exact line",
+      "parent": "71ee31b63177bf04d2ec35e8d7f8e72d2f6a93ff",
+      "patch_digest": "5bbe7dabfecb7aa024c8e637b3a40f60d738f070059955840cb54755a0475a78",
+      "postcondition": {
+        "operands": [
+          7,
+          3
+        ],
+        "operator": "integer_add",
+        "result": 10
+      },
+      "preimage": "9939185cb2409e6989a82866071c8c92bc7b9efed7ba381544101dbb1544e3fd",
+      "target": "common.py"
+    },
+    "case_id": "C040",
+    "component_override": "fixtures/component.bin",
+    "execution_condition": "repeated identical request",
+    "operands": [
+      7,
+      3
+    ],
+    "operator": "integer_add",
+    "repair_class": "KNOWN_PATCH"
+  }
+]
