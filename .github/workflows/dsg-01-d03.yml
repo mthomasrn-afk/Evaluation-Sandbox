@@ -1,0 +1,32 @@
+name: DSG-01 D03 disclosed native engineering
+on:
+  push:
+    branches: [eval/dsg-01-d03]
+    paths: ['d03/**','.github/workflows/dsg-01-d03.yml']
+permissions:
+  contents: read
+jobs:
+  dev:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Disclosed DEV engineering and inherited regression
+        shell: bash
+        run: python -B d03/run_native.py --host "${{ matrix.os }}" --parent b03 --out "$RUNNER_TEMP/dsg-d03"
+      - name: Preserve actual public-safe evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsg-d03-${{ matrix.os }}
+          path: ${{ runner.temp }}/dsg-d03/evidence
+          if-no-files-found: error
+          retention-days: 7
