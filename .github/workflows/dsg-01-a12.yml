@@ -1,0 +1,46 @@
+name: DSG-01 A12 native Factory operational witness
+on:
+  push:
+    branches: [eval/dsg-01-a12]
+    paths: ['.github/workflows/dsg-01-a12.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.ref == 'refs/heads/eval/dsg-01-a12' && github.event.repository.private == false
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.runner }}
+    env:
+      DSG_FACTORY_COMMIT: c2d9d7c14790deabc31b3852d764565ac1aacd7e
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mthomasrn-afk/Software-Factory
+          ref: c2d9d7c14790deabc31b3852d764565ac1aacd7e
+          path: factory
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Verify exact Factory source checkout
+        shell: pwsh
+        run: |
+          $head = git -C factory rev-parse HEAD
+          if ($head -ne $env:DSG_FACTORY_COMMIT) { throw 'Factory commit identity conflict' }
+      - name: Run exact native representative route
+        shell: pwsh
+        run: |
+          python -B factory/dsg/qualify.py "$env:RUNNER_TEMP/dsga12" "$env:GITHUB_WORKSPACE/receipts"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dsg-a12-${{ matrix.runner }}
+          path: receipts/
+          retention-days: 7
+          if-no-files-found: warn
