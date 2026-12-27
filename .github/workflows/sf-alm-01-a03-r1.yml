@@ -1,0 +1,38 @@
+name: SF-ALM-01 A03-R1 disclosed native engineering
+on:
+  push:
+    branches: [eval/sf-alm-01-a03-r1]
+    paths: ['alm/**', '.github/workflows/sf-alm-01-a03-r1.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Verify exact inputs
+        shell: python
+        run: |
+          import hashlib, pathlib, base64, gzip
+          (pathlib.Path("alm")/"Examples.json").write_bytes(gzip.decompress(base64.b64decode((pathlib.Path("alm")/"Examples.json.gz.b64").read_bytes())))
+          for name, expected in [('Contract.json','06ff4561518b0e1676fb276c6def3ddbedde3af0d80bb1712dc6b41b75f4ef13'),('Examples.json','9f331cc130f1b3e930016b53b26d9137610b679e7bebe8c10ba462a0a7dd30d4')]:
+              assert hashlib.sha256((pathlib.Path('alm')/name).read_bytes()).hexdigest() == expected
+      - name: Execute disclosed engineering
+        run: python -B alm/qualify.py
+      - name: Preserve actual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alm-r1-${{ matrix.os }}
+          path: ${{ runner.temp }}/sf-alm-01-a03-r1-evidence/
+          include-hidden-files: true
+          retention-days: 7
