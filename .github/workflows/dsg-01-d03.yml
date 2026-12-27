@@ -21,7 +21,7 @@ jobs:
           architecture: x64
       - name: Disclosed DEV engineering and inherited regression
         shell: bash
-        run: python -B d03/run_native.py --host "${{ matrix.os }}" --parent b03 --out "$RUNNER_TEMP/dsg-d03"
+        run: python -B d03/run_native.py --host "${{ matrix.os }}" --parent b03 --out "$RUNNER_TEMP/dsg-d03" --reuse-parent-regression-run 52168368159
       - name: Preserve actual public-safe evidence
         uses: actions/upload-artifact@v4
         if: always()

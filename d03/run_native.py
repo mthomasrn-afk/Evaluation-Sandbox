@@ -7,12 +7,14 @@ from dev_fixture import make_case,fileset,filemap,write,dump,sha
 from projection import project,ident,canon
 HERE=Path(__file__).resolve().parent
 def main():
- a=argparse.ArgumentParser();a.add_argument('--host',required=True,choices=['windows-2022','ubuntu-24.04']);a.add_argument('--out',required=True,type=Path);a.add_argument('--parent',required=True,type=Path);a.add_argument('--preview',action='store_true');v=a.parse_args()
+ a=argparse.ArgumentParser();a.add_argument('--host',required=True,choices=['windows-2022','ubuntu-24.04']);a.add_argument('--out',required=True,type=Path);a.add_argument('--parent',required=True,type=Path);a.add_argument('--preview',action='store_true');a.add_argument('--reuse-parent-regression-run');v=a.parse_args()
  host=v.host;root=v.out.resolve();root.mkdir(parents=True,exist_ok=False);work=root/'fixture-control';work.mkdir();evidence=root/'evidence';evidence.mkdir()
  if not v.preview:
   assert sys.version_info[:3]==(3,12,10) and platform.machine().lower() in ('amd64','x86_64') and (os.name=='nt')==(host=='windows-2022') and os.environ.get('GITHUB_RUN_ID')
  runtime=dict(host_label=host,python=platform.python_version(),arch=platform.machine(),actual_os=platform.platform(),sqlite=sqlite3.sqlite_version,executable=ident(Path(sys.executable).read_bytes()),image_os=os.environ.get('ImageOS'),image_version=os.environ.get('ImageVersion'),run_id=os.environ.get('GITHUB_RUN_ID'),checkout_commit=os.environ.get('GITHUB_SHA'),preview=v.preview)
- dump(evidence/'runtime.json',runtime)
+ pins=json.loads((HERE/'source-pins.json').read_bytes())
+ actual_sources={n:ident((HERE/n).read_bytes()) for n in pins};assert actual_sources==pins
+ runtime['candidate_sources']=actual_sources;dump(evidence/'runtime.json',runtime)
  f=json.loads((HERE/'parent-pins.json').read_bytes());parent=work/'parent'
  for n,pin in f['members'].items():
   b=(v.parent/n).read_bytes();assert ident(b)==pin;write(parent/n,b)
@@ -36,12 +38,13 @@ def main():
   # Full original actual receipts retained outside subject, exact bytes and original aliases.
   # DEV-07 absent receipt escrow is never copied into subject; control receipt retained separately.
   control=ev/'control';control.mkdir()
-  for n in ('construction-clean','construction-twin','setup-init','setup-item','typed-operation','launch-error','downstream-construction','prior-construction'):
+  for n in ('construction-clean','typed-operation','launch-error','downstream-construction'):
+   if cid=='DEV-07' and n=='construction-clean':continue # intentional absent receipt stays in control fixture, not exported
    q=case/'reviewer'/n
    if q.is_dir():
     dest=control/n;shutil.copytree(q,dest)
   dump(control/'stage-pre-post.json',dict(before=pre,after=post,observed_unchanged=pre==post,os_containment_claim=False))
-  dump(control/'construction-summary.json',m)
+  dump(control/'construction-summary.json',{k:m[k] for k in ('id','population','host','occurrence','operation','observation','execution_plan','native_observation','oracle_included')})
   try:r=json.loads(x.stdout);codes={n['code'] for n in r.get('findings',[])}
   except ValueError:r={};codes=set()
   ok=x.returncode==0 and y.returncode==0 and x.stdout==y.stdout and pre==post and required[cid]<=codes and r.get('correction_performed') is False
@@ -51,12 +54,12 @@ def main():
   rows.append(row);dump(evidence/'case-results.json',rows);print(cid,row['checks_passed'],row['observed_findings'],flush=True)
  # Engineering-only incumbent regression suite, once each host, not independent acceptance.
  reg=[]
- if not v.preview:
+ if not v.preview and not v.reuse_parent_regression_run:
   for gate in ('G1','G2-G5'):
    out=evidence/'regression'/gate;out.parent.mkdir(exist_ok=True)
    p=subprocess.run([sys.executable,'-B',str(parent/'qualify.py'),'--gate',gate,'--out',str(out)],capture_output=True,timeout=180)
    write(evidence/'regression'/f'{gate}-stdout.bin',p.stdout);write(evidence/'regression'/f'{gate}-stderr.bin',p.stderr);reg.append(dict(gate=gate,exit=p.returncode,gate_result=json.loads((out/'gate_result.json').read_bytes()) if (out/'gate_result.json').is_file() else None))
- dump(evidence/'regression-results.json',reg)
+ dump(evidence/'regression-results.json',reg if not v.reuse_parent_regression_run else {'reused_exact_parent_regression_run':v.reuse_parent_regression_run,'parent_source_unchanged':filemap(parent)==f['members'],'not_rerun':True})
  dump(evidence/'summary.json',dict(cases=len(rows),passed=sum(x['checks_passed'] for x in rows),regressions=reg,independent_qualification=False,containment_proven=False,parent_unchanged=filemap(parent)==f['members']))
  dump(evidence/'manifest.json',filemap(evidence))
  return 0 if all(x['checks_passed'] for x in rows) and all(x['exit']==0 for x in reg) else 1

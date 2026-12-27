@@ -4,7 +4,7 @@
 import argparse,json,sys
 from pathlib import Path,PurePosixPath
 from projection import canon,ident,safe,read
-EXPECTED={'version','case_id','host','runtime','operation','artifacts','process_observations','unresolved_evidence','synthetic_verification_control','privacy_scope'}
+EXPECTED={'version','case_id','host','runtime','operation','artifacts','derived_membership','process_observations','unresolved_evidence','synthetic_verification_control','privacy_scope'}
 def evaluate(root,parent,pins):
  # Only verified accepted parent source; read-only validator and deterministic derivation.
  p=read(root/'projection.json');assert set(p)==EXPECTED and p['version']=='D03-projection-1'
@@ -66,6 +66,8 @@ def evaluate(root,parent,pins):
  derived={}
  if spec is not None:
   expected=derive(spec,plan)
+  members=p['derived_membership'];actual_names=[x['name'] for x in members]
+  if set(actual_names)!=set(expected) or len(actual_names)!=len(set(actual_names)) or any(x['kind']!='FILE' for x in members):finding('DERIVED_MEMBERSHIP_CONFLICT','DERIVED','derived/',sorted(expected),members)
   for n,v in sorted(expected.items()):
    b=get('derived/'+n)
    if b is None:continue
@@ -95,7 +97,7 @@ def evaluate(root,parent,pins):
   try:
    if raw.get('stdout'):subject=parse(raw['stdout'],'INVALID_REQUEST')
   except (ValueError,UnicodeError,Refusal):finding('SUBJECT_STDOUT_UNPARSEABLE','EVIDENCE',r['channel']+'/stdout','structured B03 result',None,'UNRESOLVED')
-  observations.append(dict(kind='process',channel=r['channel'],raw_receipt=r['original_receipt_identity'],argv=r['argv'],process_exit=r['process_exit'],launch_error=r['launch_error'],subject=subject))
+  observations.append(dict(kind='process',channel=r['channel'],raw_receipt=r['original_receipt_identity'],argv=r['argv'],process_exit=r['process_exit'],launch_error=r['launch_error'],subject=subject,observed_output_identities=r.get('observed_output_identities'),observed_output_matches_current=(r['observed_output_identities']==derived) if r.get('observed_output_identities') is not None else None))
   if r['launch_error']:finding('PROCESS_LAUNCH_ERROR','HARNESS',r['channel'],None,r['launch_error'])
   elif r['process_exit']!=0: finding('PROCESS_NONZERO','PROCESS',r['channel'],0,r['process_exit'])
   if subject is not None:

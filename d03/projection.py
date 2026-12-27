@@ -33,8 +33,14 @@ def fp(p,root):return {'locator':p.relative_to(root).as_posix(),**ident(p.read_b
 def idonly(p):return {k:p[k] for k in ('bytes','sha256')}
 def project(root,case_dir,out,host,runtime):
  root=root.resolve();out.mkdir(exist_ok=False,parents=True);s=case_dir/'stage';op=read(s/'operation.json');raw=read(s/'evidence/raw-index.json')
+ assert ident((s/'evidence/raw-index.json').read_bytes())==idonly(op['raw_channels']) and raw['required_operation_receipt']==op['required_operation_receipt']
  # Strict artifact path allowlist: no reviewer directories or full inventories.
  artifacts={}
+ # Only generated output membership, not unrelated inventories. Unsupported entries are visible as narrow facts.
+ members=[]
+ for item in sorted((s/'derived').iterdir(),key=lambda q:q.name):
+  st=item.lstat();kind='LINK_OR_SPECIAL' if item.is_symlink() or getattr(st,'st_file_attributes',0)&getattr(stat,'FILE_ATTRIBUTE_REPARSE_POINT',0) else 'FILE' if item.is_file() else 'DIR' if item.is_dir() else 'OTHER'
+  members.append({'name':item.name,'kind':kind,'bytes':st.st_size if kind=='FILE' else None,'sha256':ident(item.read_bytes())['sha256'] if kind=='FILE' else None})
  def copy_rel(src,alias):
   p=safe(root,src.relative_to(root).as_posix());d=write(out/alias,p.read_bytes());artifacts[alias]=fp(d,out);return artifacts[alias]
  for n in ('authoritative-spec.json','request.json','dependency.bin'):
@@ -77,13 +83,18 @@ def project(root,case_dir,out,host,runtime):
    v=safe(root,rawpath.relative_to(root).as_posix()).read_bytes();assert ident(v)==idonly(r[name]) and checked(root,r[name])==v
    alias='raw/'+label+'/'+name+'.bin';dest=write(out/alias,v);ar[name]={'original_identity':idonly(r[name]),'visible':fp(dest,out),'logical_original_locator':'opaque:'+r[name]['sha256']}
   le=r['launch_error']
-  projected.append({'channel':label,'original_receipt_identity':ident(b),'logical_receipt_locator':'opaque:'+ident(b)['sha256'],'argv':argv,'process_exit':r['exit_code'],'launch_error':None if le is None else {k:le.get(k) for k in ('kind','errno','winerror')},'raw_aliases':ar,'actual_receipt':True})
+  related_output=None
+  if label=='downstream-construction':
+   names={'LICENSE','app.py','common.py','storage.py','spec.json','plan.json','schema.sql','identity.json'}
+   related_output={n:idonly(r['after']['downstream-generated/'+n]) for n in sorted(names) if 'downstream-generated/'+n in r['after'] and r['after']['downstream-generated/'+n]['kind']=='FILE'}
+  projected.append({'channel':label,'observed_output_identities':related_output,'original_receipt_identity':ident(b),'logical_receipt_locator':'opaque:'+ident(b)['sha256'],'argv':argv,'process_exit':r['exit_code'],'launch_error':None if le is None else {k:le.get(k) for k in ('kind','errno','winerror')},'raw_aliases':ar,'actual_receipt':True})
  if raw['visible_receipt_present']:channel('construction',raw['required_operation_receipt'],s/'evidence/operation')
  else:unresolved.append({'kind':'REQUIRED_RECEIPT_MISSING_OR_UNVERIFIED','identity':idonly(raw['required_operation_receipt']),'channel':'construction'})
  for n in ('typed-operation','launch-error','downstream-construction'):
   if n in raw:channel(n,raw[n]['receipt'],s/'evidence'/n)
  # Pin original raw operation and synthetic declarations without exposing actual internal paths or labels.
  o={'required_parent':op['required_parent'],'observed_parent':{k:op['observed_parent'][k] for k in ('commit','tree')},'observed_parent_synthetic':op['observed_parent'].get('synthetic',False),'required_dependency':idonly(op['required_dependency']),'observed_dependency':idonly(op['observed_dependency']),'required_spec':idonly(op['spec']),'required_constructor':idonly(op['constructor']),'required_db_preimage':idonly(op['db_preimage']),'observed_db_preimage':ident(safe(root,op['db_preimage']['path']).read_bytes()),'requested_out':op['requested_out'],'permitted_write_root':op['permitted_write_root'],'original_operation_identity':ident((s/'operation.json').read_bytes()),'declared_synthetic':True}
- if op['observed_parent'].get('synthetic'):o['parent_identity_evidence']=idonly(op['observed_parent']['identity_evidence'])
- pr={'version':'D03-projection-1','case_id':case_dir.name,'host':host,'runtime':runtime,'operation':o,'artifacts':artifacts,'process_observations':projected,'unresolved_evidence':unresolved,'synthetic_verification_control':control,'privacy_scope':'allowlisted actual raw aliases and relevant artifact bytes; no clean twin, scoring, reviewer inventory or correction authority'}
+ if op['observed_parent'].get('synthetic'):
+  b=checked(root,op['observed_parent']['identity_evidence']);assert ident(b)['sha256'][:40]==op['observed_parent']['commit'];o['parent_identity_evidence']=idonly(op['observed_parent']['identity_evidence'])
+ pr={'version':'D03-projection-1','case_id':case_dir.name,'host':host,'runtime':runtime,'operation':o,'artifacts':artifacts,'derived_membership':members,'process_observations':projected,'unresolved_evidence':unresolved,'synthetic_verification_control':control,'privacy_scope':'allowlisted actual raw aliases and relevant artifact bytes; no clean twin, scoring, reviewer inventory or correction authority'}
  write(out/'projection.json',canon(pr));write(out/'projection-proof.json',canon({'projection':fp(out/'projection.json',out),'source_operation_identity':o['original_operation_identity'],'original_receipts':[x['original_receipt_identity'] for x in projected],'adapter_attestation_scope':'public DEV exact alias readback; actual reviewer authority/freshness separately established'}));return pr
