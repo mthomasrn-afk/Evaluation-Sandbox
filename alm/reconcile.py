@@ -110,7 +110,7 @@ def calculate(d,o):
  if duplicate([g['id'] for g in d['groups']]) or duplicate(d['protected_ids']) or duplicate(d['build_checks']):reason('DECLARATION_CONFLICT',blocked=True,stage=1,refs=('/declaration/groups',))
  groups={g['id']:g for g in d['groups']}; ids=set(groups)
  dp=o['dependencies']; checkpoints=o['checkpoints']; cp_by={c['stage']:c for c in checkpoints}
- due={i for i,g in groups.items() if any(c['stage']>=g['stage'] and c['status'] in ('COMPLETED','SKIPPED_AUTHORIZED') for c in checkpoints)}
+ due={i for i,g in groups.items() if any(c['stage']>=g['stage'] and c['receipt_verified'] and c['scope_sha256']==scope and (c['declaration_sha256']==decl or (o['successor'] is not None and o['successor']['verified'] and c['declaration_sha256']==o['successor']['prior_declaration_sha256'])) and c['status'] in ('COMPLETED','SKIPPED_AUTHORIZED') for c in checkpoints)}
  if duplicate([c['stage'] for c in checkpoints]):reason('CHECKPOINT_CONFLICT',blocked=True,stage=0,refs=('/observations/checkpoints',))
  # Stage evidence affects whether omission is an established fact, not whether future output exists.
  def missing(code,i,stage):
@@ -129,6 +129,7 @@ def calculate(d,o):
  if duplicate([x['id'] for x in dp['external']]) or ids&set(ex) or duplicate(dp['projects']) or duplicate(dp['unresolved']):reason('DEPENDENCY_UNRESOLVED',blocked=True,stage=0,refs=('/observations/dependencies',))
  scope_current=fresh(dp,'$build',0)
  scope_complete=scope_current and all(dp[k] for k in ('complete_inbound','complete_outbound','complete_protected')) and not dp['unresolved'] and dp['scope_id']==d['scope']['dependency_scope_id'] and d['scope']['project_id'] in dp['projects'] and all(x['project_id'] in dp['projects'] for x in ex.values())
+ if dp['scope_id']!=d['scope']['dependency_scope_id']:reason('SCOPE_MISMATCH',blocked=True,stage=0,refs=('/observations/dependencies/scope_id',))
  if not scope_complete:reason('DEPENDENCY_SCOPE_INCOMPLETE',stage=0,refs=('/observations/dependencies',))
  edges=sorted(dp['edges'],key=lambda e:(e['consumer'],e['target']))
  if duplicate([(e['consumer'],e['target']) for e in edges]):reason('DEPENDENCY_UNRESOLVED',blocked=True,stage=0,refs=('/observations/dependencies/edges',))
@@ -214,6 +215,7 @@ def calculate(d,o):
    for j in range(1,len(parts)):
     q='/'.join(parts[:j])
     if q in kinds and kinds[q]!='DIR':reason('PATH_UNSAFE',p,True,stage);good=False
+    elif not expected and q not in kinds:reason('INVENTORY_INCOMPLETE',p,stage=stage);good=False
   return good
  if not check_paths(inv['entries'],'$build',1):complete=False
  if not check_paths([dict(path=a,kind='DIR') for a in roots],'$build',1,True):complete=False
@@ -322,7 +324,7 @@ def calculate(d,o):
  r['changed_groups']=sorted(changed);r['invalidated_groups']=sorted(invalid)
  for g in r['groups']:g['changed']=g['id'] in changed
  if d['revision']==1:
-  if suc is not None or prior_ok and (prior['declaration_revision']!=1 or prior['declaration_sha256']!=decl):
+  if suc is not None or prior_ok and (prior['declaration_revision']!=1 or prior['declaration_sha256']!=decl or set(old)!=ids):
    reason('DECLARATION_CONFLICT',blocked=True,stage=0);prior_ok=False
  else:
   if not prior_ok or not suc or not suc['verified']:reason('EVIDENCE_MISSING',stage=0,refs=('/observations/successor','/observations/prior'))
@@ -376,6 +378,7 @@ def calculate(d,o):
    q=a['delivery']
    if q is None:reason(bad,i,stage=stage);return False
    if not q['all_required_payloads_matched'] or q['exact_wrapper_required'] and q['wrapper_identity_match'] is False:reason('DELIVERY_FAILED',i,True,stage);return False
+   if duplicate(q['destinations']):reason('EVIDENCE_CONFLICT',i,True,stage);return False
    if not q['destinations'] or q['exact_wrapper_required'] and q['wrapper_identity_match'] is None:reason(bad,i,stage=stage);return False
    if not all(external_ok(x) for x in q['destinations']):return False
   return True

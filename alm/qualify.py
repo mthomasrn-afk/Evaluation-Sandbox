@@ -87,6 +87,13 @@ def controls():
  test('X-recovery-fail',lambda a:a['observations']['checks'][3]['recovery'].update(outcome='FAIL'),'BLOCKED','RECOVERY_FAILED')
  test('X-chain-conflict',lambda a:a['observations']['checkpoints'][3].update(previous_receipt_sha256='0'*64),'BLOCKED','CHECKPOINT_CONFLICT')
  test('X-scope-incomplete',lambda a:a['observations']['dependencies'].update(complete_inbound=False),'INDETERMINATE','DEPENDENCY_SCOPE_INCOMPLETE')
+ test('X-scope-id-conflict',lambda a:a['observations']['dependencies'].update(scope_id='other-scope'),'BLOCKED','SCOPE_MISMATCH')
+ def missing_dir(a):
+  i=a['observations']['inventory'];i['entries']=[x for x in i['entries'] if x['path']!='src'];i['entry_count']-=1
+ test('X-missing-ancestor',missing_dir,'INDETERMINATE','INVENTORY_INCOMPLETE')
+ def bad_prior(a):
+  o=a['observations'];o['prior']=dict(version='1.1.0',scope_sha256=o['scope_sha256'],declaration_sha256=o['declaration_sha256'],declaration_revision=1,verified=True,groups=[],result=o['inventory']['evidence'])
+ test('X-prior-incomplete-set',bad_prior,'BLOCKED','DECLARATION_CONFLICT')
  # Ready prefix, all due groups have current matching checks. Missing only next and later receipts/closeout.
  def interrupted(a):
   o=a['observations'];o['execution']='INTERRUPTED';o['checkpoints']=o['checkpoints'][:4];o['checks']=[x for x in o['checks'] if x['subject']!='$build']
