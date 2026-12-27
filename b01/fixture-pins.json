@@ -1,0 +1,42 @@
+{
+  "adverse.txt": {
+    "bytes": 44,
+    "sha256": "c5627d43e9937d5170a40ea5d6f8430e592cf02b0309204556c65deaa45269fa"
+  },
+  "dependency.txt": {
+    "bytes": 35,
+    "sha256": "746db564cbfe8b3ae5bad2149bef96b94bf6b974426efc0e57c8cf33dc4a7500"
+  },
+  "effect.txt": {
+    "bytes": 35,
+    "sha256": "029c8fd75036db3d4c700b87a98e6fb44305f14b8485793b3c953b7aad1718d7"
+  },
+  "log.txt": {
+    "bytes": 42,
+    "sha256": "4a0dee1e0111952faad87af1efa957c0ce7ba187246cc6ad052787824668df0a"
+  },
+  "payload.txt": {
+    "bytes": 38,
+    "sha256": "8a7d6c47db2a90164316ad6688df3885898a2111e7000e743f2a28e2e7b68766"
+  },
+  "product-v1.txt": {
+    "bytes": 12,
+    "sha256": "220d9ef1da1e6e10bf169e485681e0b7fd83b34797cfa663da35b9f4b0123d34"
+  },
+  "product-v2.txt": {
+    "bytes": 12,
+    "sha256": "0c3429397fa5f987af968d5e41d52456745e9da2d2ca7ff1c843f1dc6e7bdf60"
+  },
+  "qualification.txt": {
+    "bytes": 28,
+    "sha256": "54e85cb1bc9321d1998d941fc5c608056da43315a0e1d8a5b4d6e635d3743fd7"
+  },
+  "source-v1.txt": {
+    "bytes": 12,
+    "sha256": "7acc2b6eb3b5cbc9d1032652435edf3771c7ef1deceff792d3351f21417d2e8c"
+  },
+  "source-v2.txt": {
+    "bytes": 12,
+    "sha256": "666ec8e96080427c91a73428af244c38af580bfe63ff69010706473445483946"
+  }
+}

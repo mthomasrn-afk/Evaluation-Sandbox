@@ -1,0 +1,38 @@
+name: SF-ALM-01 B01 functional qualification
+on:
+  push:
+    branches: [eval/sf-alm-01-b01]
+    paths: ['b01/**','.github/workflows/sf-alm-01-b01.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Verify frozen engineering candidate
+        shell: python
+        run: |
+          import pathlib,hashlib
+          assert hashlib.sha256(pathlib.Path("alm/reconcile.py").read_bytes()).hexdigest()=="5c335b012a3041c9b21bd8cf1750fada5b5fb59f5e5cff45675b54cfa09dd274"
+          assert hashlib.sha256(pathlib.Path("alm/Contract.json").read_bytes()).hexdigest()=="06ff4561518b0e1676fb276c6def3ddbedde3af0d80bb1712dc6b41b75f4ef13"
+          assert hashlib.sha256(pathlib.Path("b01/scenarios.json").read_bytes()).hexdigest()=="d62b3e6a04387160c39d3981c02957d2588e36fc055f9df926b54e6b2c5ea167"
+      - name: Execute B01 functional scenarios
+        run: python -B b01/functional.py
+      - name: Preserve all synthetic qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alm-b01-${{ matrix.os }}
+          path: ${{ runner.temp }}/sf-alm-01-b01-evidence/
+          include-hidden-files: true
+          retention-days: 7
