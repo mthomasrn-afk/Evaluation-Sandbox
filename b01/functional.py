@@ -262,7 +262,8 @@ def main():
  c=create_build('resume');_,_,o=go('05-before-resume',c,execution='INTERRUPTED',stages=4,omit=[('$build','CONTINUITY')]);prefix=copy.deepcopy(o['checkpoints'])
  _,_,o2=go('05-after-resume',c,retain_prefix=prefix,reuse_manifests=o['manifests']);assert o2['checkpoints'][:4]==prefix
  c=Case('abandoned');c.recover('src','source-v1.txt','source.txt');c.put('src','source-v1.txt','source.txt')
- proc=run([sys.executable,'-B','-c','import sys;sys.stdout.write("REFUSED: intentional synthetic precondition\\n");raise SystemExit(2)'])
+ proc=run([sys.executable,'-B','-c','import sys;sys.stdout.buffer.write(b"REFUSED: intentional synthetic precondition\\n");raise SystemExit(2)'])
+ wr(c.root/'operation-refusal-raw.json',dict(exit=proc.returncode,stdout_hex=proc.stdout.hex(),stderr_hex=proc.stderr.hex(),expected_sha256=remote['adverse.txt']['pin']['sha256'],product_absent=not (c.candidate/'product').exists()))
  assert proc.returncode==2 and proc.stdout==file_bytes('adverse.txt') and not (c.candidate/'product').exists()
  c.put('adverse','adverse.txt','adverse.txt');wr(c.root/'operation-refused.json',dict(exit=2,stdout=proc.stdout.decode(),product_absent=True))
  c.set_decl([group('src','SOURCE',1,['source.txt'],recovery='EXACT'),group('product','INTERMEDIATE',2,[]),group('adverse','ADVERSE',3,['adverse.txt'])]);go('06-abandoned',c,execution='ABANDONED',skip=[2,4,5]);go('06-unapproved-skip',c,execution='ABANDONED',skip=[2,4,5],invalid_skip=True)
