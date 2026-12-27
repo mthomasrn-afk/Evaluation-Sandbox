@@ -1,0 +1,78 @@
+{
+  "ENGINEERING/CONTRACT.md": {
+    "bytes": 13325,
+    "sha256": "86d69011164d325e25ab754378cad6a9093550f18d37c202abfc193d41c7b53e"
+  },
+  "ENGINEERING/contract.schema.json": {
+    "bytes": 24172,
+    "sha256": "9dae7dc09a2ee37e67b6195f674f748b4af86333c4743875a524522b0e9b9154"
+  },
+  "ENGINEERING/negative/N01.json": {
+    "bytes": 20,
+    "sha256": "b79a2d81573615782236674a18898e507defaaeada0b4e0ce6f92b8d407a47d0"
+  },
+  "ENGINEERING/negative/N02.json": {
+    "bytes": 7886,
+    "sha256": "a922c885a3b820bb5c63b6c0febc0de9c204573cb3cdc84e11c0f2befdd72ec4"
+  },
+  "ENGINEERING/negative/N02_minimal.json": {
+    "bytes": 56,
+    "sha256": "668d268f6ead924e9adb3d3ed0566d2f5f3a9cf8c631ef6ad670d3cbe9b05e63"
+  },
+  "ENGINEERING/negative/N03.json": {
+    "bytes": 7888,
+    "sha256": "51f8e6693f4d92d20a94fe713971be91934f2ccbba651622d4ef923f36bc559e"
+  },
+  "ENGINEERING/negative/N04.json": {
+    "bytes": 7853,
+    "sha256": "47544597f7760c8dee875c6ba69c62d3d1ce84b2e07c62f692961c3710f2c978"
+  },
+  "ENGINEERING/negative/N05.json": {
+    "bytes": 7865,
+    "sha256": "45c02cf846763a149a3bd870d179e2ea2617e37a1bf37147fca973f9b67bddd7"
+  },
+  "ENGINEERING/negative/N06.json": {
+    "bytes": 7857,
+    "sha256": "751be72a6ab3c4f352f5f563935a6b51cf5c2af3f4b52dc58618f79703201dfb"
+  },
+  "ENGINEERING/negative/N07.json": {
+    "bytes": 7966,
+    "sha256": "fd76e582513e87e85a6255b3e61ce95ade0cffbec0511da1461d861d01017315"
+  },
+  "ENGINEERING/negative/N08.json": {
+    "bytes": 6907,
+    "sha256": "49eff8d7af3537e7eb8ce500420641f4d81405059ca481cd704be008bbe9970a"
+  },
+  "ENGINEERING/negative/N09.json": {
+    "bytes": 7827,
+    "sha256": "9d7fa7d56371b243f977735ba135578df0ac4d24c17d846d820b08768f267fa0"
+  },
+  "ENGINEERING/negative/N10.json": {
+    "bytes": 7856,
+    "sha256": "ccbe4c44a2afbe67c4afa5a9e628f3dd8a8193a3e05b466538effe3ba63c8017"
+  },
+  "ENGINEERING/negative/N11.json": {
+    "bytes": 7874,
+    "sha256": "93a65d0c8103bb3f7cd58a56ce504c9605c5650d43257955391cba5b30d5d8b3"
+  },
+  "ENGINEERING/negative/N12.json": {
+    "bytes": 9,
+    "sha256": "36781faac995a68b69aab7d540747e0c70efed427e66a608cdf64fc4feaaff12"
+  },
+  "ENGINEERING/specs/A.json": {
+    "bytes": 7855,
+    "sha256": "0a83c0739256af53b323871f4a97beae58bd78851c51ba06b0b426e247e5698a"
+  },
+  "ENGINEERING/specs/A_compatible.json": {
+    "bytes": 7855,
+    "sha256": "a22874590e25f2b0d0b10696a00260d147f0fa0f8972003168c6015793f7bbec"
+  },
+  "ENGINEERING/specs/A_incompatible.json": {
+    "bytes": 7854,
+    "sha256": "6a659a4286cde54ff08c118d54360bf82bafebcda976c14decbba18ede0aade5"
+  },
+  "ENGINEERING/specs/B.json": {
+    "bytes": 7367,
+    "sha256": "8c55eefbeb22855063f3d9d87853c41d0ccceac69e7e6e6d600fd9d96aa7994c"
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "contract_version": "0.1.0",
+  "application": {
+    "id": "synthetic_inventory",
+    "display_name": "Synthetic inventory",
+    "version": "2.0.0"
+  },
+  "entities": [
+    {
+      "id": "item",
+      "primary_key": "sku",
+      "primary_key_immutable": true,
+      "fields": [
+        {
+          "id": "sku",
+          "type": "string",
+          "required": true,
+          "unique": true
+        },
+        {
+          "id": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "balance",
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 4,
+          "default": 0
+        },
+        {
+          "id": "state",
+          "type": "enumeration",
+          "required": true,
+          "allowed_values": [
+            "ACTIVE",
+            "RETIRED"
+          ],
+          "default": "ACTIVE"
+        }
+      ]
+    },
+    {
+      "id": "movement",
+      "primary_key": "movement_id",
+      "primary_key_immutable": true,
+      "fields": [
+        {
+          "id": "movement_id",
+          "type": "string",
+          "required": true,
+          "unique": true
+        },
+        {
+          "id": "sku",
+          "type": "string",
+          "required": true
+        },
+        {
+          "id": "direction",
+          "type": "enumeration",
+          "required": true,
+          "allowed_values": [
+            "IN",
+            "OUT"
+          ]
+        },
+        {
+          "id": "quantity",
+          "type": "integer",
+          "required": true,
+          "minimum": 1,
+          "maximum": 10,
+          "range_reason": "QUANTITY_OUT_OF_RANGE"
+        },
+        {
+          "id": "occurred_on",
+          "type": "date",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from_entity": "movement",
+      "from_field": "sku",
+      "to_entity": "item",
+      "to_field": "sku",
+      "on_delete": "RESTRICT"
+    }
+  ],
+  "operations": [
+    {
+      "name": "create_item",
+      "kind": "create",
+      "entity": "item",
+      "inputs": [
+        "sku",
+        "label"
+      ],
+      "defaults": {
+        "balance": 0,
+        "state": "ACTIVE"
+      }
+    },
+    {
+      "name": "retrieve_item",
+      "kind": "retrieve",
+      "entity": "item",
+      "key": "sku"
+    },
+    {
+      "name": "update_item_label",
+      "kind": "update",
+      "entity": "item",
+      "key": "sku",
+      "mutable_fields": [
+        "label"
+      ]
+    },
+    {
+      "name": "list_items",
+      "kind": "list",
+      "entity": "item",
+      "filters": [
+        "state"
+      ],
+      "order": [
+        "sku:ascending"
+      ]
+    },
+    {
+      "name": "record_movement",
+      "kind": "named_atomic",
+      "inputs": [
+        "movement_id",
+        "sku",
+        "direction",
+        "quantity",
+        "occurred_on",
+        "reference_date"
+      ],
+      "atomic_effects": [
+        {
+          "kind": "create",
+          "entity": "movement",
+          "mapping": {
+            "movement_id": {
+              "input": "movement_id"
+            },
+            "sku": {
+              "input": "sku"
+            },
+            "direction": {
+              "input": "direction"
+            },
+            "quantity": {
+              "input": "quantity"
+            },
+            "occurred_on": {
+              "input": "occurred_on"
+            }
+          }
+        },
+        {
+          "kind": "update",
+          "entity": "item",
+          "key": {
+            "input": "sku"
+          },
+          "assignments": {
+            "balance": {
+              "calculation": "new_balance"
+            }
+          }
+        }
+      ],
+      "guards": [
+        "movement_item_exists",
+        "movement_item_active",
+        "movement_date_valid",
+        "balance_minimum",
+        "balance_maximum"
+      ],
+      "result": {
+        "movement": 0,
+        "item": 1
+      }
+    },
+    {
+      "name": "retire_item",
+      "kind": "transition",
+      "entity": "item",
+      "key": "sku",
+      "transition": "retire",
+      "guards": [
+        "empty_stock_before_retirement"
+      ]
+    },
+    {
+      "name": "list_movements",
+      "kind": "list",
+      "entity": "movement",
+      "filters": [
+        "sku"
+      ],
+      "order": [
+        "movement_id:ascending"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "movement_item_exists",
+      "predicate": "foreign_key_exists",
+      "lhs": {
+        "input": "sku"
+      },
+      "rhs": {
+        "entity": "item",
+        "key": "sku"
+      },
+      "reason": "FOREIGN_KEY_MISSING"
+    },
+    {
+      "id": "movement_item_active",
+      "predicate": "eq",
+      "lhs": {
+        "lookup": "item.state",
+        "by": {
+          "input": "sku"
+        }
+      },
+      "rhs": {
+        "literal": "ACTIVE"
+      },
+      "reason": "ITEM_RETIRED"
+    },
+    {
+      "id": "movement_date_valid",
+      "predicate": "lte",
+      "lhs": {
+        "input": "occurred_on"
+      },
+      "rhs": {
+        "input": "reference_date"
+      },
+      "reason": "DATE_AFTER_REFERENCE"
+    },
+    {
+      "predicate": "gte",
+      "lhs": {
+        "calculation": "new_balance"
+      },
+      "rhs": {
+        "field_bound": "item.balance",
+        "bound": "minimum"
+      },
+      "id": "balance_minimum",
+      "reason": "INSUFFICIENT_STOCK"
+    },
+    {
+      "predicate": "lte",
+      "lhs": {
+        "calculation": "new_balance"
+      },
+      "rhs": {
+        "field_bound": "item.balance",
+        "bound": "maximum"
+      },
+      "id": "balance_maximum",
+      "reason": "BALANCE_OUT_OF_RANGE"
+    },
+    {
+      "id": "empty_stock_before_retirement",
+      "predicate": "eq",
+      "lhs": {
+        "lookup": "item.balance",
+        "by": {
+          "input": "sku"
+        }
+      },
+      "rhs": {
+        "literal": 0
+      },
+      "reason": "NONZERO_BALANCE"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "new_balance",
+      "cases": [
+        {
+          "when": {
+            "predicate": "eq",
+            "lhs": {
+              "input": "direction"
+            },
+            "rhs": {
+              "literal": "IN"
+            }
+          },
+          "operator": "integer_add",
+          "operands": [
+            {
+              "lookup": "item.balance",
+              "by": {
+                "input": "sku"
+              }
+            },
+            {
+              "input": "quantity"
+            }
+          ]
+        },
+        {
+          "when": {
+            "predicate": "eq",
+            "lhs": {
+              "input": "direction"
+            },
+            "rhs": {
+              "literal": "OUT"
+            }
+          },
+          "operator": "integer_subtract",
+          "operands": [
+            {
+              "lookup": "item.balance",
+              "by": {
+                "input": "sku"
+              }
+            },
+            {
+              "input": "quantity"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "retire",
+      "entity": "item",
+      "field": "state",
+      "from": "ACTIVE",
+      "to": "RETIRED",
+      "guards": [
+        "empty_stock_before_retirement"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "id": "items",
+      "entity": "item",
+      "formats": [
+        "CSV",
+        "JSON"
+      ],
+      "fields": [
+        "sku",
+        "label",
+        "balance",
+        "state"
+      ],
+      "order": [
+        "sku:ascending"
+      ],
+      "filters": [
+        "state"
+      ]
+    },
+    {
+      "id": "movements",
+      "entity": "movement",
+      "formats": [
+        "CSV",
+        "JSON"
+      ],
+      "fields": [
+        "movement_id",
+        "sku",
+        "direction",
+        "quantity",
+        "occurred_on"
+      ],
+      "order": [
+        "movement_id:ascending"
+      ],
+      "filters": [
+        "sku"
+      ]
+    }
+  ]
+}
