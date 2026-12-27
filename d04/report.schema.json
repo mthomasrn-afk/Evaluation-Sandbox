@@ -1,0 +1,455 @@
+{
+  "$defs": {
+    "identity": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "ref": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "stream": {
+          "enum": [
+            "stdin",
+            "stdout",
+            "stderr"
+          ]
+        }
+      },
+      "required": [
+        "locator",
+        "bytes",
+        "sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:dsg-01:d04:investigation:1.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_context": {
+      "type": "object"
+    },
+    "case_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "correction_performed": {
+      "const": false
+    },
+    "findings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "certainty": {
+            "enum": [
+              "ESTABLISHED_DIVERGENCE",
+              "UNRESOLVED",
+              "BOUNDED_D03_FINDING"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "object"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/ref"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "observed": {},
+          "required": {},
+          "root_cause": {
+            "const": "UNKNOWN"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "layer",
+          "kind",
+          "locator",
+          "required",
+          "observed",
+          "evidence",
+          "certainty",
+          "root_cause"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "first_divergence": {
+      "additionalProperties": false,
+      "properties": {
+        "locators": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "UNKNOWN",
+            "BOUNDED_CANDIDATES",
+            "FIRST_OBSERVED_BOUNDARY",
+            "NOT_APPLICABLE"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "locators",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "history": {
+      "additionalProperties": false,
+      "properties": {
+        "acquisition_status": {
+          "const": "NOT_PERFORMED"
+        },
+        "failed_approaches": {
+          "maxItems": 0,
+          "type": "array"
+        },
+        "prior_corrections": {
+          "maxItems": 0,
+          "type": "array"
+        },
+        "qualification_status": {
+          "const": "NOT_PERFORMED"
+        },
+        "status": {
+          "const": "NO_VERIFIED_APPLICABLE_RECORD_IN_AUTHORIZED_INPUTS"
+        }
+      },
+      "required": [
+        "status",
+        "prior_corrections",
+        "failed_approaches",
+        "acquisition_status",
+        "qualification_status"
+      ],
+      "type": "object"
+    },
+    "host": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hypotheses": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "const": "UNPROVEN"
+          }
+        },
+        "required": [
+          "status",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "input_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_identity": {
+          "$ref": "#/$defs/identity"
+        },
+        "d03_archive": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "d03_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "d03_projection": {
+          "$ref": "#/$defs/identity"
+        },
+        "d03_result": {
+          "$ref": "#/$defs/identity"
+        },
+        "d03_run": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified_files": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "d03_commit",
+        "d03_run",
+        "d03_archive",
+        "anchor_identity"
+      ],
+      "type": "object"
+    },
+    "kind": {
+      "const": "D04-investigation-1.0"
+    },
+    "minimum_verification": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "operations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "bytes": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "locator": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "stream": {
+                  "enum": [
+                    "stdin",
+                    "stdout",
+                    "stderr"
+                  ]
+                }
+              },
+              "required": [
+                "stream",
+                "locator",
+                "bytes",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "argv": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "launch_error": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "process_exit": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "receipt": {
+            "$ref": "#/$defs/identity"
+          },
+          "receipt_locator": {
+            "type": "string"
+          },
+          "subject": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "channel",
+          "argv",
+          "receipt",
+          "receipt_locator",
+          "process_exit",
+          "launch_error",
+          "subject",
+          "aliases"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "qualifies": {
+      "const": false
+    },
+    "relationships": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "causal_origin": {
+            "const": "UNKNOWN"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/$defs/ref"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "BOUND_TYPED_OPERAND_AND_REFUSAL",
+              "RECEIPTED_UPSTREAM_INPUT_TO_OBSERVED_OUTPUT"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "kind",
+          "evidence",
+          "causal_origin"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "root_cause": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "const": "UNKNOWN"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "LOCALIZED_BOUNDED",
+        "INSUFFICIENT_EVIDENCE",
+        "NO_DIVERGENCE_OBSERVED"
+      ]
+    },
+    "unresolved": {
+      "items": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "locator": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "locator",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind",
+    "case_id",
+    "host",
+    "input_binding",
+    "status",
+    "first_divergence",
+    "root_cause",
+    "operations",
+    "findings",
+    "relationships",
+    "artifact_context",
+    "hypotheses",
+    "unresolved",
+    "minimum_verification",
+    "history",
+    "correction_performed",
+    "qualifies"
+  ],
+  "title": "D04 bounded deterministic investigation report",
+  "type": "object"
+}

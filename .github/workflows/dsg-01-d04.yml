@@ -1,0 +1,40 @@
+name: DSG-01 D04 disclosed native evidence replay
+on:
+  push:
+    branches: [eval/dsg-01-d04]
+    paths: ['d04/**','.github/workflows/dsg-01-d04.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  localize:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Retrieve exact prior public DEV artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dsg-d03-${{ matrix.os }}
+          path: ${{ runner.temp }}/d04-d03-input
+          github-token: ${{ github.token }}
+          run-id: 52168705694
+      - name: Localize accepted observations only
+        shell: bash
+        run: python -B d04/run_d04.py --host "${{ matrix.os }}" --artifact "$RUNNER_TEMP/d04-d03-input" --manifest "$RUNNER_TEMP/d04-d03-input/manifest.json" --parent b03 --parent-pins d03/parent-pins.json --out "$RUNNER_TEMP/dsg-d04"
+      - name: Preserve localizer output and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsg-d04-${{ matrix.os }}
+          path: ${{ runner.temp }}/dsg-d04/evidence
+          if-no-files-found: error
+          retention-days: 7
