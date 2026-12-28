@@ -1,0 +1,126 @@
+name: SF-ALM-01 B02 G4-R2 recovery reacquisition
+on:
+  push:
+    branches: [eval/sf-alm-01-b02-g4-r2]
+    paths: ['alm-b02-g4-r2/**', '.github/workflows/sf-alm-b02-g4-r2.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - run: python -B alm-b02-g4-r2/stage.py "${{ runner.temp }}/r2-transfers"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-ubuntu-24.04-B02-06-baseline
+          path: ${{ runner.temp }}/r2-transfers/ubuntu-24.04-B02-06-baseline
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-ubuntu-24.04-B02-06-challenge
+          path: ${{ runner.temp }}/r2-transfers/ubuntu-24.04-B02-06-challenge
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-ubuntu-24.04-B02-15-baseline
+          path: ${{ runner.temp }}/r2-transfers/ubuntu-24.04-B02-15-baseline
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-ubuntu-24.04-B02-15-challenge
+          path: ${{ runner.temp }}/r2-transfers/ubuntu-24.04-B02-15-challenge
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-ubuntu-24.04-B02-S17-baseline
+          path: ${{ runner.temp }}/r2-transfers/ubuntu-24.04-B02-S17-baseline
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-windows-2022-B02-06-baseline
+          path: ${{ runner.temp }}/r2-transfers/windows-2022-B02-06-baseline
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-windows-2022-B02-06-challenge
+          path: ${{ runner.temp }}/r2-transfers/windows-2022-B02-06-challenge
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-windows-2022-B02-15-baseline
+          path: ${{ runner.temp }}/r2-transfers/windows-2022-B02-15-baseline
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-windows-2022-B02-15-challenge
+          path: ${{ runner.temp }}/r2-transfers/windows-2022-B02-15-challenge
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transfer-windows-2022-B02-S17-baseline
+          path: ${{ runner.temp }}/r2-transfers/windows-2022-B02-S17-baseline
+          if-no-files-found: error
+          retention-days: 3
+  recovery:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: ubuntu-24.04
+            unit: ubuntu-24.04-B02-06-baseline
+          - host: ubuntu-24.04
+            unit: ubuntu-24.04-B02-06-challenge
+          - host: ubuntu-24.04
+            unit: ubuntu-24.04-B02-15-baseline
+          - host: ubuntu-24.04
+            unit: ubuntu-24.04-B02-15-challenge
+          - host: ubuntu-24.04
+            unit: ubuntu-24.04-B02-S17-baseline
+          - host: windows-2022
+            unit: windows-2022-B02-06-baseline
+          - host: windows-2022
+            unit: windows-2022-B02-06-challenge
+          - host: windows-2022
+            unit: windows-2022-B02-15-baseline
+          - host: windows-2022
+            unit: windows-2022-B02-15-challenge
+          - host: windows-2022
+            unit: windows-2022-B02-S17-baseline
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: transfer-${{ matrix.unit }}
+          path: ${{ runner.temp }}/r2-transfer
+      - name: Capture actual isolated-scope recovery
+        run: python -B "${{ runner.temp }}/r2-transfer/runner.py" capture "${{ runner.temp }}/r2-transfer" "${{ runner.temp }}/r2-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-${{ matrix.unit }}
+          path: ${{ runner.temp }}/r2-evidence
+          if-no-files-found: error
+          retention-days: 3
