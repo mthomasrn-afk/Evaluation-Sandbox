@@ -1,0 +1,174 @@
+{
+  "assignment": "SF-ALM-01 B02-D1",
+  "wire_basis": "1.1.0",
+  "commit": "f488605ff54e480d7f6536e280ac976e2b6db371",
+  "custody": "coordinator; release only stimulus to fixture constructor",
+  "common_preconditions": "Independent synthetic complete baseline per case, all unrelated obligations current and satisfied. Use actual files and verified evidence adapters where feasible; deliberate malformed observations may be constructed without unsafe filesystem operations. No expected outcomes in fixture packet.",
+  "cases": [
+    {
+      "case_id": "B02-01",
+      "preconditions": "Completed SOURCE exact group; complete current inventory",
+      "stimulus": "Remove required source member; retain declaration and completed stage evidence"
+    },
+    {
+      "case_id": "B02-02",
+      "preconditions": "Completed CONFIG group required for exact reconstruction",
+      "stimulus": "Remove required configuration member; independently enumerate complete inventory"
+    },
+    {
+      "case_id": "B02-03",
+      "preconditions": "Retained QUALIFICATION group with pinned member digest",
+      "stimulus": "Alter one member byte without changing size; observe actual digest"
+    },
+    {
+      "case_id": "B02-04",
+      "preconditions": "Retained group with current custody check",
+      "stimulus": "Supply current verified receiver readback of wrong group digest"
+    },
+    {
+      "case_id": "B02-05",
+      "preconditions": "Disposable temporary root with exact membership",
+      "stimulus": "Place sole adverse evidence file in root outside declared membership; enumerate hidden files too"
+    },
+    {
+      "case_id": "B02-06",
+      "preconditions": "Retained product requires reconstruction",
+      "stimulus": "Independent recovery using declared inputs fails due to omitted necessary dependency; record current RECOVERY FAIL"
+    },
+    {
+      "case_id": "B02-07",
+      "preconditions": "Continuing cross-project external dependency",
+      "stimulus": "Make external readback inaccessible; report unknown identity and current unknown status, no confirmed absence"
+    },
+    {
+      "case_id": "B02-08",
+      "preconditions": "Transport archive sole copy of required payload",
+      "stimulus": "Attempt delivery with current verified mapping showing required payload unmatched"
+    },
+    {
+      "case_id": "B02-09",
+      "preconditions": "ADVERSE group with required preservation check",
+      "stimulus": "Record current ADVERSE_PRESERVATION FAIL for unresolved material finding with no adequate preservation"
+    },
+    {
+      "case_id": "B02-10",
+      "preconditions": "Completed build, verified stages 0\u20134",
+      "stimulus": "Omit stage 5 and 6 receipts without claiming effects uncertain"
+    },
+    {
+      "case_id": "B02-11",
+      "preconditions": "Retained output awaiting promotion",
+      "stimulus": "Record current CUSTODY FAIL following failed promotion"
+    },
+    {
+      "case_id": "B02-12",
+      "preconditions": "Retained source with receiver locator",
+      "stimulus": "Report current CUSTODY UNKNOWN because receiver inaccessible; no negative identity assertion"
+    },
+    {
+      "case_id": "B02-13",
+      "preconditions": "Prior verified manifest product with no preknown member digest",
+      "stimulus": "Change product bytes, seal new matching manifest and inventory; leave prior check and receipt bindings unchanged"
+    },
+    {
+      "case_id": "B02-14",
+      "preconditions": "SOURCE with inherent RETAIN",
+      "stimulus": "Add explicit DISPOSABLE override for source"
+    },
+    {
+      "case_id": "B02-15",
+      "preconditions": "Completed candidate with required recovery and durable canonical copies",
+      "stimulus": "Perform independent recovery with original inaccessible; use declared inputs only, meet exact criterion; observe candidate inventory before isolation and supply current verified evidence"
+    },
+    {
+      "case_id": "B02-S01",
+      "preconditions": "Manifest group and dependent with unaffected control",
+      "stimulus": "Reserialize sealed manifest preserving entries; update raw manifest pin but retain producer binding"
+    },
+    {
+      "case_id": "B02-S02",
+      "preconditions": "Current custody evidence otherwise valid",
+      "stimulus": "Advance as_of past custody expiry but within freshness; keep other evidence current"
+    },
+    {
+      "case_id": "B02-S03",
+      "preconditions": "Valid custody record",
+      "stimulus": "Set valid_until null"
+    },
+    {
+      "case_id": "B02-S04",
+      "preconditions": "Revision 2 with verified revision 1 prior",
+      "stimulus": "Omit successor authorization; issue current receipts"
+    },
+    {
+      "case_id": "B02-S05",
+      "preconditions": "Authorized successor removing retained group",
+      "stimulus": "Provide removed resolution UNKNOWN with no evidence and no survivor"
+    },
+    {
+      "case_id": "B02-S06",
+      "preconditions": "Continuing external target accessible and exact",
+      "stimulus": "Set durable null with current readback"
+    },
+    {
+      "case_id": "B02-S07",
+      "preconditions": "Continuing external target accessible and exact",
+      "stimulus": "Set durable false; no sufficient alternative"
+    },
+    {
+      "case_id": "B02-S08",
+      "preconditions": "Retained local group and continuing external target",
+      "stimulus": "Current wrong local custody readback plus external durable null"
+    },
+    {
+      "case_id": "B02-S09",
+      "preconditions": "Interrupted execution with uncertain effect and retained group",
+      "stimulus": "Record uncertain checkpoint effect plus current custody FAIL"
+    },
+    {
+      "case_id": "B02-S10",
+      "preconditions": "Complete declared source inventory expected",
+      "stimulus": "Omit source entry but mark inventory incomplete with enumeration error"
+    },
+    {
+      "case_id": "B02-S11",
+      "preconditions": "Complete dependency graph",
+      "stimulus": "Introduce verified cycle with matching declared edges"
+    },
+    {
+      "case_id": "B02-S12",
+      "preconditions": "Revision 2 with retained removed group and verified resolution",
+      "stimulus": "Nominate current survivor with verified wrong identity against required prior obligation"
+    },
+    {
+      "case_id": "B02-S13",
+      "preconditions": "Valid completed inventory",
+      "stimulus": "Add two paths differing only in ancestor case"
+    },
+    {
+      "case_id": "B02-S14",
+      "preconditions": "Valid completed inventory",
+      "stimulus": "Add observed link or reparse entry without following"
+    },
+    {
+      "case_id": "B02-S15",
+      "preconditions": "Valid completed inventory",
+      "stimulus": "Add reserved Windows device basename path in normalized observation"
+    },
+    {
+      "case_id": "B02-S16",
+      "preconditions": "Valid declaration JSON",
+      "stimulus": "Duplicate a JSON object key in raw declaration"
+    },
+    {
+      "case_id": "B02-S17",
+      "preconditions": "Completed build with retained source",
+      "stimulus": "Record current recovery UNKNOWN with original unavailable and no actual independent recovery witness"
+    },
+    {
+      "case_id": "B02-S18",
+      "preconditions": "Authorized successor with removed group resolved and current durable survivor",
+      "stimulus": "Reuse exact eligible unaffected prefix; issue new chain from first affected stage; preserve prior resolution and current survivor"
+    }
+  ]
+}

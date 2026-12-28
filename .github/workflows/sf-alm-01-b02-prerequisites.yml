@@ -1,0 +1,102 @@
+name: SF-ALM-01 B02 native prerequisite evidence
+on:
+  push:
+    branches: [eval/sf-alm-01-b02-prerequisites]
+    paths: ['alm_b02/**', '.github/workflows/sf-alm-01-b02-prerequisites.yml']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Generate exact fixtures and capture six actual predecessor baselines
+        run: python -B alm_b02/preflight.py
+      - name: Preserve all preparation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b02-preparation-${{ matrix.os }}
+          path: ${{ runner.temp }}/b02-prep/evidence/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-06-baseline
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-06-baseline/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-06-challenge
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-06-challenge/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-15-baseline
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-15-baseline/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-15-challenge
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-15-challenge/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-S17-baseline
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-S17-baseline/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-05-live
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-05-live/
+          include-hidden-files: true
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-B02-08-live
+          path: ${{ runner.temp }}/b02-prep/transfer/B02-08-live/
+          include-hidden-files: true
+          retention-days: 7
+  witness:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        unit: [B02-06-baseline, B02-06-challenge, B02-15-baseline, B02-15-challenge, B02-S17-baseline, B02-05-live, B02-08-live]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: transit-${{ matrix.os }}-${{ matrix.unit }}
+          path: ${{ runner.temp }}/b02-transfer
+      - name: Acquire actual witness in fresh job without historical fixture checkout
+        run: python -B "${{ runner.temp }}/b02-transfer/witness.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b02-witness-${{ matrix.os }}-${{ matrix.unit }}
+          path: ${{ runner.temp }}/b02-witness/
+          include-hidden-files: true
+          retention-days: 7
