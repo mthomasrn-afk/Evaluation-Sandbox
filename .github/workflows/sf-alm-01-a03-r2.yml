@@ -1,0 +1,38 @@
+name: SF-ALM-01 A03-R2 targeted native regression
+on:
+  push:
+    branches: [eval/sf-alm-01-a03-r2]
+    paths: ['alm/**', '.github/workflows/sf-alm-01-a03-r2.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Verify frozen contract and disclosed inputs
+        shell: python
+        run: |
+          import pathlib,hashlib,gzip,base64
+          p=pathlib.Path('alm')
+          assert hashlib.sha256((p/'Contract.json').read_bytes()).hexdigest()=='03f9914f12cad748c7c30ea9d488b1716821df25e7af3b1bfedc2692c1224600'
+          assert hashlib.sha256(gzip.decompress(base64.b64decode((p/'Examples-R2.json.gz.b64').read_bytes()))).hexdigest()== '6a8c50d4b1611a4974c28921157a8cd1670a34a569f5ed5950e720b7bcd26dcd'
+      - name: Execute targeted native regression
+        run: python -B alm/qualify_r2.py
+      - name: Preserve original observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alm-r2-${{ matrix.os }}
+          path: ${{ runner.temp }}/sf-alm-01-a03-r2-evidence/
+          include-hidden-files: true
+          retention-days: 7

@@ -320,7 +320,7 @@
           "$ref": "#/$defs/scope"
         },
         "version": {
-          "const": "1.1.0"
+          "const": "1.2.0"
         }
       },
       "required": [
@@ -772,6 +772,214 @@
       ],
       "type": "object"
     },
+    "historical_acquisition": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "registry": {
+          "$ref": "#/$defs/historical_registry"
+        }
+      },
+      "required": [
+        "registry",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "historical_group_obligation": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "origin_basis_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin_declaration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "origin_inventory_members": {
+          "oneOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/member"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin_inventory_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin_revision": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "required_identities": {
+          "items": {
+            "$ref": "#/$defs/historical_identity_requirement"
+          },
+          "type": "array"
+        },
+        "required_identity_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "group_id",
+        "origin_declaration_sha256",
+        "origin_revision",
+        "origin_basis_sha256",
+        "origin_inventory_sha256",
+        "origin_inventory_members",
+        "required_identity_ids",
+        "required_identities",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "historical_identity_requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        },
+        "identity_domain": {
+          "oneOf": [
+            {
+              "enum": [
+                "ARTIFACT_SHA256",
+                "GROUP_INVENTORY_SHA256",
+                "AUTHORIZED_RECOVERY_SHA256"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "member_path": {
+          "oneOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required_identity_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "required_identity_sha256",
+        "identity_domain",
+        "member_path",
+        "evidence"
+      ],
+      "type": "object"
+    },
+    "historical_registry": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/historical_group_obligation"
+          },
+          "type": "array"
+        },
+        "registry_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "records",
+        "registry_sha256",
+        "complete",
+        "verified"
+      ],
+      "type": "object"
+    },
     "inventory": {
       "additionalProperties": false,
       "properties": {
@@ -1063,7 +1271,7 @@
           ]
         },
         "version": {
-          "const": "1.1.0"
+          "const": "1.2.0"
         }
       },
       "required": [
@@ -1109,6 +1317,16 @@
     "prior": {
       "additionalProperties": false,
       "properties": {
+        "carried_history": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/historical_registry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "declaration_revision": {
           "minimum": 1,
           "type": "integer"
@@ -1129,6 +1347,17 @@
                 "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
                 "type": "string"
               },
+              "inventory_sha256": {
+                "oneOf": [
+                  {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "local_basis_sha256": {
                 "oneOf": [
                   {
@@ -1144,11 +1373,22 @@
             "required": [
               "id",
               "basis_sha256",
-              "local_basis_sha256"
+              "local_basis_sha256",
+              "inventory_sha256"
             ],
             "type": "object"
           },
           "type": "array"
+        },
+        "new_removed_history": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/historical_acquisition"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "result": {
           "$ref": "#/$defs/pin"
@@ -1161,7 +1401,7 @@
           "type": "boolean"
         },
         "version": {
-          "const": "1.1.0"
+          "const": "1.2.0"
         }
       },
       "required": [
@@ -1171,7 +1411,9 @@
         "groups",
         "verified",
         "version",
-        "declaration_revision"
+        "declaration_revision",
+        "carried_history",
+        "new_removed_history"
       ],
       "type": "object"
     },
@@ -1325,9 +1567,31 @@
             }
           ]
         },
+        "evidence_verified": {
+          "type": "boolean"
+        },
         "group_id": {
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
           "type": "string"
+        },
+        "observed_at": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "origin_declaration_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "origin_revision": {
+          "minimum": 1,
+          "type": "integer"
         },
         "prior_basis_sha256": {
           "pattern": "^[0-9a-f]{64}$",
@@ -1340,12 +1604,22 @@
             "UNKNOWN"
           ]
         },
-        "surviving_external_ids": {
+        "survivor_bindings": {
           "items": {
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
-            "type": "string"
+            "$ref": "#/$defs/survivor_binding"
           },
           "type": "array"
+        },
+        "valid_until": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -1353,7 +1627,12 @@
         "prior_basis_sha256",
         "status",
         "evidence",
-        "surviving_external_ids"
+        "origin_declaration_sha256",
+        "origin_revision",
+        "survivor_bindings",
+        "evidence_verified",
+        "observed_at",
+        "valid_until"
       ],
       "type": "object"
     },
@@ -1526,6 +1805,16 @@
           },
           "type": "array"
         },
+        "historical_registry": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/historical_registry"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "invalidated_groups": {
           "items": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
@@ -1573,7 +1862,7 @@
           ]
         },
         "version": {
-          "const": "1.1.0"
+          "const": "1.2.0"
         }
       },
       "required": [
@@ -1590,7 +1879,8 @@
         "earliest_incomplete_stage",
         "resume",
         "reasons",
-        "destructive_action"
+        "destructive_action",
+        "historical_registry"
       ],
       "type": "object"
     },
@@ -1649,7 +1939,17 @@
           "type": "array"
         },
         "authorization": {
-          "$ref": "#/$defs/pin"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authorization_verified": {
+          "type": "boolean"
         },
         "eligible_prior_receipts": {
           "items": {
@@ -1671,6 +1971,28 @@
             "type": "object"
           },
           "type": "array"
+        },
+        "historical_registry_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nominations_sha256": {
+          "oneOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "prior_declaration_sha256": {
           "pattern": "^[0-9a-f]{64}$",
@@ -1696,9 +2018,6 @@
         "successor_declaration_sha256": {
           "pattern": "^[0-9a-f]{64}$",
           "type": "string"
-        },
-        "verified": {
-          "type": "boolean"
         }
       },
       "required": [
@@ -1708,16 +2027,58 @@
         "affected_group_ids",
         "removed_group_ids",
         "authorization",
-        "verified",
         "removed_resolutions",
-        "eligible_prior_receipts"
+        "eligible_prior_receipts",
+        "authorization_verified",
+        "historical_registry_sha256",
+        "nominations_sha256"
+      ],
+      "type": "object"
+    },
+    "survivor_binding": {
+      "additionalProperties": false,
+      "properties": {
+        "external_id": {
+          "oneOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_identity_domain": {
+          "oneOf": [
+            {
+              "enum": [
+                "ARTIFACT_SHA256",
+                "GROUP_INVENTORY_SHA256",
+                "AUTHORIZED_RECOVERY_SHA256"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required_identity_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "required_identity_id",
+        "external_id",
+        "observed_identity_domain"
       ],
       "type": "object"
     }
   },
-  "$id": "urn:sf-alm-01:lifecycle:1.1.0",
+  "$id": "urn:sf-alm-01:lifecycle:1.2.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Structural shape only; A02-R1 H4 normative. Basis version 1.1.0. No new FCS top-level fields.",
+  "description": "Structural shape only; A02-R1 H4 as amended by A02-R2 is normative. Basis version 1.2.0. No new FCS top-level fields.",
   "oneOf": [
     {
       "$ref": "#/$defs/declaration"
@@ -1729,5 +2090,5 @@
       "$ref": "#/$defs/result"
     }
   ],
-  "title": "SF-ALM-01 A02-R1 lifecycle wire contract (not executable)"
+  "title": "SF-ALM-01 A02-R2 lifecycle wire contract (not executable)"
 }

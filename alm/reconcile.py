@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Pure SF-ALM-01 lifecycle reconciliation, wire/basis 1.1.0.
+"""Pure SF-ALM-01 lifecycle reconciliation, wire/basis 1.2.0.
 Inputs are adapter-verified observations, never independently discovered here.
 No storage, external access or destructive operations.
 """
 import argparse,datetime,hashlib,json,re,sys
 from pathlib import Path
-V='1.1.0'
+V='1.2.0'
 def canonical(x): return json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode('ascii')
 def H(x): return hashlib.sha256(canonical(x)).hexdigest()
 def strict_pairs(pairs):
@@ -25,7 +25,7 @@ def read(p):
   elif isinstance(v,list):
    for w in v:check(w)
  check(x); return x
-# Fixed wire 1.1.0 input field predicates, generated once from exact frozen contract; no runtime schema engine.
+# Fixed wire 1.2.0 input field predicates, generated once from exact frozen contract; no runtime schema engine.
 def fields(x,required,allowed): return set(required)<=set(x)<=set(allowed)
 def shape_check(x):
     return (isinstance(x,dict) and fields(x,('subject', 'kind', 'basis_sha256', 'status', 'observed_at', 'valid_until', 'evidence', 'custody', 'recovery', 'delivery'),('basis_sha256', 'custody', 'delivery', 'evidence', 'kind', 'observed_at', 'recovery', 'status', 'subject', 'valid_until')) and ((type(x['basis_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['basis_sha256']) is not None)) and ((shape_custody(x['custody']) or x['custody'] is None)) and ((shape_delivery(x['delivery']) or x['delivery'] is None)) and (shape_pin(x['evidence'])) and (type(x['kind']) is str and x['kind'] in ('IDENTITY', 'CUSTODY', 'RECOVERY', 'DELIVERY', 'QUALIFICATION', 'ADVERSE_PRESERVATION', 'CONTINUITY', 'LEGAL', 'EXCEPTION')) and ((type(x['observed_at']) is str and re.fullmatch('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$',x['observed_at']) is not None)) and ((shape_recovery(x['recovery']) or x['recovery'] is None)) and (type(x['status']) is str and x['status'] in ('PASS', 'FAIL', 'UNKNOWN')) and ((type(x['subject']) is str and len(x['subject'])>=1)) and (((type(x['valid_until']) is str and re.fullmatch('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$',x['valid_until']) is not None) or x['valid_until'] is None)) and (not (x['kind'] == 'CUSTODY') or ((type(x['valid_until']) is str and re.fullmatch('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$',x['valid_until']) is not None))))
@@ -34,7 +34,7 @@ def shape_checkpoint(x):
 def shape_custody(x):
     return (isinstance(x,dict) and fields(x,('location', 'outside_cleanroom', 'durable', 'readback_group_sha256'),('durable', 'location', 'outside_cleanroom', 'readback_group_sha256')) and (((type(x['durable']) is bool) or x['durable'] is None)) and ((type(x['location']) is str and len(x['location'])>=1)) and (((type(x['outside_cleanroom']) is bool) or x['outside_cleanroom'] is None)) and (((type(x['readback_group_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['readback_group_sha256']) is not None) or x['readback_group_sha256'] is None)))
 def shape_declaration(x):
-    return (isinstance(x,dict) and fields(x,('kind', 'version', 'scope', 'revision', 'freshness_seconds', 'defaults', 'groups', 'protected_ids', 'build_checks'),('build_checks', 'defaults', 'freshness_seconds', 'groups', 'kind', 'protected_ids', 'revision', 'scope', 'version')) and ((type(x['build_checks']) is list and all(type(item_17) is str and item_17 in ('IDENTITY', 'CUSTODY', 'RECOVERY', 'DELIVERY', 'QUALIFICATION', 'ADVERSE_PRESERVATION', 'CONTINUITY', 'LEGAL', 'EXCEPTION') for item_17 in x['build_checks']))) and ((type(x['defaults']) is list and all(shape_default(item_13) for item_13 in x['defaults']))) and ((type(x['freshness_seconds']) is int and x['freshness_seconds']>=1)) and ((type(x['groups']) is list and all(shape_group(item_11) for item_11 in x['groups']))) and (x['kind'] == 'lifecycle-declaration') and ((type(x['protected_ids']) is list and all((type(item_18) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_18) is not None) for item_18 in x['protected_ids']))) and ((type(x['revision']) is int and x['revision']>=1)) and (shape_scope(x['scope'])) and (x['version'] == '1.1.0'))
+    return (isinstance(x,dict) and fields(x,('kind', 'version', 'scope', 'revision', 'freshness_seconds', 'defaults', 'groups', 'protected_ids', 'build_checks'),('build_checks', 'defaults', 'freshness_seconds', 'groups', 'kind', 'protected_ids', 'revision', 'scope', 'version')) and ((type(x['build_checks']) is list and all(type(item_17) is str and item_17 in ('IDENTITY', 'CUSTODY', 'RECOVERY', 'DELIVERY', 'QUALIFICATION', 'ADVERSE_PRESERVATION', 'CONTINUITY', 'LEGAL', 'EXCEPTION') for item_17 in x['build_checks']))) and ((type(x['defaults']) is list and all(shape_default(item_13) for item_13 in x['defaults']))) and ((type(x['freshness_seconds']) is int and x['freshness_seconds']>=1)) and ((type(x['groups']) is list and all(shape_group(item_11) for item_11 in x['groups']))) and (x['kind'] == 'lifecycle-declaration') and ((type(x['protected_ids']) is list and all((type(item_18) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_18) is not None) for item_18 in x['protected_ids']))) and ((type(x['revision']) is int and x['revision']>=1)) and (shape_scope(x['scope'])) and (x['version'] == '1.2.0'))
 def shape_default(x):
     return (isinstance(x,dict) and fields(x,('level', 'role', 'checks'),('checks', 'level', 'role', 'treatment')) and ((type(x['checks']) is list and all(type(item_11) is str and item_11 in ('IDENTITY', 'CUSTODY', 'RECOVERY', 'DELIVERY', 'QUALIFICATION', 'ADVERSE_PRESERVATION', 'CONTINUITY', 'LEGAL', 'EXCEPTION') for item_11 in x['checks']))) and (type(x['level']) is str and x['level'] in ('TEMPLATE', 'PROJECT')) and (type(x['role']) is str and x['role'] in ('SOURCE', 'CONFIG', 'DEPENDENCY_DEFINITION', 'DEPENDENCY_ASSET', 'ACCEPTED_PRODUCT', 'QUALIFICATION', 'INTERMEDIATE', 'INSTALLATION', 'CACHE', 'ROUTINE_LOG', 'ADVERSE', 'TRANSPORT', 'CONTINUITY', 'UNEXPECTED')) and ('treatment' not in x or (type(x['treatment']) is str and x['treatment'] in ('RETAIN', 'DISPOSABLE', 'DELIVERY_PENDING', 'REVIEW'))))
 def shape_delivery(x):
@@ -60,19 +60,42 @@ def shape_member(x):
 def shape_membership(x):
     return (isinstance(x,dict) and fields(x,('mode', 'min', 'max', 'members', 'manifest_slot'),('manifest_slot', 'max', 'members', 'min', 'mode')) and (((type(x['manifest_slot']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['manifest_slot']) is not None) or x['manifest_slot'] is None)) and ((type(x['max']) is int and x['max']>=0)) and ((type(x['members']) is list and all(shape_expected_member(item_12) for item_12 in x['members']))) and ((type(x['min']) is int and x['min']>=0)) and (type(x['mode']) is str and x['mode'] in ('EXACT', 'MANIFEST')))
 def shape_observations(x):
-    return (isinstance(x,dict) and fields(x,('kind', 'version', 'scope_sha256', 'declaration_sha256', 'as_of', 'execution', 'inventory', 'manifests', 'dependencies', 'checkpoints', 'prior', 'checks', 'successor'),('as_of', 'checkpoints', 'checks', 'declaration_sha256', 'dependencies', 'execution', 'inventory', 'kind', 'manifests', 'prior', 'scope_sha256', 'successor', 'version')) and ((type(x['as_of']) is str and re.fullmatch('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$',x['as_of']) is not None)) and ((type(x['checkpoints']) is list and all(shape_checkpoint(item_16) for item_16 in x['checkpoints']))) and ((type(x['checks']) is list and all(shape_check(item_11) for item_11 in x['checks']))) and ((type(x['declaration_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['declaration_sha256']) is not None)) and (shape_dependency_scope(x['dependencies'])) and (type(x['execution']) is str and x['execution'] in ('COMPLETED', 'ABANDONED', 'IN_PROGRESS', 'INTERRUPTED')) and (shape_inventory(x['inventory'])) and (x['kind'] == 'lifecycle-observations') and ((type(x['manifests']) is list and all(shape_manifest(item_14) for item_14 in x['manifests']))) and ((shape_prior(x['prior']) or x['prior'] is None)) and ((type(x['scope_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['scope_sha256']) is not None)) and ((shape_successor(x['successor']) or x['successor'] is None)) and (x['version'] == '1.1.0'))
+    return (isinstance(x,dict) and fields(x,('kind', 'version', 'scope_sha256', 'declaration_sha256', 'as_of', 'execution', 'inventory', 'manifests', 'dependencies', 'checkpoints', 'prior', 'checks', 'successor'),('as_of', 'checkpoints', 'checks', 'declaration_sha256', 'dependencies', 'execution', 'inventory', 'kind', 'manifests', 'prior', 'scope_sha256', 'successor', 'version')) and ((type(x['as_of']) is str and re.fullmatch('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$',x['as_of']) is not None)) and ((type(x['checkpoints']) is list and all(shape_checkpoint(item_16) for item_16 in x['checkpoints']))) and ((type(x['checks']) is list and all(shape_check(item_11) for item_11 in x['checks']))) and ((type(x['declaration_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['declaration_sha256']) is not None)) and (shape_dependency_scope(x['dependencies'])) and (type(x['execution']) is str and x['execution'] in ('COMPLETED', 'ABANDONED', 'IN_PROGRESS', 'INTERRUPTED')) and (shape_inventory(x['inventory'])) and (x['kind'] == 'lifecycle-observations') and ((type(x['manifests']) is list and all(shape_manifest(item_14) for item_14 in x['manifests']))) and ((shape_prior(x['prior']) or x['prior'] is None)) and ((type(x['scope_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['scope_sha256']) is not None)) and ((shape_successor(x['successor']) or x['successor'] is None)) and (x['version'] == '1.2.0'))
 def shape_pin(x):
     return (isinstance(x,dict) and fields(x,('locator', 'bytes', 'sha256'),('bytes', 'locator', 'sha256')) and ((type(x['bytes']) is int and x['bytes']>=0)) and ((type(x['locator']) is str and len(x['locator'])>=1)) and ((type(x['sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['sha256']) is not None)))
+def digest(x):return type(x) is str and re.fullmatch('[0-9a-f]{64}',x) is not None
+def ident(x):return type(x) is str and re.fullmatch('[A-Za-z0-9][A-Za-z0-9_.-]{0,79}',x) is not None
+def instant(x):return type(x) is str and re.fullmatch('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z',x) is not None
+def optional(x,f):return x is None or f(x)
+def array(x,f):return type(x) is list and all(f(a) for a in x)
+def exact(x,keys):return type(x) is dict and set(x)==set(keys.split())
+def domain(x):return x in ('ARTIFACT_SHA256','GROUP_INVENTORY_SHA256','AUTHORIZED_RECOVERY_SHA256')
+def revision(x):return type(x) is int and x>=1
+def boolean(x):return type(x) is bool
+def shape_historical_identity(x):
+ return exact(x,'id required_identity_sha256 identity_domain member_path evidence') and ident(x['id']) and optional(x['required_identity_sha256'],digest) and optional(x['identity_domain'],domain) and optional(x['member_path'],lambda a:type(a) is str and len(a)>0) and optional(x['evidence'],shape_pin)
+def shape_historical_group(x):
+ return exact(x,'group_id origin_declaration_sha256 origin_revision origin_basis_sha256 origin_inventory_sha256 origin_inventory_members required_identity_ids required_identities evidence') and ident(x['group_id']) and digest(x['origin_declaration_sha256']) and revision(x['origin_revision']) and optional(x['origin_basis_sha256'],digest) and optional(x['origin_inventory_sha256'],digest) and optional(x['origin_inventory_members'],lambda a:array(a,shape_member)) and array(x['required_identity_ids'],ident) and array(x['required_identities'],shape_historical_identity) and optional(x['evidence'],shape_pin)
+def shape_registry(x):
+ return exact(x,'records registry_sha256 complete verified') and array(x['records'],shape_historical_group) and optional(x['registry_sha256'],digest) and boolean(x['complete']) and boolean(x['verified'])
+def shape_acquisition(x):
+ return exact(x,'evidence registry') and optional(x['evidence'],shape_pin) and shape_registry(x['registry'])
+def shape_prior_group(x):
+ return exact(x,'id basis_sha256 local_basis_sha256 inventory_sha256') and ident(x['id']) and digest(x['basis_sha256']) and optional(x['local_basis_sha256'],digest) and optional(x['inventory_sha256'],digest)
 def shape_prior(x):
-    return (isinstance(x,dict) and fields(x,('result', 'scope_sha256', 'declaration_sha256', 'groups', 'verified', 'version', 'declaration_revision'),('declaration_revision', 'declaration_sha256', 'groups', 'result', 'scope_sha256', 'verified', 'version')) and ((type(x['declaration_revision']) is int and x['declaration_revision']>=1)) and ((type(x['declaration_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['declaration_sha256']) is not None)) and ((type(x['groups']) is list and all((isinstance(item_11,dict) and fields(item_11,('id', 'basis_sha256', 'local_basis_sha256'),('basis_sha256', 'id', 'local_basis_sha256')) and ((type(item_11['basis_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',item_11['basis_sha256']) is not None)) and ((type(item_11['id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_11['id']) is not None)) and (((type(item_11['local_basis_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',item_11['local_basis_sha256']) is not None) or item_11['local_basis_sha256'] is None))) for item_11 in x['groups']))) and (shape_pin(x['result'])) and ((type(x['scope_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['scope_sha256']) is not None)) and ((type(x['verified']) is bool)) and (x['version'] == '1.1.0'))
+ return exact(x,'result scope_sha256 declaration_sha256 groups verified version declaration_revision carried_history new_removed_history') and shape_pin(x['result']) and digest(x['scope_sha256']) and digest(x['declaration_sha256']) and array(x['groups'],shape_prior_group) and boolean(x['verified']) and x['version']==V and revision(x['declaration_revision']) and optional(x['carried_history'],shape_registry) and optional(x['new_removed_history'],shape_acquisition)
 def shape_recovery(x):
     return (isinstance(x,dict) and fields(x,('fresh_isolated', 'original_unavailable', 'offline_required', 'offline_proven', 'declared_inputs_only', 'criterion', 'outcome'),('criterion', 'declared_inputs_only', 'fresh_isolated', 'offline_proven', 'offline_required', 'original_unavailable', 'outcome')) and (type(x['criterion']) is str and x['criterion'] in ('EXACT', 'ACCEPTED_SEMANTIC')) and (((type(x['declared_inputs_only']) is bool) or x['declared_inputs_only'] is None)) and (((type(x['fresh_isolated']) is bool) or x['fresh_isolated'] is None)) and (((type(x['offline_proven']) is bool) or x['offline_proven'] is None)) and ((type(x['offline_required']) is bool)) and (((type(x['original_unavailable']) is bool) or x['original_unavailable'] is None)) and (type(x['outcome']) is str and x['outcome'] in ('PASS', 'FAIL', 'UNKNOWN')))
+def shape_survivor_binding(x):
+ return exact(x,'required_identity_id external_id observed_identity_domain') and ident(x['required_identity_id']) and optional(x['external_id'],ident) and optional(x['observed_identity_domain'],domain)
 def shape_removed_resolution(x):
-    return (isinstance(x,dict) and fields(x,('group_id', 'prior_basis_sha256', 'status', 'evidence', 'surviving_external_ids'),('evidence', 'group_id', 'prior_basis_sha256', 'status', 'surviving_external_ids')) and ((shape_pin(x['evidence']) or x['evidence'] is None)) and ((type(x['group_id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['group_id']) is not None)) and ((type(x['prior_basis_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['prior_basis_sha256']) is not None)) and (type(x['status']) is str and x['status'] in ('VERIFIED_RESOLVED', 'UNRESOLVED', 'UNKNOWN')) and ((type(x['surviving_external_ids']) is list and all((type(item_27) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_27) is not None) for item_27 in x['surviving_external_ids']))))
+ return exact(x,'group_id prior_basis_sha256 status evidence origin_declaration_sha256 origin_revision survivor_bindings evidence_verified observed_at valid_until') and ident(x['group_id']) and digest(x['prior_basis_sha256']) and x['status'] in ('VERIFIED_RESOLVED','UNRESOLVED','UNKNOWN') and optional(x['evidence'],shape_pin) and digest(x['origin_declaration_sha256']) and revision(x['origin_revision']) and array(x['survivor_bindings'],shape_survivor_binding) and boolean(x['evidence_verified']) and optional(x['observed_at'],instant) and optional(x['valid_until'],instant)
 def shape_scope(x):
     return (isinstance(x,dict) and fields(x,('project_id', 'build_id', 'cleanroom_id', 'cleanroom_locator', 'platform', 'authority', 'dependency_scope_id'),('authority', 'build_id', 'cleanroom_id', 'cleanroom_locator', 'dependency_scope_id', 'platform', 'project_id')) and (shape_pin(x['authority'])) and ((type(x['build_id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['build_id']) is not None)) and ((type(x['cleanroom_id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['cleanroom_id']) is not None)) and ((type(x['cleanroom_locator']) is str and len(x['cleanroom_locator'])>=1)) and ((type(x['dependency_scope_id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['dependency_scope_id']) is not None)) and (type(x['platform']) is str and x['platform'] in ('windows-x64', 'linux-x64')) and ((type(x['project_id']) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',x['project_id']) is not None)))
+def shape_eligible(x):
+ return exact(x,'stage receipt') and type(x['stage']) is int and 0<=x['stage']<=6 and shape_pin(x['receipt'])
 def shape_successor(x):
-    return (isinstance(x,dict) and fields(x,('scope_sha256', 'prior_declaration_sha256', 'successor_declaration_sha256', 'affected_group_ids', 'removed_group_ids', 'authorization', 'verified', 'removed_resolutions', 'eligible_prior_receipts'),('affected_group_ids', 'authorization', 'eligible_prior_receipts', 'prior_declaration_sha256', 'removed_group_ids', 'removed_resolutions', 'scope_sha256', 'successor_declaration_sha256', 'verified')) and ((type(x['affected_group_ids']) is list and all((type(item_23) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_23) is not None) for item_23 in x['affected_group_ids']))) and (shape_pin(x['authorization'])) and ((type(x['eligible_prior_receipts']) is list and all((isinstance(item_28,dict) and fields(item_28,('stage', 'receipt'),('receipt', 'stage')) and (shape_pin(item_28['receipt'])) and ((type(item_28['stage']) is int and item_28['stage']>=0 and item_28['stage']<=6))) for item_28 in x['eligible_prior_receipts']))) and ((type(x['prior_declaration_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['prior_declaration_sha256']) is not None)) and ((type(x['removed_group_ids']) is list and all((type(item_22) is str and re.fullmatch('^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$',item_22) is not None) for item_22 in x['removed_group_ids']))) and ((type(x['removed_resolutions']) is list and all(shape_removed_resolution(item_24) for item_24 in x['removed_resolutions']))) and ((type(x['scope_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['scope_sha256']) is not None)) and ((type(x['successor_declaration_sha256']) is str and re.fullmatch('^[0-9a-f]{64}$',x['successor_declaration_sha256']) is not None)) and ((type(x['verified']) is bool)))
+ return exact(x,'scope_sha256 prior_declaration_sha256 successor_declaration_sha256 affected_group_ids removed_group_ids authorization removed_resolutions eligible_prior_receipts authorization_verified historical_registry_sha256 nominations_sha256') and all(digest(x[k]) for k in ('scope_sha256','prior_declaration_sha256','successor_declaration_sha256')) and array(x['affected_group_ids'],ident) and array(x['removed_group_ids'],ident) and optional(x['authorization'],shape_pin) and array(x['removed_resolutions'],shape_removed_resolution) and array(x['eligible_prior_receipts'],shape_eligible) and boolean(x['authorization_verified']) and optional(x['historical_registry_sha256'],digest) and optional(x['nominations_sha256'],digest)
 
 def stamp(s):return datetime.datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=datetime.timezone.utc)
 def safe(p,root=False):
@@ -84,7 +107,7 @@ def safe(p,root=False):
  return True
 def duplicate(L):return len(L)!=len(set(L))
 def result(d=None,o=None):
- return dict(kind='lifecycle-result',version=V,scope_sha256=H(d['scope']) if d else None,declaration_sha256=H(d) if d else None,observations_sha256=H(o) if o else None,as_of=o['as_of'] if o else None,disposition='INDETERMINATE',groups=[],changed_groups=[],invalidated_groups=[],earliest_incomplete_stage=None,resume='HOLD_REVIEW',reasons=[],destructive_action=False)
+ return dict(kind='lifecycle-result',version=V,scope_sha256=H(d['scope']) if d else None,declaration_sha256=H(d) if d else None,observations_sha256=H(o) if o else None,as_of=o['as_of'] if o else None,disposition='INDETERMINATE',groups=[],changed_groups=[],invalidated_groups=[],earliest_incomplete_stage=None,resume='HOLD_REVIEW',reasons=[],destructive_action=False,historical_registry=None)
 ROLES={
  'SOURCE':('RETAIN',('CUSTODY',)), 'CONFIG':('RETAIN',('CUSTODY',)), 'DEPENDENCY_DEFINITION':('RETAIN',('CUSTODY',)),
  'DEPENDENCY_ASSET':('RETAIN',('CUSTODY',)), 'ACCEPTED_PRODUCT':('REVIEW',('QUALIFICATION',)),
@@ -92,6 +115,170 @@ ROLES={
  'CONTINUITY':('RETAIN',('CUSTODY','CONTINUITY')), 'INTERMEDIATE':('DISPOSABLE',()), 'ROUTINE_LOG':('DISPOSABLE',()),
  'INSTALLATION':('DISPOSABLE',('RECOVERY',)), 'CACHE':('DISPOSABLE',('RECOVERY',)), 'TRANSPORT':('DELIVERY_PENDING',('DELIVERY',)),
  'UNEXPECTED':('REVIEW',('EXCEPTION',))}
+def histkey(x):return (x['origin_revision'],x['origin_declaration_sha256'],x['group_id'])
+def hist_subject(k):return ':'.join(map(str,k))
+def normalize_history(rows):
+ # Do not discard duplicates: their deterministic order and conflicting claims are evidence.
+ import copy
+ rows=copy.deepcopy(rows)
+ for x in rows:
+  x['required_identity_ids'].sort()
+  x['required_identities'].sort(key=lambda a:(a['id'],canonical(a)))
+  if x['origin_inventory_members'] is not None:x['origin_inventory_members'].sort(key=lambda a:(a['path'],canonical(a)))
+ return sorted(rows,key=lambda a:(histkey(a),canonical(a)))
+def history_registry(rows,complete,verified):
+ n=normalize_history(rows)
+ return dict(records=n,registry_sha256=H(n),complete=complete,verified=verified)
+def nomination_hash(rows):
+ return H(sorted([dict(origin_revision=a['origin_revision'],origin_declaration_sha256=a['origin_declaration_sha256'],group_id=a['group_id'],prior_basis_sha256=a['prior_basis_sha256'],bindings=sorted([dict(required_identity_id=b['required_identity_id'],external_id=b['external_id']) for b in a['survivor_bindings']],key=lambda z:(z['required_identity_id'],canonical(z)))) for a in rows],key=lambda a:(histkey(a),canonical(a))))
+def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_current,ex,cp_by,reason,fresh,external_ok):
+ p=o['prior'];s=o['successor'];rows=[];known={};full=True;verified=True;issues=[]
+ histref='/observations/prior';sref='/observations/successor'
+ def emit(code,subject='$build',blocked=False,refs=(histref,sref)):
+  issues.append((code,blocked));reason(code,subject,blocked,0,refs)
+ def missing(subject='$build'):emit('EVIDENCE_MISSING',subject)
+ def conflict(subject='$build'):emit('EVIDENCE_CONFLICT',subject,True)
+ def check_registry(reg,trust,new=False,acq=None):
+  nonlocal full,verified
+  if reg is None:full=False;verified=False;missing();return
+  rs=reg['records'];keys=[histkey(x) for x in rs]
+  digest_ok=reg['registry_sha256']==H(normalize_history(rs))
+  independently=trust and reg['verified']
+  if not digest_ok:
+   if reg['registry_sha256'] is not None and independently:conflict()
+   else:missing()
+  trusted=independently and digest_ok
+  if not trusted:verified=False;missing()
+  if not reg['complete']:full=False;missing()
+  if duplicate(keys):
+   emit('DECLARATION_CONFLICT',blocked=True);full=False;verified=False;trusted=False
+  if new and p:
+   expected={(p['declaration_revision'],p['declaration_sha256'],i) for i in set(old)-ids}
+   if set(keys)!=expected:
+    emit('DECLARATION_CONFLICT' if trusted and reg['complete'] else 'EVIDENCE_MISSING',blocked=trusted and reg['complete']);full=False
+  for i,x in enumerate(rs):
+   k=histkey(x);sub=hist_subject(k);row_ok=trusted and x['evidence'] is not None and x['origin_basis_sha256'] is not None and x['origin_inventory_sha256'] is not None
+   if not row_ok:full=False;missing(sub)
+   if new and p:
+    z=old.get(x['group_id']);origin=(p['declaration_revision'],p['declaration_sha256'],x['group_id'])
+    if k!=origin or z is None or x['group_id'] in ids:
+     if trusted:emit('DECLARATION_CONFLICT',sub,True)
+     row_ok=False
+    elif any(x[n] is not None and z[m] is not None and x[n]!=z[m] for n,m in [('origin_basis_sha256','basis_sha256'),('origin_inventory_sha256','inventory_sha256')]):
+     if trusted:conflict(sub)
+     row_ok=False
+    elif z['inventory_sha256'] is None:row_ok=False;missing(sub)
+   elif p and x['origin_revision']>=p['declaration_revision']:
+    if trusted:emit('DECLARATION_CONFLICT',sub,True)
+    row_ok=False
+   if not row_ok:full=False
+   mem=x['origin_inventory_members'];mem_ok=False
+   if mem is not None:
+    paths=[a['path'] for a in mem];mem_ok=not duplicate([a.casefold() for a in paths]) and all(safe(a['path']) and ((a['kind']=='FILE' and a['bytes'] is not None and a['sha256'] is not None) or (a['kind']=='DIR' and a['bytes'] is None and a['sha256'] is None)) for a in mem) and H(sorted(mem,key=lambda a:a['path']))==x['origin_inventory_sha256']
+    if not mem_ok:
+     if row_ok:conflict(sub)
+     full=False;row_ok=False
+   roster=x['required_identity_ids'];req=x['required_identities'];reqids=[a['id'] for a in req]
+   if duplicate(roster) or duplicate(reqids) or not set(reqids)<=set(roster):
+    if row_ok:emit('DECLARATION_CONFLICT',sub,True)
+    full=False;row_ok=False
+   if set(reqids)!=set(roster):
+    if row_ok and reg['complete']:emit('DECLARATION_CONFLICT',sub,True)
+    else:missing(sub)
+    full=False
+   for a in req:
+    qsub=sub+':'+a['id'];qok=row_ok and all(a[v] is not None for v in ('required_identity_sha256','identity_domain','evidence'))
+    if not qok:full=False;missing(qsub);continue
+    dom=a['identity_domain'];member=a['member_path'];match=True
+    if dom=='GROUP_INVENTORY_SHA256':match=member is None and a['required_identity_sha256']==x['origin_inventory_sha256']
+    elif dom=='ARTIFACT_SHA256':
+     if mem is None:missing(qsub);full=False;continue
+     match=mem_ok and member is not None and any(m['path']==member and m['kind']=='FILE' and m['sha256']==a['required_identity_sha256'] for m in mem)
+    elif dom=='AUTHORIZED_RECOVERY_SHA256':match=member is None
+    if not match:conflict(qsub);full=False;continue
+    known[(k,a['id'])]=a
+   rows.append(x)
+  if not trusted:verified=False
+ if d['revision']==1:
+  if s is not None or prior_ok and (p['declaration_revision']!=1 or p['declaration_sha256']!=decl or set(old)!=ids):
+   emit('DECLARATION_CONFLICT',blocked=True)
+  if p is None:return history_registry([],not issues,not issues),False
+  if p['new_removed_history'] is not None:emit('DECLARATION_CONFLICT',blocked=True)
+  check_registry(p['carried_history'],prior_ok)
+  if rows:emit('DECLARATION_CONFLICT',blocked=True);full=False;verified=False
+  return history_registry(rows,full and not issues,verified and not issues),False
+ if not prior_ok or p is None:missing()
+ immediate=bool(prior_ok and p and p['declaration_revision']==d['revision']-1 and p['declaration_sha256']!=decl)
+ if prior_ok and not immediate:emit('DECLARATION_CONFLICT',blocked=True)
+ if p:
+  check_registry(p['carried_history'],immediate)
+  ac=p['new_removed_history']
+  if ac is None:missing();full=False;verified=False
+  else:check_registry(ac['registry'],immediate and ac['evidence'] is not None,True,ac)
+ else:full=False;verified=False
+ if duplicate([histkey(x) for x in rows]):emit('DECLARATION_CONFLICT',blocked=True);full=False;verified=False;known={}
+ # Unknown or contradictory historic evidence must never be exported as verified complete.
+ if any(b for _,b in issues):verified=False;full=False
+ hr=history_registry(rows,full,verified)
+ if not s:missing();emit('EXCEPTION_UNRESOLVED');return hr,False
+ auth=s['authorization_verified'] and s['authorization'] is not None
+ if not auth:missing()
+ if immediate:
+  if s['prior_declaration_sha256']!=p['declaration_sha256'] or s['successor_declaration_sha256']!=decl or s['scope_sha256']!=scope:
+   emit('DECLARATION_CONFLICT',blocked=True)
+  removed=set(old)-ids
+  if set(s['affected_group_ids'])!=invalid or duplicate(s['affected_group_ids']) or set(s['removed_group_ids'])!=removed or duplicate(s['removed_group_ids']):
+   emit('DECLARATION_CONFLICT',blocked=True)
+ if s['historical_registry_sha256']!=hr['registry_sha256']:
+  if auth and s['historical_registry_sha256'] is not None and hr['verified']:conflict()
+  else:missing()
+ resolutions=s['removed_resolutions'];nkeys=[histkey(x) for x in resolutions];hkeys=[histkey(x) for x in rows]
+ if s['nominations_sha256']!=nomination_hash(resolutions):
+  if auth and s['nominations_sha256'] is not None:conflict()
+  else:missing()
+ if duplicate(nkeys) or set(nkeys)!=set(hkeys):
+  emit('DECLARATION_CONFLICT' if auth and hr['complete'] and hr['verified'] else 'EVIDENCE_MISSING',blocked=auth and hr['complete'] and hr['verified'])
+  emit('EXCEPTION_UNRESOLVED')
+ bykey={histkey(x):x for x in rows}
+ dp=o['dependencies']
+ ambiguous={x['id'] for x in dp['external'] if sum(a['id']==x['id'] for a in dp['external'])>1}
+ for z in resolutions:
+  k=histkey(z);sub=hist_subject(k);h=bykey.get(k)
+  if h is None:continue
+  if h['origin_basis_sha256'] is None:missing(sub)
+  elif z['prior_basis_sha256']!=h['origin_basis_sha256']:emit('DECLARATION_CONFLICT',sub,True);continue
+  bindings=z['survivor_bindings'];bids=[b['required_identity_id'] for b in bindings]
+  if duplicate(bids) or set(bids)!=set(h['required_identity_ids']):
+   emit('DECLARATION_CONFLICT' if auth and hr['complete'] and hr['verified'] else 'EVIDENCE_MISSING',sub,auth and hr['complete'] and hr['verified']);emit('EXCEPTION_UNRESOLVED',sub)
+  current=z['evidence_verified'] and z['evidence'] is not None and z['observed_at'] is not None and z['valid_until'] is not None
+  if current:current=fresh(z,sub,0)
+  else:missing(sub)
+  if not current or z['status']!='VERIFIED_RESOLVED':
+   emit('EXCEPTION_UNRESOLVED',sub,current and z['status']=='UNRESOLVED')
+  for b in bindings:
+   qsub=sub+':'+b['required_identity_id'];a=known.get((k,b['required_identity_id']));x=ex.get(b['external_id'])
+   if x is None or b['external_id'] in ambiguous:
+    emit('DEPENDENCY_UNRESOLVED',qsub);emit('EXCEPTION_UNRESOLVED',qsub);continue
+   if not external_current.get(x['id']) or not scope_complete:
+    emit('EXCEPTION_UNRESOLVED',qsub);continue
+   if x['state']=='MISSING':
+    emit('DEPENDENCY_UNRESOLVED',qsub,True);continue
+   if x['state']!='VERIFIED' or x['identity'] is None or not x['location']:
+    emit('DEPENDENCY_UNRESOLVED',qsub);emit('EXCEPTION_UNRESOLVED',qsub);continue
+   if not external_ok(x['id']):issues.append(('DEPENDENCY_UNRESOLVED',False))
+   if not current or a is None or b['observed_identity_domain'] is None:
+    missing(qsub);emit('EXCEPTION_UNRESOLVED',qsub);continue
+   refs=(histref+'/carried_history',histref+'/new_removed_history',sref+'/removed_resolutions','/observations/dependencies/external')
+   if b['observed_identity_domain']!=a['identity_domain']:emit('EVIDENCE_CONFLICT',qsub,True,refs)
+   elif x['identity']!=a['required_identity_sha256']:
+    emit('DEPENDENCY_UNRESOLVED',qsub,True,refs)
+    if z['status']=='VERIFIED_RESOLVED':emit('EVIDENCE_CONFLICT',qsub,True,refs)
+ if [a['stage'] for a in s['eligible_prior_receipts']]!=list(range(len(s['eligible_prior_receipts']))):emit('CHECKPOINT_CONFLICT',blocked=True)
+ for a in s['eligible_prior_receipts']:
+  cp=cp_by.get(a['stage'])
+  if not p or cp is None or a['receipt']!=cp['receipt'] or cp['declaration_sha256']!=p['declaration_sha256']:emit('CHECKPOINT_CONFLICT',blocked=True)
+ return hr,immediate and auth and hr['complete'] and hr['verified'] and scope_complete and not issues
+
 def calculate(d,o):
  r=result(d,o); reasons=[]; earliest=[]; scope=r['scope_sha256']; decl=r['declaration_sha256']; now=stamp(o['as_of'])
  def reason(code,sub='$build',blocked=False,stage=None,refs=()):
@@ -110,7 +297,7 @@ def calculate(d,o):
  if duplicate([g['id'] for g in d['groups']]) or duplicate(d['protected_ids']) or duplicate(d['build_checks']):reason('DECLARATION_CONFLICT',blocked=True,stage=1,refs=('/declaration/groups',))
  groups={g['id']:g for g in d['groups']}; ids=set(groups)
  dp=o['dependencies']; checkpoints=o['checkpoints']; cp_by={c['stage']:c for c in checkpoints}
- due={i for i,g in groups.items() if any(c['stage']>=g['stage'] and c['receipt_verified'] and c['scope_sha256']==scope and (c['declaration_sha256']==decl or (o['successor'] is not None and o['successor']['verified'] and c['declaration_sha256']==o['successor']['prior_declaration_sha256'])) and c['status'] in ('COMPLETED','SKIPPED_AUTHORIZED') for c in checkpoints)}
+ due={i for i,g in groups.items() if any(c['stage']>=g['stage'] and c['receipt_verified'] and c['scope_sha256']==scope and (c['declaration_sha256']==decl or (o['successor'] is not None and o['successor']['authorization_verified'] and c['declaration_sha256']==o['successor']['prior_declaration_sha256'])) and c['status'] in ('COMPLETED','SKIPPED_AUTHORIZED') for c in checkpoints)}
  if duplicate([c['stage'] for c in checkpoints]):reason('CHECKPOINT_CONFLICT',blocked=True,stage=0,refs=('/observations/checkpoints',))
  # Stage evidence affects whether omission is an established fact, not whether future output exists.
  def missing(code,i,stage):
@@ -309,43 +496,23 @@ def calculate(d,o):
   facts=[dict(id=x,local_basis_sha256=local[x]) for x in sorted(R&ids)]
   bs[i]=H(dict(basis_version=V,scope_sha256=scope,local=facts,edges=E,external=[a for a in D['external'] if a['id'] in R|ends],scope={k:D[k] for k in ('scope_id','projects','complete_inbound','complete_outbound','complete_protected','unresolved','protected_ids')})) if all(a['local_basis_sha256'] is not None for a in facts) else None
  for g in r['groups']:g['basis_sha256']=bs[g['id']]
- build=H(dict(basis_version=V,scope_sha256=scope,declaration_sha256=decl,groups=[dict(id=i,basis_sha256=bs[i]) for i in sorted(ids)],dependencies=D,execution=o['execution'],successor=o['successor']))
- # Verified prior and successor amendment authorization; proof is adapter attestation of opaque records.
+ # Independently reconcile historical authority, observation and satisfaction.
  prior=o['prior']; suc=o['successor']; prior_ok=False; successor_ok=False; old={}
  if prior:
   old={a['id']:a for a in prior['groups']}
   prior_ok=prior['verified'] and prior['scope_sha256']==scope and not duplicate([a['id'] for a in prior['groups']])
   if not prior_ok:reason('EVIDENCE_MISSING',stage=0)
   if prior['scope_sha256']!=scope:reason('SCOPE_MISMATCH',blocked=True,stage=0)
+  if duplicate([a['id'] for a in prior['groups']]):reason('DECLARATION_CONFLICT',blocked=True,stage=0)
  if prior_ok:
   changed={i for i in ids|set(old) if i not in ids or i not in old or local[i] is None or local[i]!=old[i]['local_basis_sha256']}
   invalid=changed|{i for i in ids&set(old) if bs[i] is None or bs[i]!=old[i]['basis_sha256']}
  else:changed=set(ids);invalid=set(ids)
  r['changed_groups']=sorted(changed);r['invalidated_groups']=sorted(invalid)
  for g in r['groups']:g['changed']=g['id'] in changed
- if d['revision']==1:
-  if suc is not None or prior_ok and (prior['declaration_revision']!=1 or prior['declaration_sha256']!=decl or set(old)!=ids):
-   reason('DECLARATION_CONFLICT',blocked=True,stage=0);prior_ok=False
- else:
-  if not prior_ok or not suc or not suc['verified']:reason('EVIDENCE_MISSING',stage=0,refs=('/observations/successor','/observations/prior'))
-  else:
-   before=len(earliest)
-   removed=set(old)-ids
-   if prior['declaration_revision']!=d['revision']-1 or prior['declaration_sha256']==decl or suc['prior_declaration_sha256']!=prior['declaration_sha256'] or suc['successor_declaration_sha256']!=decl or suc['scope_sha256']!=scope:
-    reason('DECLARATION_CONFLICT',blocked=True,stage=0)
-   if set(suc['affected_group_ids'])!=invalid or duplicate(suc['affected_group_ids']) or set(suc['removed_group_ids'])!=removed or duplicate(suc['removed_group_ids']):reason('DECLARATION_CONFLICT',blocked=True,stage=0)
-   z=suc['removed_resolutions'];zs={a['group_id']:a for a in z}
-   if set(zs)!=removed or len(zs)!=len(z):reason('EXCEPTION_UNRESOLVED',stage=0)
-   for i,a in zs.items():
-    if i not in old or a['prior_basis_sha256']!=old[i]['basis_sha256']:reason('DECLARATION_CONFLICT',i,True,0);continue
-    if a['status']!='VERIFIED_RESOLVED' or a['evidence'] is None:reason('EXCEPTION_UNRESOLVED',i,a['status']=='UNRESOLVED',0)
-    if duplicate(a['surviving_external_ids']):reason('DECLARATION_CONFLICT',i,True,0)
-    for k in a['surviving_external_ids']:external_ok(k)
-   if [a['stage'] for a in suc['eligible_prior_receipts']]!=list(range(len(suc['eligible_prior_receipts']))):reason('CHECKPOINT_CONFLICT',blocked=True,stage=0)
-   for a in suc['eligible_prior_receipts']:
-    cp=cp_by.get(a['stage']);
-    if cp is None or a['receipt']!=cp['receipt'] or cp['declaration_sha256']!=prior['declaration_sha256']:reason('CHECKPOINT_CONFLICT',blocked=True,stage=a['stage'])
-   successor_ok=len(earliest)==before
+ history,successor_ok=historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_current,ex,cp_by,reason,fresh,external_ok)
+ r['historical_registry']=history
+ build=H(dict(basis_version=V,scope_sha256=scope,declaration_sha256=decl,groups=[dict(id=i,basis_sha256=bs[i]) for i in sorted(ids)],dependencies=D,execution=o['execution'],successor=suc,history=dict(registry=history,prior_result=prior['result'] if prior else None,new_removed_evidence=prior['new_removed_history']['evidence'] if prior and prior['new_removed_history'] else None)))
  # Check evidence freshness and current exact basis; stale evidence not promoted to current failure.
  checkrows=o['checks']; che={}; duplicate_checks=set()
  for a in checkrows:
