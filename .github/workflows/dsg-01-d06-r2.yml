@@ -1,0 +1,33 @@
+name: DSG-01 D06-R2 targeted corrective regression
+on:
+  push:
+    branches: [eval/dsg-01-d06-r2]
+    paths: ['d06/**', '.github/workflows/dsg-01-d06-r2.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Native disclosed acquisition and retrieval
+        run: python -B d06/run_native.py
+      - name: Preserve actual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsg-d06-${{ matrix.os }}
+          path: ${{ runner.temp }}/dsg-d06-evidence/
+          include-hidden-files: true
+          retention-days: 7
