@@ -137,7 +137,7 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
  def emit(code,subject='$build',blocked=False,refs=(histref,sref)):
   issues.append((code,blocked));reason(code,subject,blocked,0,refs)
  def missing(subject='$build'):emit('EVIDENCE_MISSING',subject)
- def conflict(subject='$build'):emit('EVIDENCE_CONFLICT',subject,True)
+ def conflict(subject='$build',refs=(histref,sref)):emit('EVIDENCE_CONFLICT',subject,True,refs)
  def check_registry(reg,trust,new=False,acq=None):
   nonlocal full,verified
   if reg is None:full=False;verified=False;missing();return
@@ -157,7 +157,7 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
    if set(keys)!=expected:
     emit('DECLARATION_CONFLICT' if trusted and reg['complete'] else 'EVIDENCE_MISSING',blocked=trusted and reg['complete']);full=False
   for i,x in enumerate(rs):
-   k=histkey(x);sub=hist_subject(k);row_ok=trusted and x['evidence'] is not None and x['origin_basis_sha256'] is not None and x['origin_inventory_sha256'] is not None
+   k=histkey(x);sub=hist_subject(k);rowref=histref+('/new_removed_history/registry/records/' if new else '/carried_history/records/')+str(i);row_ok=trusted and x['evidence'] is not None and x['origin_basis_sha256'] is not None and x['origin_inventory_sha256'] is not None
    if not row_ok:full=False;missing(sub)
    if new and p:
     z=old.get(x['group_id']);origin=(p['declaration_revision'],p['declaration_sha256'],x['group_id'])
@@ -186,8 +186,8 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
     if row_ok and reg['complete']:emit('DECLARATION_CONFLICT',sub,True)
     else:missing(sub)
     full=False
-   for a in req:
-    qsub=sub+':'+a['id'];qok=row_ok and all(a[v] is not None for v in ('required_identity_sha256','identity_domain','evidence'))
+   for j,a in enumerate(req):
+    qsub=sub+':'+a['id'];qref=rowref+'/required_identities/'+str(j);qok=row_ok and all(a[v] is not None for v in ('required_identity_sha256','identity_domain','evidence'))
     if not qok:full=False;missing(qsub);continue
     dom=a['identity_domain'];member=a['member_path'];match=True
     if dom=='GROUP_INVENTORY_SHA256':match=member is None and a['required_identity_sha256']==x['origin_inventory_sha256']
@@ -195,8 +195,8 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
      if mem is None:missing(qsub);full=False;continue
      match=mem_ok and member is not None and any(m['path']==member and m['kind']=='FILE' and m['sha256']==a['required_identity_sha256'] for m in mem)
     elif dom=='AUTHORIZED_RECOVERY_SHA256':match=member is None
-    if not match:conflict(qsub);full=False;continue
-    known[(k,a['id'])]=a
+    if not match:conflict(qsub,(qref,rowref+'/origin_inventory_sha256'));full=False;continue
+    known[(k,a['id'])]=(a,qref)
    rows.append(x)
   if not trusted:verified=False
  if d['revision']==1:
@@ -242,7 +242,7 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
  bykey={histkey(x):x for x in rows}
  dp=o['dependencies']
  ambiguous={x['id'] for x in dp['external'] if sum(a['id']==x['id'] for a in dp['external'])>1}
- for z in resolutions:
+ for zi,z in enumerate(resolutions):
   k=histkey(z);sub=hist_subject(k);h=bykey.get(k)
   if h is None:continue
   if h['origin_basis_sha256'] is None:missing(sub)
@@ -255,8 +255,8 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
   else:missing(sub)
   if not current or z['status']!='VERIFIED_RESOLVED':
    emit('EXCEPTION_UNRESOLVED',sub,current and z['status']=='UNRESOLVED')
-  for b in bindings:
-   qsub=sub+':'+b['required_identity_id'];a=known.get((k,b['required_identity_id']));x=ex.get(b['external_id'])
+  for bi,b in enumerate(bindings):
+   qsub=sub+':'+b['required_identity_id'];proof=known.get((k,b['required_identity_id']));a=proof[0] if proof else None;x=ex.get(b['external_id'])
    if x is None or b['external_id'] in ambiguous:
     emit('DEPENDENCY_UNRESOLVED',qsub);emit('EXCEPTION_UNRESOLVED',qsub);continue
    if not external_current.get(x['id']) or not scope_complete:
@@ -268,7 +268,8 @@ def historical(d,o,prior_ok,old,ids,invalid,scope,decl,scope_complete,external_c
    if not external_ok(x['id']):issues.append(('DEPENDENCY_UNRESOLVED',False))
    if not current or a is None or b['observed_identity_domain'] is None:
     missing(qsub);emit('EXCEPTION_UNRESOLVED',qsub);continue
-   refs=(histref+'/carried_history',histref+'/new_removed_history',sref+'/removed_resolutions','/observations/dependencies/external')
+   external_index=next(i for i,q in enumerate(dp['external']) if q['id']==x['id'])
+   refs=(proof[1],sref+'/removed_resolutions/'+str(zi)+'/survivor_bindings/'+str(bi),'/observations/dependencies/external/'+str(external_index))
    if b['observed_identity_domain']!=a['identity_domain']:emit('EVIDENCE_CONFLICT',qsub,True,refs)
    elif x['identity']!=a['required_identity_sha256']:
     emit('DEPENDENCY_UNRESOLVED',qsub,True,refs)

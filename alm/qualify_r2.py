@@ -105,6 +105,9 @@ def run(label,d,o,expected,aliases=()):
  after=old_harness.snap(ROOT/'workspaces') if (ROOT/'workspaces').exists() else []
  if before!=after:x['errors'].append('workspace mutation')
  if not set(reasons)<=set(x['actual_reason_codes']):x['errors'].append('required reasons')
+ if label in ('R2-02','R2-12','R2-02-unverified-auth'):
+  expected_refs={'/observations/prior/new_removed_history/registry/records/0/required_identities/0','/observations/successor/removed_resolutions/0/survivor_bindings/0','/observations/dependencies/external/0'}
+  if not any(q['code']=='DEPENDENCY_UNRESOLVED' and q['severity']=='BLOCKED' and expected_refs<=set(q['refs']) for q in r['reasons']):x['errors'].append('precise historical/current evidence references')
  if reuse and [c['stage'] for c in o['checkpoints'] if c['declaration_sha256']!=o['declaration_sha256']]!=reuse:x['errors'].append('prefix')
  x.update(aliases=list(aliases),historical_registry=r.get('historical_registry'),workspace_read_only=before==after,expected=expected,status='PASS' if not x['errors'] else 'FAIL')
  RESULTS.append(x);write(ROOT/'partial-results.json',RESULTS);return r
