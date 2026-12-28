@@ -56,6 +56,11 @@ def calc(d,o,hr,version=V):
    b=a|{j for k in a for j in graph.get(k,set())}
    if a==b:return a
    a=b
+ # Continuing consumers require surviving dependencies, including an intermediate work group.
+ for i in ids:
+  if any(i!=j and i in reach(j) for j in ids|exids if j in exids or resolved[j]['treatment']=='RETAIN'):
+   resolved[i]['required_checks']=sorted(set(resolved[i]['required_checks'])|{'CUSTODY'})
+  local[i]=H(dict(basis_version=version,scope_sha256=scope,group=resolved[i],inventory_sha256=ih[i],manifest=M.get(i)))
  bs={}
  for i in ids:
   R=reach(i);E=[x for x in edges if x['consumer'] in R or x['target'] in R];ends={k for a in E for k in (a['consumer'],a['target'])}

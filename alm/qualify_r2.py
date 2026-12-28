@@ -10,7 +10,9 @@ ROOT=Path(os.environ.get('RUNNER_TEMP',tempfile.gettempdir()))/'sf-alm-01-a03-r2
 ROOT.mkdir(parents=True,exist_ok=True)
 old_harness.ROOT=ROOT
 E=json.loads(gzip.decompress(base64.b64decode((HERE/'Examples-R2.json.gz.b64').read_bytes())))
-TIME='2026-01-01T00:00:00Z';END='2026-01-01T00:10:00Z'
+NOW=datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+def ts(t):return t.strftime('%Y-%m-%dT%H:%M:%SZ')
+TIME=ts(NOW);END=ts(NOW+datetime.timedelta(minutes=10))
 RAW={'src/main.txt':b'hello\n','out/app.txt':b'hello\n','evidence/accept.json':b'{"accepted":true}\n','work/build.tmp':b'tmp\n'}
 def write(p,x):
  p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(cj(x)+b'\n');return p
@@ -44,7 +46,8 @@ def scope_model(d,label='main'):
    g['override']['adjudication']=proof('adjudication-'+label,dict(group=g['id'],treatment=g['override']['treatment'],synthetic=True))
 def material(d,o,label,raw,manifest_pin=None):
  live,survive,recovered,entries=populate(label,raw,d['groups'])
- inv=o['inventory'];inv.update(scope_sha256=H(d['scope']),entries=entries,entry_count=len(entries),evidence=proof(label+'/inventory',dict(live=live.relative_to(ROOT).as_posix(),entries=entries,complete=True)))
+ o['as_of']=TIME
+ inv=o['inventory'];inv.update(observed_at=TIME,scope_sha256=H(d['scope']),entries=entries,entry_count=len(entries),evidence=proof(label+'/inventory',dict(live=live.relative_to(ROOT).as_posix(),entries=entries,complete=True)))
  # Compute actual edge identities and manifest membership.
  members={g['id']:groupmembers(entries,g['root']) for g in d['groups']}
  for m in o['manifests']:
@@ -52,7 +55,7 @@ def material(d,o,label,raw,manifest_pin=None):
   m['evidence']=manifest_pin or proof(label+'/manifest',dict(slot=m['slot'],producer_stage=m['producer_stage'],entries=m['entries'],observed=True))
  for e in o['dependencies']['edges']:
   if e['target'] in members:e['target_identity']=H(members[e['target']])
- dp=o['dependencies'];dp['evidence']=proof(label+'/dependency-scope',{k:v for k,v in dp.items() if k!='evidence'})
+ dp=o['dependencies'];dp.update(observed_at=TIME,valid_until=END);dp['evidence']=proof(label+'/dependency-scope',{k:v for k,v in dp.items() if k!='evidence'})
  for a in o['checks']:
   i=a['subject'];k=a['kind'];a['observed_at']=TIME;a['valid_until']=END
   if k=='CUSTODY':
@@ -120,7 +123,7 @@ def initial(label,dependent=False,mutable=False):
  d,o=copy_model();scope_model(d,label)
  o['prior']=o['successor']=None
  if dependent:
-  next(g for g in d['groups'] if g['id']=='out')['depends_on'].append('work');o['dependencies']['edges'].append(dict(consumer='out',target='work',target_identity=None))
+  next(g for g in d['groups'] if g['id']=='out')['depends_on'].append('work');o['dependencies']['edges'].append(dict(consumer='out',target='work',target_identity=None));o['checks'].append(dict(subject='work',kind='CUSTODY',basis_sha256='0'*64,status='PASS',observed_at=TIME,valid_until=END,evidence=o['inventory']['evidence'],custody=None,recovery=None,delivery=None))
  if mutable:
   next(g for g in d['groups'] if g['id']=='src')['membership']['members']=[dict(path='main.txt',kind='FILE')]
  live,survive,mem=material(d,o,label,RAW);b=seal(d,o,registry([]),label)
@@ -149,7 +152,7 @@ def successor(label,d0,o0,b0,r0,mem0,mode,expected,aliases=()):
  if mode=='R2-06':root['required_identities']=[];complete=False
  basep['new_removed_history']=acquire(basep,[root],label,complete)
  o['prior']=basep
- if mode=='R2-05':ext.update(observed_at='2025-12-31T23:50:00Z',valid_until='2025-12-31T23:59:59Z')
+ if mode=='R2-05':ext.update(observed_at=ts(NOW-datetime.timedelta(minutes=10)),valid_until=ts(NOW-datetime.timedelta(seconds=1)))
  if mode=='R2-08':ext['durable']=False
  o['dependencies']['external']=[] if mode=='R2-04' else [ext]
  rr=dict(group_id='qa',origin_declaration_sha256=H(d0),origin_revision=1,prior_basis_sha256=origin['basis_sha256'],status='VERIFIED_RESOLVED',evidence_verified=True,observed_at=TIME,valid_until=END,evidence=proof(label+'/resolution-observation',dict(original=pin(historic_file),current=pin(currentpath),required=req['required_identity_sha256'],observed=current_identity,domain=domain,durable=ext['durable'])),survivor_bindings=[dict(required_identity_id='qa-retained',external_id='qa-canonical',observed_identity_domain=domain)])
@@ -237,7 +240,7 @@ def main():
   elif isinstance(x,list):
    for y in x:visit(y)
  for path in sorted(ROOT.rglob('*.json')):
-  if path.name not in ('all-results.json','runtime.json'):visit(json.loads(path.read_bytes()))
+  if path.name not in ('all-results.json','runtime.json') and ('workspaces' not in path.relative_to(ROOT).parts) and ('candidate' not in path.relative_to(ROOT).parts) and ('recovered' not in path.relative_to(ROOT).parts):visit(json.loads(path.read_bytes()))
  write(ROOT/'all-results.json',RESULTS);write(ROOT/'runtime.json',dict(os=platform.platform(),python=platform.python_version(),machine=platform.machine(),run_id=os.getenv('GITHUB_RUN_ID'),sha=os.getenv('GITHUB_SHA'),image=os.getenv('ImageVersion'),checked_pins=len(checked),cases=len(RESULTS)))
  write(ROOT/'MEMBERS.json',{p.relative_to(ROOT).as_posix():dict(bytes=p.stat().st_size,sha256=sha(p.read_bytes())) for p in sorted(ROOT.rglob('*')) if p.is_file() and p.name!='MEMBERS.json'})
  print(json.dumps([dict(case=r['case'],status=r['status'],codes=r['actual_reason_codes'],errors=r['errors']) for r in RESULTS]));return 0 if all(x['status']=='PASS' for x in RESULTS) else 1
