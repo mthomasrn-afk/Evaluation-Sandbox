@@ -1,0 +1,10 @@
+{
+  "ubuntu-24.04": {
+    "bytes": 1107946,
+    "sha256": "d91e025328cc343ce23ec84628b3313f9b4d74a82eb75413799e2f2fb516f513"
+  },
+  "windows-2022": {
+    "bytes": 1106711,
+    "sha256": "1117a6c61a16ecc93919ccd175b28b23e1e0bfb5f432fe46bf9d79fd231bc1bd"
+  }
+}

@@ -1,0 +1,75 @@
+name: SF-ALM-01 B02 G7 native observations
+on:
+  push:
+    branches: [eval/sf-alm-01-b02-g7]
+    paths: ['g7/**', '.github/workflows/sf-alm-01-b02-g7.yml']
+permissions:
+  contents: read
+jobs:
+  restore-and-execute:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - shell: bash
+        run: python -B g7/run.py main '${{ matrix.host }}' work output .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g7-main-${{ matrix.host }}
+          path: output/
+          include-hidden-files: true
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g7-transfer-${{ matrix.host }}-B02-05
+          path: work/transfer-B02-05/
+          include-hidden-files: true
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g7-transfer-${{ matrix.host }}-B02-08
+          path: work/transfer-B02-08/
+          include-hidden-files: true
+          if-no-files-found: warn
+  live:
+    needs: restore-and-execute
+    if: always()
+    runs-on: ${{ matrix.host }}
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ubuntu-24.04, windows-2022]
+        case: [B02-05, B02-08]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: g7-transfer-${{ matrix.host }}-${{ matrix.case }}
+          path: transfer
+      - shell: bash
+        run: python -I -B transfer/control/runner.py live '${{ matrix.host }}' transfer output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g7-live-${{ matrix.host }}-${{ matrix.case }}
+          path: output/
+          include-hidden-files: true
+          if-no-files-found: warn
