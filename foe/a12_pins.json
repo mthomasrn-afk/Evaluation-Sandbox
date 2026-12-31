@@ -1,0 +1,185 @@
+{
+  "bootstrap_python": "3.13.11",
+  "factory": {
+    "commit": "c2d9d7c14790deabc31b3852d764565ac1aacd7e",
+    "repository": "mthomasrn-afk/Software-Factory",
+    "repository_id": 1502804810,
+    "source_files": [
+      {
+        "bytes": 19372,
+        "git_blob": "c16276ed0ab36ae871467532b5ba552d4874cd01",
+        "path": "Deterministic_Build_Execution_Profile_v0.1.0.zip",
+        "sha256": "f7ffd4f8d4c2444b50d287c33888b47cc433bfc794af51c9a2c168733d28e222"
+      },
+      {
+        "bytes": 7414,
+        "git_blob": "b720fa158f847c5c8b6eda2f085f9c71aeb9f0d7",
+        "path": "MISE.md",
+        "sha256": "4b1f6e3db68f5b907192b6e956bf0a6bfa39402c1bb24f43007067155c3b75e5"
+      },
+      {
+        "bytes": 967,
+        "git_blob": "b5a7993aabf5abb71b946c980370ab87c279edb1",
+        "path": "acquisition/bootstrap-pins.json",
+        "sha256": "08b65b7f1f6995d8f2d94b0d884b8714ff4d3c9696f757ff86791335ec29ab00"
+      },
+      {
+        "bytes": 2583,
+        "git_blob": "c47356f3ba5cb8def34d6f58616d862cb944624c",
+        "path": "dsg/README.md",
+        "sha256": "45919495bef91da21435182fa8951ab32e9ff62ca086f9880d757b5f5423b1b2"
+      },
+      {
+        "bytes": 5050,
+        "git_blob": "af78a3e84440567581e17fd0fca3f650280a2b64",
+        "path": "dsg/build_demo.py",
+        "sha256": "6e9c5d26a026f4d0d44c5f8e74fab659c5c8ee666664a141d5d7f3c81ba49763"
+      },
+      {
+        "bytes": 13137,
+        "git_blob": "0413de6192052ca5307caf165a87428455afaced",
+        "path": "dsg/capabilities.json",
+        "sha256": "94dbda0d85b6edac93afc12faa672bd9f9072f634ff399e700eec91a2577263d"
+      },
+      {
+        "bytes": 184,
+        "git_blob": "8d336a963992839a1ee7fe2caa90763ee6473db4",
+        "path": "dsg/fixtures/constants.cog",
+        "sha256": "e3fdde75f5daabbdcf83eb84ac137f8dd48de59f6ac40f162072af468fb105b9"
+      },
+      {
+        "bytes": 50,
+        "git_blob": "67b467dcfb7bc76cd90dafc41b702f12b75039aa",
+        "path": "dsg/fixtures/go.mod",
+        "sha256": "4fb77ff23534a8e480e79e8a2d244ed3a28b5cf40f1b32c307d9511e91c6a206"
+      },
+      {
+        "bytes": 183,
+        "git_blob": "c82381807510bb38c126d47b3d2c0e12796a71b6",
+        "path": "dsg/fixtures/item.schema.json",
+        "sha256": "dea4ab1356d48cb6d1f978751868c7231810addecfe1760923423460a0c40ed1"
+      },
+      {
+        "bytes": 23,
+        "git_blob": "64ef0c0084045207c89f33dea035dce7ac0ca085",
+        "path": "dsg/fixtures/manual/constants.py",
+        "sha256": "841608fab0590e0850d657ad2df66a61a9bfc91d34c04ae42bcddbb6cac5067a"
+      },
+      {
+        "bytes": 88,
+        "git_blob": "afaa20160a6dad9368d2bb9a39a36114129bbf6f",
+        "path": "dsg/fixtures/manual/model.py",
+        "sha256": "316913948db35f7467c6261d8242155aa970e879309534cd87159256546df832"
+      },
+      {
+        "bytes": 555,
+        "git_blob": "762443e97ab994f5bf1f51209d17647f50f0e511",
+        "path": "dsg/fixtures/manual/store.go",
+        "sha256": "e283607dcd5d2e30668e5279cd56a84cfd805c950bd881e8ece842395a183509"
+      },
+      {
+        "bytes": 39,
+        "git_blob": "b1f9af4e55f69d312c79334c1675cd7e62edff12",
+        "path": "dsg/fixtures/manual/threshold.py",
+        "sha256": "ff172f69be9d10f9ba35c86850844dfc327fa5caf84b91c6b0c1817a1f2bdc86"
+      },
+      {
+        "bytes": 69,
+        "git_blob": "dfa917361c547b0185590640f45bc978e6daa0f7",
+        "path": "dsg/fixtures/query.sql",
+        "sha256": "dbc5e444adc386a94ba028276887dae6b9546f11f559d2473e90d3ae81204196"
+      },
+      {
+        "bytes": 81,
+        "git_blob": "dcb5e23a50a35b79524c2a7c3ec92175f2f014e0",
+        "path": "dsg/fixtures/schema.sql",
+        "sha256": "57ad52e79b7fe20fcba4ef3520e684964e03c7ffda8ba2ab8483535955cad29c"
+      },
+      {
+        "bytes": 38,
+        "git_blob": "b2e1fa4e68a11cf665b20c4e41b804d9220d9025",
+        "path": "dsg/fixtures/spec.json",
+        "sha256": "6021bea1b0264bd368dfd5ff0406379aef4dcde0c517bcc0c9818253bd9c89c0"
+      },
+      {
+        "bytes": 154,
+        "git_blob": "eda1ced3d6b642d4fea7584a14e4a8a1582a1632",
+        "path": "dsg/fixtures/sqlc.yaml",
+        "sha256": "97360ea291c9fc3e126bc209da8f7b8786e57966d7d6bfa1865a5116cb300e44"
+      },
+      {
+        "bytes": 1304,
+        "git_blob": "45e9e2e7238fb86b5bf141480a1d420c837bf6a2",
+        "path": "dsg/fixtures/store_test.go",
+        "sha256": "07c3765f2d3f278fb3c8f28f691342b3ab9edf354e3e25c5d3eefc3adf8aa19d"
+      },
+      {
+        "bytes": 39,
+        "git_blob": "10034dc9abd8298e2c3304d1175532c4e2a174ed",
+        "path": "dsg/fixtures/threshold.py.in",
+        "sha256": "0b49399124f58c22b8873cd14b90558be18dbad47f3178134b269407ee486cf1"
+      },
+      {
+        "bytes": 15771,
+        "git_blob": "418628395eb868fce9f73aae114b3b9e9b0db8de",
+        "path": "dsg/operate.py",
+        "sha256": "15110a2e68d4e9783b53ce58eab96e70148ec381108c2682aa37284482ac2bd9"
+      },
+      {
+        "bytes": 5962,
+        "git_blob": "171d6fa0fa151992481dc2170ee9f4d29d659361",
+        "path": "dsg/qualify.py",
+        "sha256": "efa92b11210b404fca3e7643880458970456cb9bf48dd9bb02632c43ed002ac3"
+      },
+      {
+        "bytes": 20351,
+        "git_blob": "ae3599e3c38e5323ff4d05398de3e82f7fd4b44e",
+        "path": "dsg/release-inventory.json",
+        "sha256": "7c7944ce1f53e448a3f361e485acce835ab4bab0df6c0d4037d650af31c47564"
+      }
+    ],
+    "tree": "f1813d109fbdcc770e44e6dfdf812d7a90f86d10"
+  },
+  "functional_checks": [
+    "dataclass values",
+    "Cog locations",
+    "CST threshold/comment",
+    "SQLite actual ordered query",
+    "Go database/sql interface literal fake-driver rows"
+  ],
+  "operations": [
+    "datatype",
+    "cog",
+    "libcst",
+    "sqlc"
+  ],
+  "output_members": [
+    "constants.py",
+    "model.py",
+    "store/db.go",
+    "store/models.go",
+    "store/query.sql.go",
+    "threshold.py"
+  ],
+  "profiles": {
+    "ubuntu-24.04": {
+      "host": "linux-x64",
+      "image": "ubuntu24",
+      "plan_sha256": "b6c37741e05cb0510d36d7feb004f715402558c2da26bf6caa585dd7cf84f18c",
+      "runner_os": "Linux"
+    },
+    "windows-2022": {
+      "host": "windows-x64",
+      "image": "win22",
+      "plan_sha256": "1f11b9f8f67a43a630cf2852177478eee30d6ef82d37d34fa7b860800fd35826",
+      "runner_os": "Windows"
+    }
+  },
+  "release_inventory_sha256": "7c7944ce1f53e448a3f361e485acce835ab4bab0df6c0d4037d650af31c47564",
+  "sandbox": {
+    "branch": "eval/sf-foe-01-b02",
+    "repository": "mthomasrn-afk/Evaluation-Sandbox",
+    "repository_id": 1490289871
+  },
+  "schema": "sf-foe-01.a12-incumbent-binding.v1"
+}

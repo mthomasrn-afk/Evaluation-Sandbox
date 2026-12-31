@@ -1,0 +1,55 @@
+{
+  "actual_inference": "UNKNOWN",
+  "categories": {
+    "context_communication": [
+      "starting_instructions",
+      "retrieved_documentation",
+      "initial_evidence_supplied",
+      "additional_retrieval",
+      "generated_output",
+      "repeated_retrieval"
+    ],
+    "deterministic_execution": [
+      "tool_invocation_count",
+      "initialization_seconds",
+      "execution_seconds",
+      "verification_seconds",
+      "recovery_seconds",
+      "failed_attempt_count",
+      "retry_count",
+      "evidence_bytes"
+    ],
+    "engineering_overhead": [
+      "integration_source_and_config",
+      "preparation_effort",
+      "qualification_work",
+      "maintenance_responsibilities",
+      "product_specific_customization",
+      "next_capability_integration_effort"
+    ],
+    "model_dependent_work": [
+      "capability_discovery",
+      "product_identity_resolution",
+      "contract_retrieval",
+      "manual_command_construction",
+      "manual_sequencing",
+      "environment_selection",
+      "dependency_investigation",
+      "intermediate_result_interpretation",
+      "verification_assessment",
+      "failure_investigation",
+      "recovery_decision",
+      "evidence_assembly"
+    ],
+    "owner_intervention": [
+      "manual_file_transfer",
+      "manual_dispatch",
+      "copy_paste_handoff",
+      "routine_confirmation",
+      "environment_preparation",
+      "recovery_intervention"
+    ]
+  },
+  "schema": "sf-foe-01.b01-observation-category-projection.v1",
+  "source_sha256": "46a3bfa92eb43df3e6684b41e8234e38f5c79ef3c1ad4659dd456f72a22564b9"
+}

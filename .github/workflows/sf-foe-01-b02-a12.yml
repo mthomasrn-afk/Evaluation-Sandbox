@@ -1,0 +1,93 @@
+# DRAFT ONLY: not installed or dispatched during B02.
+# Requires separately authorized default-branch workflow registration in Evaluation-Sandbox.
+name: SF-FOE-01 fixed A12 fresh native request
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        type: choice
+        required: true
+        options: [ubuntu-24.04, windows-2022]
+      mode:
+        type: choice
+        required: true
+        options: [preflight, run, checkpoint_resume, run_resume]
+      first_json:
+        type: string
+        required: true
+      first_sha256:
+        type: string
+        required: true
+      next_json:
+        type: string
+        required: false
+      next_sha256:
+        type: string
+        required: false
+      setup_json:
+        type: string
+        required: false
+      setup_sha256:
+        type: string
+        required: false
+      expected_envelope_commit:
+        type: string
+        required: true
+      expected_envelope_tree:
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  a12:
+    if: github.repository == 'mthomasrn-afk/Evaluation-Sandbox' && github.repository_id == '1490289871' && github.ref == 'refs/heads/eval/sf-foe-01-b02' && github.event.repository.private == false && github.event_name == 'workflow_dispatch'
+    timeout-minutes: 45
+    runs-on: ${{ inputs.runner }}
+    env:
+      FOE_RUNNER: ${{ inputs.runner }}
+      FOE_MODE: ${{ inputs.mode }}
+      FOE_FIRST_JSON: ${{ inputs.first_json }}
+      FOE_FIRST_SHA: ${{ inputs.first_sha256 }}
+      FOE_NEXT_JSON: ${{ inputs.next_json }}
+      FOE_NEXT_SHA: ${{ inputs.next_sha256 }}
+      FOE_SETUP_JSON: ${{ inputs.setup_json }}
+      FOE_SETUP_SHA: ${{ inputs.setup_sha256 }}
+      FOE_EXPECTED_ENVELOPE_COMMIT: ${{ inputs.expected_envelope_commit }}
+      FOE_EXPECTED_ENVELOPE_TREE: ${{ inputs.expected_envelope_tree }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: mthomasrn-afk/Software-Factory
+          ref: c2d9d7c14790deabc31b3852d764565ac1aacd7e
+          path: factory
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.13.11'
+          architecture: x64
+      - name: Check envelope checkout
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_SHA -ne $env:FOE_EXPECTED_ENVELOPE_COMMIT -or (git rev-parse HEAD) -ne $env:FOE_EXPECTED_ENVELOPE_COMMIT -or (git rev-parse 'HEAD^{tree}') -ne $env:FOE_EXPECTED_ENVELOPE_TREE) { throw 'Envelope identity mismatch' }
+      - name: Execute exact fixed A12 request
+        shell: pwsh
+        run: |
+          python -B foe/workflow_entry.py
+          exit $LASTEXITCODE
+      - name: Seal observed evidence
+        if: always()
+        shell: pwsh
+        run: |
+          python -B foe/a12_bridge.py export --root "$env:RUNNER_TEMP/foe-a12" --output "$env:RUNNER_TEMP/foe-a12-native-evidence.zip"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: foe-a12-native-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/foe-a12-native-evidence.zip
+          retention-days: 7
+          if-no-files-found: warn
