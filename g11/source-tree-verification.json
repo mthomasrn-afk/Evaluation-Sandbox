@@ -1,0 +1,370 @@
+[
+  {
+    "blob": "2a3466ff9258fd936ae9947940bc4c24f9ecc003",
+    "bytes": 1177,
+    "mode": "100644",
+    "path": ".github/workflows/sc-eval-a01-r1.yml",
+    "sha256": "b0c09d5c481e97897129437f989ecd4bbd71b355ec6fd8e9f02a143fc4fd2589",
+    "unchanged": true
+  },
+  {
+    "blob": "adb2f3c09b73f409d8d42a705b8e2884e1d24e40",
+    "bytes": 1251,
+    "mode": "100644",
+    "path": ".github/workflows/sc-eval-a01.yml",
+    "sha256": "6456acdcd331e45ba942e6d7f9cb7abbd00fe1f20158fcddb70cd2d2fa168136",
+    "unchanged": true
+  },
+  {
+    "blob": "9c867d676dbc3b58ea69cebaab518446ab18e408",
+    "bytes": 1461,
+    "mode": "100644",
+    "path": ".github/workflows/sf-alm-01-a03-r1.yml",
+    "sha256": "707815510058b31a6e05d03f22933d8e2b9dee25169dd477bb75a606500416da",
+    "unchanged": true
+  },
+  {
+    "blob": "4a239029f185c09ca49eca757beea30d5e8c1aae",
+    "bytes": 1404,
+    "mode": "100644",
+    "path": ".github/workflows/sf-alm-01-a03-r2.yml",
+    "sha256": "cde78db085f9959dc02c40bbbc519330910f8143de75249e69491037e48b3ad6",
+    "unchanged": true
+  },
+  {
+    "blob": "2e5366d1bc46c66305cb30bc461f9a79edc82268",
+    "bytes": 2464,
+    "mode": "100644",
+    "path": "PUBLIC-USE.md",
+    "sha256": "704b7b9ee5c34d0d7d9f518c8b2d2b2516d0d8cf6a81c11ae01bb2b4d15267b0",
+    "unchanged": true
+  },
+  {
+    "blob": "6869dd5633e791c898770b371fa2ec3595ffbbd4",
+    "bytes": 2542,
+    "mode": "100644",
+    "path": "README.md",
+    "sha256": "ca6afb2356251ecc1cf560742d6e961351579d1573ec89fcc186f0dd63ff7b29",
+    "unchanged": true
+  },
+  {
+    "blob": "18d20149ed954b0977af9884977731e4a8b4d760",
+    "bytes": 407,
+    "mode": "100644",
+    "path": "acquisition/mise.toml",
+    "sha256": "4ed00b419fcba52da5faba3738ce2b1e5f059d9c59ea3fdb86999bd78b1e9a4e",
+    "unchanged": true
+  },
+  {
+    "blob": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+    "bytes": 8,
+    "mode": "100644",
+    "path": "alm/.gitattributes",
+    "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+    "unchanged": true
+  },
+  {
+    "blob": "40239d070600080ae7b74285d699e7134ffb5cb3",
+    "bytes": 48134,
+    "mode": "100644",
+    "path": "alm/Contract.json",
+    "sha256": "03f9914f12cad748c7c30ea9d488b1716821df25e7af3b1bfedc2692c1224600",
+    "unchanged": true
+  },
+  {
+    "blob": "824bb14d87f826abee868726a35238764adea4b4",
+    "bytes": 35576,
+    "mode": "100644",
+    "path": "alm/Examples-R2.json.gz.b64",
+    "sha256": "8e30e8f10d831b0a93b1a001c520f93f5edbad41623e7e31708ba4436c62cd29",
+    "unchanged": true
+  },
+  {
+    "blob": "86bc68cba1bfe1b19b160612641f7dd941db8b40",
+    "bytes": 22381,
+    "mode": "100644",
+    "path": "alm/Examples.json.gz.b64",
+    "sha256": "20a5bdcd42e9a6ed35a785a5091050f354d0ae27541f7d5b2f0e33734944a03a",
+    "unchanged": true
+  },
+  {
+    "blob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+    "bytes": 35149,
+    "mode": "100644",
+    "path": "alm/LICENSE",
+    "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "unchanged": true
+  },
+  {
+    "blob": "4bb2838bf29f52215fbed1dea5017fe3e78b69a3",
+    "bytes": 1160,
+    "mode": "100644",
+    "path": "alm/README.md",
+    "sha256": "e999adfa45f3afb5f19b01a02ca007998d110925234ad0444ce903cebc30a955",
+    "unchanged": true
+  },
+  {
+    "blob": "e7e2dd3dad076b8fffb2f7a499ee810077ce492b",
+    "bytes": 19824,
+    "mode": "100644",
+    "path": "alm/qualify.py",
+    "sha256": "56364776bca0d52d52a7b123207f5f17f37619dc7677ac7d8323d05dbf066063",
+    "unchanged": true
+  },
+  {
+    "blob": "7f3fb18a0831dd24206d6885e5624270447892aa",
+    "bytes": 23410,
+    "mode": "100644",
+    "path": "alm/qualify_r2.py",
+    "sha256": "10042b1a488a734d7464ca485e743da69316869e57df0c1d06ac8f89a481db3d",
+    "unchanged": true
+  },
+  {
+    "blob": "6a825d555034b0ef67733488d580dfae386a4330",
+    "bytes": 5943,
+    "mode": "100644",
+    "path": "alm/r2_basis.py",
+    "sha256": "5e26ab2a840b6371f784337786fd1653e93cd7e1e0ae3f80af8463029063f15a",
+    "unchanged": true
+  },
+  {
+    "blob": "eeaf38adb52501e1c281e742c33d7cb8f4ab116b",
+    "bytes": 64361,
+    "mode": "100644",
+    "path": "alm/reconcile.py",
+    "sha256": "0c5c3426cdaf3761a16674b7d36cae93981d952ac593bd842d10f5a1fe769a40",
+    "unchanged": false
+  },
+  {
+    "blob": "132e2eb2ff9c1f78cfad04709e3778e62cb5d674",
+    "bytes": 32,
+    "mode": "100644",
+    "path": "alm/synthetic-authority.txt",
+    "sha256": "373c214ddb6007a3c5ce99ada3de833254bc385595f314b84f94f43c080c5ea0",
+    "unchanged": true
+  },
+  {
+    "blob": "d9626cf5c12335851237bb380de87014cfbee8b6",
+    "bytes": 27,
+    "mode": "100644",
+    "path": "alm/synthetic-source.txt",
+    "sha256": "849b7875a4aa8a9ae0bd1094d9b6f9a7dd5a8352eecad32c7737d5b146daaffc",
+    "unchanged": true
+  },
+  {
+    "blob": "e247a838198d21a46b7c44d74b10906e58a3d4b6",
+    "bytes": 2286,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/QUALIFICATION-ACCEPTANCE.md",
+    "sha256": "1c13c0bd456b109c956b628d1f793de16aa5da89a73cc263587f61e5638eedfe",
+    "unchanged": true
+  },
+  {
+    "blob": "eb1a046c4cffc60c889a863be52017514530f72a",
+    "bytes": 2066,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/README.md",
+    "sha256": "f41d804ebf92b0cda429e513935771a9b92daa4cc9431ab72279135ecb64d7bc",
+    "unchanged": true
+  },
+  {
+    "blob": "fa0d464f49231c6a14d32929c588078bd495944c",
+    "bytes": 2761,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/REDISTRIBUTION-DECISION.md",
+    "sha256": "c9a334400b9e8c0d6251f04061cb46289dc1b4abd4820023de65e9e4bda5cca5",
+    "unchanged": true
+  },
+  {
+    "blob": "3929441963db04f1feb2d333d57e7315981191d9",
+    "bytes": 739,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/FIXTURE_GRANTS.md",
+    "sha256": "7a24e7c664e9e1ecb3d5f6ffa982e2d779aec24e3357de8e5d773db3a946de00",
+    "unchanged": true
+  },
+  {
+    "blob": "3782af43c4f8843c2ae7f1da788155afb927ba7c",
+    "bytes": 1084,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/LICENSE",
+    "sha256": "35fec1471fc97859ec547922102a53d0e42e67ade0c7f9e87f77869079cfdf0a",
+    "unchanged": true
+  },
+  {
+    "blob": "59cfb43d27035542f5b24998826d5082cbb9e2c6",
+    "bytes": 1882,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/README.md",
+    "sha256": "4ff1ef46718dcad20a5ade1a25b4e54e154ef2adddc656cab53461f4a23b12f8",
+    "unchanged": true
+  },
+  {
+    "blob": "80657e7a6c457519f9e166455b0c8bbc038ed9db",
+    "bytes": 6403,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/adapter.py",
+    "sha256": "02d079ab35c0bb31d2a9a5712adeb45aa2cdc7a25454a7b85db8851870a9c615",
+    "unchanged": true
+  },
+  {
+    "blob": "1268b6610cefbe55b47934e05c5c288ff1fba416",
+    "bytes": 7536,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/baseline_qualification.py",
+    "sha256": "8e4a58bcd28890491dc8986eed6546ffd4a4edf8a391c4214dd5c76c7554e40e",
+    "unchanged": true
+  },
+  {
+    "blob": "91ff318aabd29434ab94a9d53ba95a68055fb33c",
+    "bytes": 2237,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/cdx_validate.py",
+    "sha256": "635e99e3f92ce0ab867ba5393d38f17aae79ffbfc1b18271f0f2c60c704c0b31",
+    "unchanged": true
+  },
+  {
+    "blob": "d52fe8816d11bdc6480f78a843f5d0b6c5a798f8",
+    "bytes": 5214,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/consumer.py",
+    "sha256": "2ddf227610f79d41f4e8c60e30404b6d4f6c09b2ee1a38220857230ab1c5054e",
+    "unchanged": true
+  },
+  {
+    "blob": "8aa717cd75476c8917735fe34905329aa12c26dd",
+    "bytes": 966,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/fixture_identity.py",
+    "sha256": "39e591880f92dd78b6162f857ecb4a36916ed73fad81c163b64176bde51b1596",
+    "unchanged": true
+  },
+  {
+    "blob": "0934b30e48a5971f995396e2d70e5feea7e6a3df",
+    "bytes": 3868,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/fixtures.py",
+    "sha256": "88cd6ea9d5372376f6e81bccd8ceb960287fe4f4ddcb55348985dd41a17fa5a6",
+    "unchanged": true
+  },
+  {
+    "blob": "84f1e1d30770e8a0843e180dad6fbb6a356ba909",
+    "bytes": 33854,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/installed_pins.json",
+    "sha256": "608b07ce504588cdf82abd01c23d9675ac4e8ca12bb22cb27ecab7881197f61b",
+    "unchanged": true
+  },
+  {
+    "blob": "93e69a53272a517b547d9a6b49676f02c1e5180f",
+    "bytes": 2662,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/pins.json",
+    "sha256": "fec7d4059164d31d0437f77c9a71c45ecbb16bae2edcab001210c7a258b61230",
+    "unchanged": true
+  },
+  {
+    "blob": "1b8b45697a682aaa23d9f1973d8ac06ad0f5825c",
+    "bytes": 15126,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/runtime.py",
+    "sha256": "3c57779e55e7815f23f9a641c1b1971abedca6d63d60c32c09d015b155a21e1e",
+    "unchanged": true
+  },
+  {
+    "blob": "e3ed19a00a3edf8a76a6349f28f679036ceda7a6",
+    "bytes": 1279,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/schema_pins.json",
+    "sha256": "de375d3b7829fdad0ca16c96b8b9d7cba257e5330fdab6ee2afc7a1b803630e5",
+    "unchanged": true
+  },
+  {
+    "blob": "10a50826785a26130670533b22ddd78b7b7ba380",
+    "bytes": 1611,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01-r1/validate_spdx.py",
+    "sha256": "ce72fc393662befa121d4997f9c90a3eafb92e2937bf7a848453b0a4e4121d79",
+    "unchanged": true
+  },
+  {
+    "blob": "3929441963db04f1feb2d333d57e7315981191d9",
+    "bytes": 739,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/FIXTURE_GRANTS.md",
+    "sha256": "7a24e7c664e9e1ecb3d5f6ffa982e2d779aec24e3357de8e5d773db3a946de00",
+    "unchanged": true
+  },
+  {
+    "blob": "3782af43c4f8843c2ae7f1da788155afb927ba7c",
+    "bytes": 1084,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/LICENSE",
+    "sha256": "35fec1471fc97859ec547922102a53d0e42e67ade0c7f9e87f77869079cfdf0a",
+    "unchanged": true
+  },
+  {
+    "blob": "965f9e8e94e1a06703179b3599187bfde4bb15df",
+    "bytes": 1896,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/README.md",
+    "sha256": "a46254ca970cf3c91d424efb29e63bdbb7db0ca9e4145ce5478186d27b472176",
+    "unchanged": true
+  },
+  {
+    "blob": "04f08c37f6928d3ea0167bdd7dc0a75aa55dd722",
+    "bytes": 20572,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/adapter.py",
+    "sha256": "ffa0bb87ca53f13171daa88d23be4eaccdcc798e0e512a87e063d809af24a11f",
+    "unchanged": true
+  },
+  {
+    "blob": "1258c4a9e8b67ab74af81b00432aac61bfff3d67",
+    "bytes": 3740,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/fixtures.py",
+    "sha256": "c9362fb89a5914a17ff3ccd14cfa4c2057d7c6848019f309de03efb5f470e8c1",
+    "unchanged": true
+  },
+  {
+    "blob": "93e69a53272a517b547d9a6b49676f02c1e5180f",
+    "bytes": 2662,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/pins.json",
+    "sha256": "fec7d4059164d31d0437f77c9a71c45ecbb16bae2edcab001210c7a258b61230",
+    "unchanged": true
+  },
+  {
+    "blob": "6bc0689c5d374bc69e7b8d7493f71fc0d41bda2d",
+    "bytes": 1193,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/a01/validate_spdx.py",
+    "sha256": "d374e23f3bc8b3c07ff4b61de688ed2b277f8b0261a578e0832ba579ed4e395c",
+    "unchanged": true
+  },
+  {
+    "blob": "10ea0376b104a200e5284d5d50465d2148537e8c",
+    "bytes": 2127,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/check_fixture.py",
+    "sha256": "62f2af9fb3a6aec12af7d97fc7b2eb67bf78596e6291bb6d7803d402678ed70f",
+    "unchanged": true
+  },
+  {
+    "blob": "179bccc46f8c8fdebd372f0a07758ff9bf59aafd",
+    "bytes": 246,
+    "mode": "100644",
+    "path": "evaluations/scancode-toolkit-v33/fixtures/apache_sample.py",
+    "sha256": "1253e511044e1e5cf37a65d34d29e9ff8b19d4ffc7977fb7ac6472cc4a77c457",
+    "unchanged": true
+  },
+  {
+    "blob": "4f51c443ccba84147dd6f563001d4beeb28ce0e2",
+    "bytes": 1853,
+    "mode": "100644",
+    "path": "instruments/SC-EVAL-01.md",
+    "sha256": "147dad82f8906e09e1aa5ff1c050de74eecd4ad47efd9f4118b80b481965dd90",
+    "unchanged": true
+  }
+]

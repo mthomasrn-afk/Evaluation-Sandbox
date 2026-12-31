@@ -1,0 +1,33 @@
+diff --git a/alm/reconcile.py b/alm/reconcile.py
+index b0fc34d1328b592cba7a4de1bcb81ed8703dec40..eeaf38adb52501e1c281e742c33d7cb8f4ab116b 100644
+--- a/alm/reconcile.py
++++ b/alm/reconcile.py
+@@ -456,6 +456,28 @@ def calculate(d,o):
+      if any(k in expected[p] and expected[p][k]!=actual[p][k] for k in ('kind','bytes','sha256')):
+       reason('MEMBER_MISMATCH',i,True,stage);ok=False
+    if not mem['min']<=len(actual)<=mem['max']:missing('CARDINALITY_MISMATCH',i,stage);ok=False
++  # IDENTITY for a manifest group needs the explicit verified producer binding,
++  # not merely equal normalized members. Keep diagnostic bases independent of
++  # receipt identity; checkpoint-chain eligibility is reconciled below.
++  if M is not None and ok:
++   cp=cp_by.get(stage)
++   refs=('/observations/manifests/'+str(manifests.index(m)), '/observations/checkpoints' if cp is None else '/observations/checkpoints/'+str(checkpoints.index(cp))+'/manifest_bindings')
++   if cp is None or not cp['receipt_verified']:
++    reason('CHECKPOINT_INCOMPLETE',i,stage=stage,refs=refs);ok=False
++   elif cp['scope_sha256']!=scope:
++    reason('CHECKPOINT_CONFLICT',i,True,stage,refs);ok=False
++   else:
++    rows=[a for a in cp['manifest_bindings'] if a['group_id']==i]
++    if len(rows)>1:
++     reason('CHECKPOINT_CONFLICT',i,True,stage,refs);ok=False
++    elif len(rows)!=1 or rows[0]!=M:
++     # The same complete raw pin cannot attest contradictory normalized
++     # membership. Different raw pins can be legitimate identity drift;
++     # do not convert historic producer evidence into a current failure.
++     contradiction=(len(rows)==1 and cp['declaration_sha256']==decl and rows[0]['complete'] and
++                    rows[0]['evidence']==M['evidence'] and rows[0]['slot']==M['slot'] and
++                    rows[0]['producer_stage']==stage and rows[0]['membership_sha256']!=M['membership_sha256'])
++     reason('MANIFEST_MISMATCH' if contradiction else 'EVIDENCE_STALE',i,contradiction,stage,refs);ok=False
+   local[i]=H(dict(basis_version=V,scope_sha256=scope,group=resolved[i],inventory_sha256=invsha[i],manifest=M)) if complete and (mem['mode']=='EXACT' or M is not None) else None
+   group_ok[i]=ok
+   r['groups'].append(dict(id=i,treatment=resolved[i]['treatment'],inventory_sha256=invsha[i],local_basis_sha256=local[i],basis_sha256=None,changed=True,required_checks=resolved[i]['required_checks'],valid_checks=['IDENTITY'] if ok else [],missing=miss if complete else [],unexpected=extra if complete else []))

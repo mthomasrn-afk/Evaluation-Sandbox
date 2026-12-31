@@ -1,0 +1,6 @@
+tree 530ebb2dbf1ca0b270f9750162b9dbc735db348a
+parent 509085e5fd05a40e83ee136fbcfd011485839cd7
+author Sparky <sparky@users.noreply.github.com> 1798735890 +0000
+committer Sparky <sparky@users.noreply.github.com> 1798735890 +0000
+
+SF-ALM-01 B02-G9 verify manifest producer binding before IDENTITY
