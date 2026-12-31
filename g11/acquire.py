@@ -23,9 +23,9 @@ tree='530ebb2dbf1ca0b270f9750162b9dbc735db348a'
 scratch=P(os.environ['RUNNER_TEMP'])/'g11-actual';scratch.mkdir()
 stage=scratch/'stage';stage.mkdir()
 for p in here.iterdir():
- if p.is_file(): (stage/p.name).write_bytes(p.read_bytes())
+ if p.is_file(): (stage/p.name).write_bytes(subprocess.check_output(['git','show','HEAD:g11/'+p.name],cwd=repo))
 git('config','core.autocrlf','false')
-git('checkout','--detach',base)
+candidate=scratch/'candidate';git('worktree','add','--detach',str(candidate),base);repo=candidate;os.chdir(repo)
 assert git('rev-parse','HEAD^{tree}')=='cccd2a3af057cfe5d7e63f90d03ec53a99b53482'
 git('apply','--index',str(stage/'CORRECTIVE_SOURCE.diff'))
 assert git('write-tree')==tree
