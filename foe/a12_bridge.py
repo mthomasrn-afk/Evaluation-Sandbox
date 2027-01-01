@@ -319,16 +319,59 @@ def status(q,p,evidence,verification_root=None,custody_ok=False,synthetic=False,
     base={"schema":RESULT,"mission_id":q["mission_id"],"operation_id":q["operation_id"],"attempt_id":q["attempt_id"],"input_basis":p["input_basis"],"stage_basis":p["stage_basis"],"status":"PENDING","reason":"NO_VERIFIED_START","completed_operations":[],"verified_outputs":{},"eligible_continuation":"VERIFY_PREREQUISITES","independent_acceptance":"HOLD","synthetic_test_only":synthetic,"actual_inference":"UNKNOWN"}
     def state(s,reason,continuation="STOP_RECONCILE"):
         base.update(status=s,reason=reason,eligible_continuation=continuation);return base
+    # Association precedes any effect/outcome claim. A common receipt host
+    # is necessary, but cannot substitute for the requested native profile.
+    bound_host=None
+    def associate(h):
+        nonlocal bound_host
+        profile=PROFILES[q["runner"]]
+        require(type(h)is dict and p["native_plan"]["platform"]==profile["host"] and
+                p["native_plan"]["operations"]==OPS and
+                h.get("runner")==q["runner"] and h.get("host")==profile["host"] and
+                h.get("image")==profile["image"] and h.get("bootstrap_python")==PINS["bootstrap_python"],
+                "ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+        require(h.get("repo")==PINS["sandbox"]["repository"] and h.get("repo_id")==str(PINS["sandbox"]["repository_id"]) and
+                h.get("factory_commit")==FACTORY["commit"] and h.get("factory_tree")==FACTORY["tree"],
+                "ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+        require(h.get("bridge_sha256")==fileid(Path(__file__))["sha256"] and all(
+                type(h.get(k))is str and re.fullmatch(r"[0-9a-f]{40}",h[k]) for k in ("workflow_commit","workflow_tree")),
+                "ENVELOPE_RELEASE_PIN_MISMATCH","UNCERTAIN_EXECUTION_OUTCOME")
+        require(all(type(h.get(k))is str and re.fullmatch(r"[1-9][0-9]*",h[k]) for k in ("run","run_attempt")) and
+                token(h.get("job")) and type(h.get("image_version"))is str and bool(h["image_version"]),
+                "NATIVE_PROVENANCE_MISSING","UNCERTAIN_EXECUTION_OUTCOME")
+        expected=(os.getenv("FOE_EXPECTED_ENVELOPE_COMMIT"),os.getenv("FOE_EXPECTED_ENVELOPE_TREE"))
+        if not synthetic or any(expected):
+            require(expected==(h["workflow_commit"],h["workflow_tree"]),
+                    "ENVELOPE_RELEASE_PIN_MISMATCH","UNCERTAIN_EXECUTION_OUTCOME")
+        if not synthetic:
+            require(not h.get("synthetic"),"ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+            if os.getenv("GITHUB_ACTIONS")=="true":
+                require((os.getenv("GITHUB_RUN_ID"),os.getenv("GITHUB_RUN_ATTEMPT"),os.getenv("GITHUB_JOB"),os.getenv("GITHUB_SHA"))==
+                        (h["run"],h["run_attempt"],h["job"],h["workflow_commit"]),
+                        "ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+        require(bound_host is None or bound_host==h,"ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+        bound_host=h
+    def attempt_binding(st,folder):
+        require(st.get("mission_id")==q["mission_id"] and token(st.get("attempt_id")) and
+                folder.name=="attempt-"+st["attempt_id"] and st.get("authority")==q["authority"] and
+                st.get("operator")==q["operator"] and st.get("arm")==q["arm"],
+                "UNBOUND_ATTEMPT","UNCERTAIN_EXECUTION_OUTCOME")
+        associate(st.get("host"))
+        require(stage_receipt.is_file() and st.get("stage_basis")==sr.get("stage_basis"),
+                "STAGE_BINDING_CHANGED","UNCERTAIN_EXECUTION_OUTCOME")
     try:
         setup_start=e/"cache-setup-start.json";setup_end=e/"cache-setup-terminal.json"
         if setup_start.exists():
             require(setup_end.is_file(),"CACHE_SETUP_STARTED_NO_TERMINAL","UNCERTAIN_EXECUTION_OUTCOME")
             setup=load(setup_end);require(setup.get("start_sha256")==fileid(setup_start)["sha256"],"CACHE_SETUP_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+            ss=load(setup_start);associate(ss.get("host"))
+            require(ss.get("stage_basis")==p["stage_basis"],"CACHE_SETUP_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
             if setup.get("status")=="FAILED":return state("FAILED","OBSERVED_CACHE_SETUP_FAILURE")
             require(setup.get("status")=="CACHE_SETUP_VERIFIED","CACHE_SETUP_UNKNOWN","UNCERTAIN_EXECUTION_OUTCOME")
         preflight=e/("preflight-"+q["attempt_id"]+".json")
         if preflight.is_file():
             pf=load(preflight);require(pf.get("request_identity")==sha(canon(q)) and pf.get("input_basis")==p["input_basis"] and pf.get("stage_basis")==p["stage_basis"],"PREFLIGHT_BINDING_MISMATCH")
+            associate(pf.get("host"))
             if pf.get("result",{}).get("status")=="BLOCKED":
                 base["observed_preflight"]=pf["result"];return state("BLOCKED",pf["result"]["reason"],"RECONCILE_ACTUAL_PREREQUISITES")
         stage_start=e/"stage-start.json";stage_receipt=e/"stage-receipt.json"
@@ -336,23 +379,34 @@ def status(q,p,evidence,verification_root=None,custody_ok=False,synthetic=False,
             if (e/"stage-failure.json").is_file():
                 fail=load(e/"stage-failure.json")
                 require(fail.get("start_sha256")==fileid(stage_start)["sha256"],"STAGE_FAILURE_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+                ss=load(stage_start);associate(ss.get("native_host"))
+                require(ss.get("attempt_id")==q["attempt_id"] and ss.get("stage_basis")==p["stage_basis"] and
+                        ss.get("authority")==q["authority"],"STAGE_FAILURE_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
                 return state("FAILED","OBSERVED_STAGE_FAILURE")
             return state("UNCERTAIN_EXECUTION_OUTCOME","STAGE_STARTED_NO_VERIFIED_COMPLETION")
         stage_eligible=False
         if stage_receipt.is_file():
+            require(not (e/"stage-failure.json").exists(),"STAGE_EVIDENCE_INVALID","UNCERTAIN_EXECUTION_OUTCOME")
             sr=load(stage_receipt)
             require(stage_start.is_file() and sr.get("start_sha256")==fileid(stage_start)["sha256"] and sr.get("disposition")=="STAGE_VERIFIED" and fileid(e/"stage-inventory.json")["sha256"]==sr.get("inventory_sha256"),"STAGE_EVIDENCE_INVALID","UNCERTAIN_EXECUTION_OUTCOME")
+            ss=load(stage_start);associate(ss.get("native_host"));associate(sr.get("native_host"))
+            require(token(ss.get("attempt_id")) and ss.get("authority")==q["authority"] and
+                    ss.get("stage_basis")==sr.get("stage_basis"),
+                    "STAGE_EVIDENCE_INVALID","UNCERTAIN_EXECUTION_OUTCOME")
             stage_eligible=sr.get("stage_basis")==p["stage_basis"]
             if stage_eligible:base["completed_operations"].append("STAGE_RECEIPT_RECORDED")
         for a in sorted(e.glob("attempt-*")):
             require((a/"start.json").is_file(),"PRIOR_STARTED_NO_COMPLETION","UNCERTAIN_EXECUTION_OUTCOME")
             if not (a/"terminal.json").is_file():
-                st=load(a/"start.json")
-                if active and active.get("attempt_id")==q["attempt_id"]==st.get("attempt_id") and active.get("start_sha256")==fileid(a/"start.json")["sha256"] and active.get("run")==st.get("host",{}).get("run") and active.get("job")==st.get("host",{}).get("job") and active.get("state")=="IN_PROGRESS" and st.get("input_basis")==p["input_basis"]:
+                st=load(a/"start.json");attempt_binding(st,a)
+                if stage_eligible and active and active.get("attempt_id")==q["attempt_id"]==st.get("attempt_id") and active.get("start_sha256")==fileid(a/"start.json")["sha256"] and active.get("run")==st.get("host",{}).get("run") and active.get("job")==st.get("host",{}).get("job") and active.get("state")=="IN_PROGRESS" and st.get("input_basis")==p["input_basis"]:
                     return state("EXECUTING","BOUND_CURRENT_ACTIVE_OBSERVATION","WAIT_FOR_COMPLETION")
                 return state("UNCERTAIN_EXECUTION_OUTCOME","PRIOR_STARTED_NO_COMPLETION")
-            st=load(a/"start.json");te=load(a/"terminal.json")
-            require(te.get("start_sha256")==fileid(a/"start.json")["sha256"] and te.get("attempt_id")==st.get("attempt_id"),"UNBOUND_ATTEMPT","UNCERTAIN_EXECUTION_OUTCOME")
+            st=load(a/"start.json");te=load(a/"terminal.json");attempt_binding(st,a)
+            require(te.get("start_sha256")==fileid(a/"start.json")["sha256"] and te.get("attempt_id")==st.get("attempt_id") and
+                    te.get("stage_basis")==st.get("stage_basis") and te.get("input_basis")==st.get("input_basis"),
+                    "UNBOUND_ATTEMPT","UNCERTAIN_EXECUTION_OUTCOME")
+            associate(te.get("native_host"))
         folder=e/("attempt-"+q["attempt_id"])
         if (folder/"start.json").is_file():
             st=load(folder/"start.json");t=load(folder/"terminal.json")
@@ -360,7 +414,8 @@ def status(q,p,evidence,verification_root=None,custody_ok=False,synthetic=False,
                 return state("BLOCKED","INPUT_CHANGED_NEW_ATTEMPT_REQUIRED","VERIFY_UNCHANGED_STAGE_THEN_NEW_ATTEMPT" if stage_eligible else "RECONCILE_STAGE")
             require(stage_eligible and st.get("stage_basis")==p["stage_basis"] and t.get("stage_basis")==p["stage_basis"],"STAGE_BINDING_CHANGED")
             require(st.get("authority")==q["authority"] and st.get("operator")==q["operator"] and st.get("arm")==q["arm"] and st.get("fixture_identities")==p["fixture_identities"],"ATTEMPT_REQUEST_MISMATCH")
-            require(st.get("host")==t.get("native_host") and st.get("host")==sr.get("native_host"),"ATTEMPT_HOST_UNBOUND")
+            require(st.get("attempt_id")==q["attempt_id"] and st.get("host")==t.get("native_host") and st.get("host")==sr.get("native_host"),
+                    "ATTEMPT_HOST_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
             if t.get("status")=="FAILED":return state("FAILED",t.get("reason","OBSERVED_FAILURE"))
             require(t.get("status")=="LOCAL_VERIFIED","TERMINAL_UNKNOWN","UNCERTAIN_EXECUTION_OUTCOME")
             gen=verify_product(folder,q["attempt_id"],synthetic=synthetic);require(gen==t["verified_outputs"],"TERMINAL_OUTPUT_MISMATCH","FAILED")
@@ -372,7 +427,7 @@ def status(q,p,evidence,verification_root=None,custody_ok=False,synthetic=False,
             return state("VERIFIED_COMPLETION","EXACT_EVIDENCE_AND_DURABLE_READBACK","INDEPENDENT_ACCEPTANCE_REQUIRED")
         checkpoint=e/"checkpoint-stop.json"
         if checkpoint.is_file():
-            c=load(checkpoint);require(stage_eligible and c.get("stage_receipt_sha256")==fileid(stage_receipt)["sha256"] and c.get("exit")==75 and c.get("known_no_build_effect") is True,"CHECKPOINT_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
+            c=load(checkpoint);require(stage_eligible and c.get("stage_receipt_sha256")==fileid(stage_receipt)["sha256"] and c.get("exit")==75 and c.get("known_no_build_effect") is True and c.get("attempt_id")==ss.get("attempt_id"),"CHECKPOINT_UNBOUND","UNCERTAIN_EXECUTION_OUTCOME")
             return state("INTERRUPTED","KNOWN_COMPLETED_STAGE_BOUNDARY","NATIVE_RECHECK_THEN_NEW_ATTEMPT")
         if stage_eligible:return state("PENDING","PRIOR_STAGE_RECEIPT_RECORDED","NATIVE_RECHECK_THEN_NEW_ATTEMPT")
         return base
